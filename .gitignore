@@ -30,3 +30,10 @@ playwright-report/
 test-results/
 .claude/settings.local.json
 src/content/mock/graph.json
+
+# Obsidian: share vault config, keep personal state local
+.obsidian/*
+!.obsidian/app.json
+!.obsidian/core-plugins.json
+!.obsidian/templates.json
+.trash/

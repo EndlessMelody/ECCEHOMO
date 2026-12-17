@@ -1,0 +1,19 @@
+{
+  "userIgnoreFilters": [
+    "node_modules/",
+    "dist/",
+    "playwright-report/",
+    "test-results/",
+    "var/",
+    "src/content/mock/",
+    "package-lock.json"
+  ],
+  "newFileLocation": "folder",
+  "newFileFolderPath": "docs/notes",
+  "attachmentFolderPath": "docs/attachments",
+  "useMarkdownLinks": true,
+  "newLinkFormat": "relative",
+  "alwaysUpdateLinks": true,
+  "showUnsupportedFiles": false,
+  "propertiesInDocument": "visible"
+}
