@@ -4,6 +4,9 @@ import { Button } from '@astryxdesign/core/Button'
 
 export default function App() {
   return <Theme theme={neutralTheme}>
-    <main className="stage"><Button label="Bắt đầu" variant="primary" /></main>
+    <main className="stage">
+      <h1 className="visually-hidden">ECCEHOMO</h1>
+      <Button label="Bắt đầu" variant="primary" />
+    </main>
   </Theme>
 }
