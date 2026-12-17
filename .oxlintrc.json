@@ -1,0 +1,76 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "ignorePatterns": ["dist", "src/content/mock/graph.json", "playwright-report", "test-results"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  },
+  "overrides": [
+    {
+      "files": ["src/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [
+            { "group": ["node:*", "fastify", "@fastify/*", "better-sqlite3", "**/server/**"], "message": "Web code must not import server or Node modules (§5)." }
+          ]
+        }]
+      }
+    },
+    {
+      "files": ["src/engine/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [
+            { "group": ["react", "react-*", "@astryxdesign/*", "xstate", "@xstate/*", "idb", "node:*", "fastify", "better-sqlite3"], "message": "Engine depends on contracts only (§5)." },
+            { "group": ["**/app/**", "**/ui/**", "**/stage/**", "**/storage/**", "**/adapters/**", "**/ports/**", "**/server/**", "**/content/**"], "message": "Engine depends on contracts only (§5)." }
+          ]
+        }],
+        "no-restricted-globals": ["error", "fetch", "window", "document", "localStorage", "indexedDB", "navigator", "setTimeout", "setInterval", "requestAnimationFrame"],
+        "no-restricted-properties": ["error",
+          { "object": "Date", "property": "now", "message": "Engine is deterministic: inject a Clock port." },
+          { "object": "Math", "property": "random", "message": "Engine is deterministic: use the seeded RNG." },
+          { "object": "performance", "property": "now", "message": "Engine is deterministic: inject a Clock port." },
+          { "object": "crypto", "property": "randomUUID", "message": "runId is created in the controller, not the engine." }
+        ]
+      }
+    },
+    {
+      "files": ["src/contracts/**", "src/ports/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [
+            { "group": ["react", "react-*", "@astryxdesign/*", "xstate", "@xstate/*", "idb", "fastify", "better-sqlite3"], "message": "Contracts and ports are pure types (§5)." },
+            { "group": ["**/engine/**", "**/app/**", "**/ui/**", "**/stage/**", "**/storage/**", "**/adapters/**", "**/server/**"], "message": "Contracts and ports must not depend on implementation layers (§5)." }
+          ]
+        }]
+      }
+    },
+    {
+      "files": ["src/contracts/**/*.test.ts"],
+      "rules": { "no-restricted-imports": "off" }
+    },
+    {
+      "files": ["src/ui/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [
+            { "group": ["idb", "xstate", "node:*", "fastify", "better-sqlite3"], "message": "UI receives ViewModel and dispatch only (§5)." },
+            { "group": ["**/engine/**", "**/storage/**", "**/adapters/**", "**/stage/**", "**/server/**"], "message": "UI receives ViewModel and dispatch only (§5)." }
+          ]
+        }]
+      }
+    },
+    {
+      "files": ["server/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [
+            { "group": ["react", "react-*", "@astryxdesign/*", "xstate", "@xstate/*", "idb"], "message": "Server must not import web runtime code (§5)." },
+            { "group": ["**/src/ui/**", "**/src/app/**", "**/src/stage/**", "**/src/storage/**", "**/src/adapters/**", "**/src/engine/**"], "message": "Server may only import src/contracts (§5)." }
+          ]
+        }]
+      }
+    }
+  ]
+}

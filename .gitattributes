@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.avif binary
+*.ogg binary
+*.mp3 binary
+*.mp4 binary
+*.sqlite binary

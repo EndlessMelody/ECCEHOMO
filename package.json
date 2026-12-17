@@ -1,0 +1,52 @@
+{
+  "name": "eccehomo",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "predev": "npm run mock",
+    "build": "tsc -b && vite build",
+    "prebuild": "npm run mock",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "api": "tsx watch --env-file=.env server/main.ts",
+    "dev:all": "concurrently -k \"npm run dev\" \"npm run api\"",
+    "mock": "node scripts/mock.mjs 42017",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "check:server": "tsc -p tsconfig.server.json --noEmit",
+    "verify": "npm run mock && npm run lint && npm run check:server && npm test && npm run build"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "0.7.27",
+    "@astryxdesign/theme-neutral": "0.7.27",
+    "@fastify/rate-limit": "11.3.0",
+    "@fastify/static": "11.0.0",
+    "@stylexjs/stylex": "0.19.2",
+    "@xstate/react": "6.1.0",
+    "better-sqlite3": "13.2.0",
+    "fastify": "5.12.10",
+    "idb": "8.0.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "4.23.16",
+    "xstate": "5.33.5",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "concurrently": "10.1.0",
+    "fast-check": "5.0.1",
+    "oxlint": "1.98.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}
