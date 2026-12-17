@@ -91,3 +91,49 @@ describe('reduce', () => {
     expect(run(s, { type: 'START', runId: 'R9' }).next).toBe(s)
   })
 })
+
+describe('RESTORE', () => {
+  const toQ = { runId: 'R7', nodeId: 'q', seq: 2, decisions: [] }
+  const toLb = { runId: 'R7', nodeId: 'lb', seq: 3, decisions: [{ nodeId: 'q', optionId: 'b' }] }
+
+  it('restores from the title with a new epoch, rebuilt decision seq and no replayed effects', () => {
+    const step = run(initialState, { type: 'RESTORE', run: toLb })
+    expect(step.next).toEqual({
+      phase: 'playing', epoch: 1, runId: 'R7', seq: 3, nodeId: 'lb',
+      decisions: [{ seq: 2, nodeId: 'q', optionId: 'b' }],
+    })
+    expect(step.effects).toEqual([{ type: 'RESTORED', nodeId: 'lb' }])
+  })
+
+  it('restoring mid-run makes every earlier stamp stale', () => {
+    let s = started()
+    s = run(s, { type: 'ADVANCE', ...stamp(s) }).next
+    const before: Command = { type: 'ADVANCE', ...stamp(s) }
+    const restored = run(s, { type: 'RESTORE', run: toQ }).next
+    expect(restored).toMatchObject({ epoch: 2, nodeId: 'q', seq: 2 })
+    expect(run(restored, before).effects).toEqual([{ type: 'REJECTED', reason: 'stale' }])
+    expect(run(restored, { type: 'RETURN_TITLE', epoch: 1 }).effects).toEqual([{ type: 'REJECTED', reason: 'stale' }])
+    const chose = run(restored, { type: 'CHOOSE', optionId: 'a', ...stamp(restored) }).next
+    expect(chose).toMatchObject({ nodeId: 'la', decisions: [{ seq: 2, nodeId: 'q', optionId: 'a' }] })
+  })
+
+  it('a run that ends on the end node restores as finished', () => {
+    const s = run(initialState, { type: 'RESTORE', run: { runId: 'R7', nodeId: 'end', seq: 4, decisions: [{ nodeId: 'q', optionId: 'a' }] } }).next
+    expect(s).toMatchObject({ phase: 'finished', nodeId: 'end' })
+  })
+
+  it.each([
+    ['wrong node for seq', { ...toLb, nodeId: 'la' }],
+    ['seq too long', { ...toLb, seq: 9 }],
+    ['missing decision', { ...toLb, decisions: [] }],
+    ['extra decision', { ...toQ, decisions: [{ nodeId: 'q', optionId: 'a' }] }],
+    ['unknown option', { ...toLb, decisions: [{ nodeId: 'q', optionId: 'z' }] }],
+    ['decision on another node', { ...toLb, decisions: [{ nodeId: 'l1', optionId: 'b' }] }],
+    ['negative seq', { ...toQ, seq: -1 }],
+  ])('rejects %s and leaves state untouched', (_, bad) => {
+    const s = started()
+    const step = run(s, { type: 'RESTORE', run: bad })
+    expect(step.next).toBe(s)
+    expect(step.effects).toEqual([{ type: 'REJECTED', reason: 'invalid' }])
+  })
+})

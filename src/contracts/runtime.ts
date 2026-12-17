@@ -8,8 +8,17 @@ export type Command =
   | ({ type: 'ADVANCE' } & Stamp)
   | ({ type: 'CHOOSE'; optionId: string } & Stamp)
   | { type: 'RETURN_TITLE'; epoch: number }
+  | { type: 'RESTORE'; run: RestoreRun }
 
 export type Decision = { seq: number; nodeId: string; optionId: string }
+
+/** The part of a run a save carries (§10). Epoch is never saved; decision seq is rebuilt on restore. */
+export type RestoreRun = {
+  runId: string
+  nodeId: string
+  seq: number
+  decisions: readonly { nodeId: string; optionId: string }[]
+}
 
 export type RunState =
   | { phase: 'title'; epoch: number }
@@ -25,6 +34,7 @@ export type RunState =
 export type Effect =
   | { type: 'NODE_ENTERED'; nodeId: string }
   | { type: 'RUN_ENDED' }
-  | { type: 'REJECTED'; reason: 'stale' | 'guard' }
+  | { type: 'RESTORED'; nodeId: string }
+  | { type: 'REJECTED'; reason: 'stale' | 'guard' | 'invalid' }
 
 export type Step = { next: RunState; effects: readonly Effect[] }

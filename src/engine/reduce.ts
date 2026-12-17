@@ -1,10 +1,11 @@
 // Pure game rules (P-001): the single owner of navigation, guards, epoch and seq.
 import type { Graph } from '../contracts/graph'
 import type { Command, Decision, RunState, Step } from '../contracts/runtime'
+import { verifyRun } from './replay'
 
 export const initialState: RunState = { phase: 'title', epoch: 0 }
 
-const reject = (state: RunState, reason: 'stale' | 'guard'): Step => ({
+const reject = (state: RunState, reason: 'stale' | 'guard' | 'invalid'): Step => ({
   next: state,
   effects: [{ type: 'REJECTED', reason }],
 })
@@ -28,6 +29,18 @@ export function reduce(state: RunState, command: Command, graph: Graph): Step {
   if (command.type === 'START') {
     if (state.phase !== 'title') return reject(state, 'guard')
     return enter({ epoch: state.epoch + 1, runId: command.runId, seq: 0 }, graph.entry, [], graph)
+  }
+
+  if (command.type === 'RESTORE') {
+    // Allowed from any phase. A new epoch makes every stamp from before the load stale;
+    // the saved run is accepted only if it is a real path through this graph.
+    const check = verifyRun(graph, command.run)
+    if (!check.ok) return reject(state, 'invalid')
+    const { runId, nodeId, seq } = command.run
+    return {
+      next: { phase: check.ended ? 'finished' : 'playing', epoch: state.epoch + 1, runId, seq, nodeId, decisions: check.decisions },
+      effects: [{ type: 'RESTORED', nodeId }],
+    }
   }
 
   if (command.type === 'RETURN_TITLE') {
