@@ -55,8 +55,8 @@
       "rules": {
         "no-restricted-imports": ["error", {
           "patterns": [
-            { "group": ["idb", "xstate", "node:*", "fastify", "better-sqlite3"], "message": "UI receives ViewModel and dispatch only (§5)." },
-            { "group": ["**/engine/**", "**/storage/**", "**/adapters/**", "**/stage/**", "**/server/**"], "message": "UI receives ViewModel and dispatch only (§5)." }
+            { "group": ["idb", "xstate", "@xstate/*", "node:*", "fastify", "better-sqlite3"], "message": "UI receives ViewModel and dispatch only (§5)." },
+            { "group": ["**/engine/**", "**/app/**", "**/ports/**", "**/storage/**", "**/adapters/**", "**/stage/**", "**/server/**"], "message": "UI receives ViewModel and dispatch only (§5)." }
           ]
         }]
       }

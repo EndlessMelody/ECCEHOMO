@@ -1,12 +1,10 @@
 import { Theme } from '@astryxdesign/core/theme'
 import { neutralTheme } from '@astryxdesign/theme-neutral/built'
-import { Button } from '@astryxdesign/core/Button'
+import type { SessionView } from './contracts/view'
+import { GameShell } from './ui/GameShell'
 
-export default function App() {
-  return <Theme theme={neutralTheme}>
-    <main className="stage">
-      <h1 className="visually-hidden">ECCEHOMO</h1>
-      <Button label="Bắt đầu" variant="primary" />
-    </main>
+export default function App({ session }: { session: SessionView }) {
+  return <Theme theme={neutralTheme} mode="dark">
+    <GameShell session={session} />
   </Theme>
 }
