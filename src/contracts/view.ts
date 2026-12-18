@@ -1,5 +1,7 @@
 // What the UI sees and sends (P-001). The UI never touches RunState or Command.
+import { z } from 'zod'
 import type { Stamp } from './runtime'
+import type { Settings, SettingsGroup } from './settings'
 
 export type Intent =
   | { type: 'START' }
@@ -32,6 +34,13 @@ export type SlotView = {
   seq?: number
   finished?: boolean
   problem?: string
+  /** Profile-wide write order: the highest valid one is the most recent save. */
+  writeSeq?: number
+  /** The line the player was reading (already seen, so never a spoiler). */
+  speaker?: string
+  excerpt?: string
+  /** Active play time of the run when it was saved, in milliseconds. */
+  playMs?: number
 }
 
 /** Persistence state for the UI (P-002). Separate from ViewModel so a save never changes the screen key. */
@@ -39,13 +48,16 @@ export type ShellView = {
   /** The profile has been read; until then Continue is not shown. */
   ready: boolean
   canContinue: boolean
+  titleSavePending: boolean
+  /** Where Tiếp tục goes: the newest valid save the profile points at. */
+  continueSlot: SlotView | null
   /** Saves exist but none of them can be loaded. */
   recovery: boolean
   saveState: 'idle' | 'saving' | 'saved' | 'error'
   /** Run seq of the last committed save in the current epoch (for tests and the status line). */
   savedSeq: number | null
-  /** Set only after a manual or quick save's transaction completes; id changes once per announcement. */
-  announce: { id: number; text: string } | null
+  /** Set after a save or load completes; id changes once per announcement. */
+  announce: { id: number; text: string; kind: 'save' | 'quick' | 'auto' | 'load' | 'missing' } | null
   durability: 'durable' | 'volatile'
   readOnly: boolean
   problem: string | null
@@ -65,15 +77,23 @@ export type SaveFiles = {
 }
 
 export type ReadingSnapshot = Readonly<{ text: string; complete: boolean }>
-export type ReadingOverlay = 'save-dialog' | 'confirmation' | 'settings' | 'backlog'
-export type ReadingSettings = Readonly<{ speed: number; instant: boolean; reducedMotion: boolean }>
-export type BacklogEntry = Readonly<{ key: string; speaker: string; text: string }>
+export type ReadingOverlay = 'save-dialog' | 'confirmation' | 'settings' | 'backlog' | 'system-menu' | 'extras' | 'info'
+/** Player's choice for the 3D cathedral (P-005). `auto` lets the device decide; `off` keeps the static backdrop. */
+export const GraphicsQualitySchema = z.enum(['auto', 'high', 'medium', 'low', 'off'])
+export type GraphicsQuality = z.infer<typeof GraphicsQualitySchema>
+/** One line read, or the option the player chose (Phase III backlog). */
+export type BacklogEntry = Readonly<{ key: string; kind: 'line' | 'choice'; speaker: string; text: string; nodeId: string }>
 export type ReadingControlsSnapshot = Readonly<{
   auto: boolean
+  /** Skip is on (toggled) or held (Ctrl). */
+  skip: boolean
+  skipHeld: boolean
   hudHidden: boolean
   systemReducedMotion: boolean
-  settings: ReadingSettings
+  settings: Settings
   backlog: readonly BacklogEntry[]
+  /** The line on screen has been read before (Skip may pass it). */
+  currentRead: boolean
 }>
 
 export type ReadingView = {
@@ -83,9 +103,13 @@ export type ReadingView = {
   getControlsSnapshot(): ReadingControlsSnapshot
   subscribeControls(listener: () => void): () => void
   setOverlay(overlay: ReadingOverlay, open: boolean): void
-  setSettings(patch: Partial<ReadingSettings>): void
-  resetSettings(): void
+  updateSettings<G extends SettingsGroup>(group: G, patch: Partial<Settings[G]>): boolean
+  /** One group, or all groups. Never touches saves, read history or unlocks. */
+  resetSettings(group?: SettingsGroup): void
+  previewText(text: string): (elapsedMs: number) => ReadingSnapshot
   toggleAuto(): void
+  toggleSkip(): void
+  setSkipHeld(held: boolean): void
   setHudHidden(hidden: boolean): void
 }
 
@@ -98,3 +122,19 @@ export type SessionView = {
   files: SaveFiles
   reading: ReadingView
 }
+
+/** What the environment layer (P-005) is told. It never sends anything back to the game. */
+export type EnvironmentScene = 'title' | 'reading'
+export type EnvironmentMood = 'innocence' | 'doubt' | 'revelation' | 'betrayal' | 'absolution'
+/** Title menu item under the pointer or keyboard focus. */
+export type EnvironmentFocus = 'none' | 'start' | 'continue' | 'load' | 'library' | 'settings'
+/** Renderer overrides for the Custom graphics preset; each maps to a live renderer property. */
+export type EnvironmentRenderer = Readonly<{ resolution: number; bloom: boolean; reflections: boolean }>
+export type EnvironmentView = Readonly<{
+  scene: EnvironmentScene
+  mood: EnvironmentMood
+  focus: EnvironmentFocus
+  reducedMotion: boolean
+  quality: GraphicsQuality
+  renderer?: EnvironmentRenderer
+}>

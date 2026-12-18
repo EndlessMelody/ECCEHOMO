@@ -117,11 +117,13 @@ export function finishReveal(reveal: Reveal, activeMs: number): Reveal {
   return { ...reveal, speed: 'instant', anchorMs: activeMs, graphemesAtAnchor: reveal.graphemeEnds.length }
 }
 
-/** Deadline in active milliseconds. Synthetic voice duration is relative to line entry. */
-export function autoAdvanceAt(reveal: Reveal, voiceDurationMs = 0): number {
+/** Deadline in active milliseconds. Synthetic voice duration is relative to line entry.
+ *  `readingFactor` scales the reading-time estimate (the player's Auto delay setting). */
+export function autoAdvanceAt(reveal: Reveal, voiceDurationMs = 0, readingFactor = 1): number {
   const voiceMs = Number.isFinite(voiceDurationMs) && voiceDurationMs > 0 ? voiceDurationMs : 0
+  const factor = Number.isFinite(readingFactor) && readingFactor > 0 ? readingFactor : 1
   return Math.max(
-    reveal.enteredAtMs + reveal.readingDurationMs,
+    reveal.enteredAtMs + reveal.readingDurationMs * factor,
     revealCompletesAt(reveal),
     reveal.enteredAtMs + voiceMs,
   ) + AUTO_BUFFER_MS

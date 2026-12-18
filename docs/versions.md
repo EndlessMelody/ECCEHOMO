@@ -27,6 +27,11 @@ Recorded at scaffold, 2026-12-17, on Windows 11. Exact pins live in `package.jso
 | @playwright/test / @axe-core/playwright | 1.66.0 / 4.14.1 | browsers: chromium, webkit |
 | concurrently | 10.1.0 | |
 | @types/node | 24.19.5 | matches Node 24 |
+| three / @types/three | 0.187.0 / 0.187.0 | P-005; lazy chunk only (`src/stage/cathedral`) |
+| @react-three/fiber | 9.8.2 | P-005; peer react >=19 <19.4 |
+| @react-three/drei | 10.7.9 | P-005; no loaders or remote presets are used |
+| @react-three/postprocessing / postprocessing | 3.2.2 / 6.39.6 | P-005; postprocessing peer three < 0.188 |
+| gsap | 3.15.1 | P-005; cinematic timelines only |
 
 ## Deviations from system-design §7
 - The Vite 8 template ships **oxlint**, not ESLint. Import boundaries (§5) are enforced with oxlint's `no-restricted-imports`, `no-restricted-globals`, and `no-restricted-properties` overrides in `.oxlintrc.json`.

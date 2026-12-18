@@ -1,0 +1,70 @@
+.tabs, .binding, .bindingKeys {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+
+.tabs { margin-block: .8rem; }
+
+.tabs button, .binding button, .choices label span {
+  min-height: 44px;
+  min-width: 44px;
+  padding: .45rem .65rem;
+  border: 1px solid rgb(185 155 114 / 55%);
+  background: #201a32;
+  color: var(--sacred-ivory);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tabs button[aria-selected='true'], .choices input:checked + span {
+  color: #201a32;
+  background: var(--antique-gold);
+  border-color: var(--antique-gold);
+}
+
+.row, .binding {
+  padding-block: .65rem;
+  border-block-end: 1px solid rgb(185 155 114 / 28%);
+}
+
+.binding > span { flex: 1 1 11rem; }
+.note { margin-block: .35rem; color: var(--lavender-mist); }
+.choice { min-inline-size: 0; margin: 0; border: 0; padding: 0; }
+.choice legend { margin-block-end: .45rem; padding: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: .35rem; }
+.choices label { position: relative; }
+.choices label span { display: grid; place-items: center; }
+.choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choices input:focus-visible + span { outline: 2px solid var(--antique-gold); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .tabs button[aria-selected='true'], .choices input:checked + span {
+    border-color: Highlight;
+    outline: 1px solid Highlight;
+    outline-offset: -4px;
+  }
+}
+
+.textLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.previewPane { position: sticky; inset-block-start: 0; }
+.preview {
+  margin: 0 0 .5rem;
+  position: relative;
+  isolation: isolate;
+  padding-top: .6rem;
+  border: 1px solid rgb(185 155 114 / 38%);
+  background: #18132a;
+}
+.preview figcaption { padding-inline: .75rem; color: var(--muted-gold); }
+
+@media (max-width: 640px) {
+  .textLayout { grid-template-columns: minmax(0, 1fr); }
+  .previewPane { grid-row: 1; position: static; }
+}

@@ -1,20 +1,29 @@
 // Owns keyboard input, focus and click filtering for all screens (P-001).
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react'
-import type { Intent, SessionView, ViewModel } from '../contracts/view'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type MouseEvent } from 'react'
+import type { EnvironmentFocus, EnvironmentView, Intent, SessionView, ViewModel } from '../contracts/view'
 import { ActionButton } from './kit/ActionButton'
 import { Confirm, VolatileBanner, type Confirmation } from './kit/SaveOverlays'
 import { SaveLoadDialog, type SaveLibraryEntry } from './SaveLoadDialog'
 import { downloadSave } from './saveDownload'
-import { TitleScreen } from './TitleScreen'
+import { TitleScreen, type TitleAction } from './TitleScreen'
+import { SceneBackdrop } from './scene/SceneBackdrop'
+import { speakerName } from './speakerName'
+import { SystemMenu, type SystemMenuItem } from './SystemMenu'
 
 import { ReadingChoice } from './ReadingChoice'
 import { ReadingLine } from './ReadingLine'
 import { ReadingHud } from './ReadingHud'
 import { ReadingPanels, type ReadingPanel } from './ReadingPanels'
-import { choiceGesture, followsChoice, ignoresShortcut, isAdvanceKey, isEditable, readingShortcut, type ChoiceGesture } from './readingInput'
+import { choiceGesture, followsChoice, isEditable, type ChoiceGesture } from './readingInput'
+import { actionFor, chordLabel, chordOf, ownsKeys } from './input/bindings'
+import { describeSlotTime, newestSlot } from './slotText'
+import { stageStyle } from './settingsStyle'
 import styles from './reading.module.css'
 
-export function GameShell({ session }: { session: SessionView }) {
+/** The 3D environment is injected by the composition root so the UI never imports `src/stage` (§5, P-005). */
+export type EnvironmentComponent = ComponentType<{ view: EnvironmentView }>
+
+export function GameShell({ session, Environment }: { session: SessionView; Environment?: EnvironmentComponent }) {
   const vm = useSyncExternalStore(session.subscribe, session.getView)
   const shell = useSyncExternalStore(session.subscribe, session.getShell)
   const { dispatch, reading } = session
@@ -22,19 +31,26 @@ export function GameShell({ session }: { session: SessionView }) {
   const [readingPanel, setReadingPanel] = useState<ReadingPanel | null>(null)
   const [slotEntry, setSlotEntry] = useState<SaveLibraryEntry | null>(null)
   const showSlots = slotEntry !== null
+  const heldSkip = useRef<string | null>(null)
+  const [expiredAnnouncement, setExpiredAnnouncement] = useState<number>()
   const [announcementAtToggle, setAnnouncementAtToggle] = useState<number>()
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const [downloadProblem, setDownloadProblem] = useState('')
+  // The menu belongs to one run epoch; a load, a new run or the title screen closes it by construction.
+  const [menuAt, setMenuAt] = useState<string | null>(null)
+  const [envFocus, setEnvFocus] = useState<EnvironmentFocus>('none')
+  const menuRef = useRef<HTMLButtonElement>(null)
+  const focusAfterMenuRef = useRef(false)
   const overlay = showSlots || confirmation !== null || readingPanel !== null
   const playing = vm.screen === 'dialogue' || vm.screen === 'choice'
   const hudHidden = vm.screen === 'dialogue' && controls.hudHidden
   const lastChoiceRef = useRef<ChoiceGesture | null>(null)
   const primaryRef = useRef<HTMLButtonElement>(null)
+  const stageRef = useRef<HTMLElement>(null)
   const focusedKey = useRef(vm.key)
   const hideRef = useRef<HTMLButtonElement>(null)
   const restoreHudRef = useRef<HTMLButtonElement>(null)
   const openerRef = useRef<HTMLElement | null>(null)
-  const libraryOpenerRef = useRef<HTMLButtonElement>(null)
   const focusAfterConfirmationRef = useRef<HTMLButtonElement | null>(null)
   const focusAfterPanelRef = useRef(false)
   const focusAfterHudRef = useRef(false)
@@ -43,9 +59,19 @@ export function GameShell({ session }: { session: SessionView }) {
   useEffect(() => session.reading.connect(), [session])
   useEffect(() => { lastChoiceRef.current = null }, [epoch])
 
+  const menuKey = vm.screen === 'title' ? null : `${vm.screen === 'end' ? 'end' : 'run'}:${epoch}`
+  const menuOpen = menuAt !== null && menuAt === menuKey
+  useEffect(() => { reading.setOverlay('system-menu', menuOpen) }, [menuOpen, reading])
+  useEffect(() => () => reading.setOverlay('system-menu', false), [reading])
+
+  const showMenu = useCallback((open: boolean, restoreFocus = true) => {
+    setMenuAt(open ? menuKey : null)
+    focusAfterMenuRef.current = !open && restoreFocus
+  }, [menuKey])
+
   const openReadingPanel = useCallback((panel: ReadingPanel, opener?: HTMLButtonElement | null) => {
     const view = session.getView()
-    const canOpen = view.screen === 'dialogue' || view.screen === 'choice' || (view.screen === 'title' && panel === 'settings')
+    const canOpen = view.screen === 'dialogue' || view.screen === 'choice' || panel === 'settings' || (view.screen === 'title' && panel === 'info')
     if (overlay || !canOpen || reading.getControlsSnapshot().hudHidden) return
     openerRef.current = opener ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null)
     reading.setOverlay(panel, true)
@@ -67,41 +93,93 @@ export function GameShell({ session }: { session: SessionView }) {
 
   // Native button activation stays native, including assistive technology clicks.
   useEffect(() => {
+    const releaseSkip = () => {
+      heldSkip.current = null
+      reading.setSkipHeld(false)
+    }
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (heldSkip.current === event.code) releaseSkip()
+    }
+    const onVisibilityChange = () => { if (document.hidden) releaseSkip() }
     const onKey = (event: KeyboardEvent) => {
-      if (overlay || ignoresShortcut(event) || isEditable(event.target)) return
+      if (overlay || event.defaultPrevented || event.repeat || event.isComposing || event.keyCode === 229 || ownsKeys(event.target)) return
       const view = session.getView()
-      if (view.screen !== 'dialogue' && view.screen !== 'choice') return
-      const hidden = reading.getControlsSnapshot().hudHidden
-      const shortcut = readingShortcut(event.key, view.screen === 'dialogue', hidden)
-      if (shortcut) {
-        event.preventDefault()
-        if (shortcut === 'auto') reading.toggleAuto()
-        if (shortcut === 'hud') changeHud(!hidden)
-        if (shortcut === 'backlog') openReadingPanel('backlog')
+      if (menuOpen) {
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          showMenu(false)
+        }
         return
       }
-      if (view.screen !== 'dialogue' || !isAdvanceKey(event.key)) return
-      if (event.target instanceof Element && event.target.closest('button,a')) return
+      if (view.screen === 'end' && event.key === 'Escape') {
+        event.preventDefault()
+        showMenu(true)
+        return
+      }
+      if (view.screen !== 'dialogue' && view.screen !== 'choice') return
+      const hidden = reading.getControlsSnapshot().hudHidden
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        if (hidden) changeHud(false)
+        else showMenu(true)
+        return
+      }
+      const shortcut = actionFor(reading.getControlsSnapshot().settings.controls.bindings, chordOf(event))
+      if (!shortcut || (hidden && shortcut !== 'hideUi' && shortcut !== 'advance')) return
+      if ((event.key === 'Enter' || event.key === ' ') && event.target instanceof Element && event.target.closest('button,a')) return
+      if (shortcut === 'backlog') openReadingPanel('backlog')
+      if (shortcut === 'settings') openReadingPanel('settings')
+      if (shortcut === 'quickSave') quickSave()
+      if (shortcut === 'quickLoad') quickLoad()
+      if (view.screen === 'dialogue') {
+        if (shortcut === 'auto') reading.toggleAuto()
+        if (shortcut === 'hideUi') changeHud(!hidden)
+        if (shortcut === 'skipHold') {
+          heldSkip.current = event.code
+          reading.setSkipHeld(true)
+        }
+        if (shortcut === 'advance') {
+          if (hidden) changeHud(false)
+          else {
+            lastChoiceRef.current = null
+            dispatch({ type: 'READ_ADVANCE', at: view.at })
+          }
+        }
+      }
       event.preventDefault()
-      lastChoiceRef.current = null
-      dispatch({ type: 'READ_ADVANCE', at: view.at })
     }
+    if (overlay || menuOpen) releaseSkip()
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [changeHud, dispatch, openReadingPanel, overlay, reading, session])
+    window.addEventListener('keyup', onKeyUp)
+    window.addEventListener('blur', releaseSkip)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('keyup', onKeyUp)
+      window.removeEventListener('blur', releaseSkip)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  })
 
   useEffect(() => {
+    function focusPrimary() {
+      const target = vm.screen === 'title'
+        ? stageRef.current?.querySelector<HTMLButtonElement>('[data-action="continue"]:not([aria-disabled]), [data-action="start"]')
+        : primaryRef.current
+      target?.focus()
+    }
     if (!confirmation && focusAfterConfirmationRef.current) {
       const opener = focusAfterConfirmationRef.current
       focusAfterConfirmationRef.current = null
-      if (showSlots && opener.isConnected && !opener.disabled) opener.focus()
+      if (opener.isConnected && !opener.disabled) opener.focus()
     }
     if (overlay) return
     if (focusedKey.current !== vm.key) {
+      if (vm.screen === 'title' && shell.titleSavePending) return
       focusedKey.current = vm.key
       focusAfterPanelRef.current = false
       focusAfterHudRef.current = false
-      primaryRef.current?.focus()
+      focusPrimary()
       return
     }
     if (focusAfterPanelRef.current) {
@@ -110,19 +188,25 @@ export function GameShell({ session }: { session: SessionView }) {
       if (opener?.isConnected && opener.tabIndex >= 0 && opener.getClientRects().length && !opener.matches(':disabled')) {
         opener.focus()
       } else {
-        primaryRef.current?.focus()
+        focusPrimary()
       }
+    }
+    if (focusAfterMenuRef.current && !menuOpen) {
+      focusAfterMenuRef.current = false
+      if (menuRef.current?.isConnected) menuRef.current.focus()
+      else focusPrimary()
     }
     if (focusAfterHudRef.current) {
       focusAfterHudRef.current = false
       const target = hudHidden ? restoreHudRef.current : hideRef.current
       if (target) target.focus()
-      else primaryRef.current?.focus()
+      else focusPrimary()
     }
-  }, [vm.key, overlay, hudHidden, confirmation, showSlots])
+  }, [vm.key, vm.screen, overlay, hudHidden, confirmation, menuOpen, shell.titleSavePending])
 
   const inRun = vm.screen !== 'title'
   const quick = shell.slots.find((slot) => slot.kind === 'quick')
+  const latest = menuOpen ? newestSlot(shell.slots) : null
   function openSlots(entry: SaveLibraryEntry, opener: HTMLButtonElement | null) {
     openerRef.current = opener
     session.reading.setOverlay('save-dialog', true)
@@ -142,28 +226,34 @@ export function GameShell({ session }: { session: SessionView }) {
   }
 
   function choose(optionId: string, event?: MouseEvent) {
-    if (overlay || vm.screen !== 'choice' || session.getView().key !== vm.key) return
+    if (overlay || menuOpen || vm.screen !== 'choice' || session.getView().key !== vm.key) return
     lastChoiceRef.current = event ? choiceGesture(event) : null
     dispatch({ type: 'CHOOSE', at: vm.at, optionId })
   }
 
-  const announce = shell.announce?.id === announcementAtToggle ? null : shell.announce
+  const announcementId = shell.announce?.id
+  useEffect(() => {
+    if (announcementId === undefined) return
+    const timer = window.setTimeout(() => setExpiredAnnouncement(announcementId), 4500)
+    return () => window.clearTimeout(timer)
+  }, [announcementId])
+  const announce = announcementId === announcementAtToggle || announcementId === expiredAnnouncement ? null : shell.announce
   const status = (
     <div className="save-feedback" role="status" aria-label="Trạng thái lưu">
       {!inRun && shell.saveState === 'saving' ? 'Đang lưu…' : announce && <span key={announce.id}>{announce.text}</span>}
     </div>
   )
 
-  function leaveProgress(intent: Intent, title: string, label: string, opener?: HTMLButtonElement | null) {
+  function leaveProgress(intent: Intent, title: string, label: string, opener?: HTMLButtonElement | null, force = false) {
     const action = () => {
       if (showSlots) closeSlots()
       dispatch(intent)
     }
-    if (shell.dirty) {
+    if (force || (shell.dirty && controls.settings.gameplay.confirmLeave)) {
       changeConfirmation({
         title,
         label,
-        description: 'Bạn có tiến độ chưa được lưu. Bạn có muốn rời vị trí hiện tại?',
+        description: shell.dirty ? 'Bạn có tiến độ chưa được lưu. Bạn có muốn rời vị trí hiện tại?' : 'Bản lưu nhanh sẽ được mở.',
         action,
         opener,
       })
@@ -171,20 +261,26 @@ export function GameShell({ session }: { session: SessionView }) {
   }
 
   function quickSave() {
+    if (!shell.ready || shell.readOnly || shell.saveState === 'saving') return
+    const opener = document.activeElement instanceof HTMLButtonElement ? document.activeElement : null
     const action = () => dispatch({ type: 'QUICK_SAVE' })
-    if (quick && quick.state !== 'empty') {
+    if (quick && quick.state !== 'empty' && controls.settings.gameplay.confirmQuickSave) {
       const { slot, revision } = quick
       changeConfirmation({
         title: 'Ghi đè bản lưu nhanh?',
         description: 'Bản lưu nhanh hiện tại sẽ được thay thế.',
         label: 'Ghi đè',
+        opener,
         action: () => dispatch({ type: 'SAVE', slot, expectedRevision: revision }),
       })
+    } else if (quick && quick.state !== 'empty') {
+      dispatch({ type: 'SAVE', slot: quick.slot, expectedRevision: quick.revision })
     } else action()
   }
 
-  function quickLoad() {
-    leaveProgress({ type: 'QUICK_LOAD' }, 'Tải nhanh?', 'Tải nhanh')
+  function quickLoad(opener?: HTMLButtonElement | null) {
+    if (quick?.state !== 'valid') return
+    leaveProgress({ type: 'QUICK_LOAD' }, 'Tải nhanh?', 'Tải nhanh', opener, controls.settings.gameplay.confirmQuickLoad)
   }
 
   const saveFeedback = (
@@ -201,20 +297,104 @@ export function GameShell({ session }: { session: SessionView }) {
     </>
   )
 
+  const menuGroups: SystemMenuItem[][] = [
+    [{ id: 'resume', label: 'Đọc tiếp' }],
+    [
+      { id: 'library', label: 'Lưu/Tải' },
+      { id: 'quick-save', label: 'Lưu nhanh', disabled: !shell.ready || shell.readOnly || shell.saveState === 'saving' },
+      { id: 'quick-load', label: 'Tải nhanh', disabled: quick?.state !== 'valid' },
+    ],
+    [
+      ...(playing ? [{ id: 'backlog', label: 'Nhật ký' }] : []),
+      { id: 'settings', label: 'Cài đặt' },
+      ...(vm.screen === 'dialogue' ? [
+        { id: 'hide', label: 'Ẩn giao diện', hint: controls.settings.controls.bindings.hideUi.map(chordLabel).join(' / ') },
+        ...(controls.settings.gameplay.quickMenu === 'minimal' ? [
+          { id: 'auto', label: controls.auto ? 'Tắt Tự động' : 'Tự động' },
+          { id: 'skip', label: controls.skip ? 'Dừng Bỏ qua' : 'Bỏ qua', disabled: !controls.currentRead && !controls.skip },
+        ] : []),
+      ] : []),
+    ],
+    [{ id: 'title', label: 'Về màn hình đầu', tone: 'leave' as const }],
+  ].filter((group) => group.length > 0)
+
+  function selectMenu(id: string, opener: HTMLButtonElement | null) {
+    switch (id) {
+      case 'resume': return showMenu(false)
+      case 'library': return openSlots('library', opener)
+      case 'quick-save':
+        // A quick save is a moment, not a destination: go straight back to reading.
+        showMenu(false)
+        return quickSave()
+      case 'quick-load': return quickLoad(opener)
+      case 'auto':
+      case 'skip':
+        reading.setOverlay('system-menu', false)
+        showMenu(false)
+        return id === 'auto' ? reading.toggleAuto() : reading.toggleSkip()
+      case 'backlog': return openReadingPanel('backlog', opener)
+      case 'settings': return openReadingPanel('settings', opener)
+      case 'hide':
+        reading.setOverlay('system-menu', false)
+        showMenu(false, false)
+        reading.setHudHidden(true)
+        focusAfterHudRef.current = true
+        return
+      case 'title': {
+        const at = 'at' in vm ? vm.at.epoch : vm.screen === 'end' ? vm.epoch : null
+        if (at !== null) leaveProgress({ type: 'RETURN_TITLE', epoch: at }, 'Về màn hình đầu?', 'Về màn hình đầu', opener)
+      }
+    }
+  }
+
+  function selectTitle(action: TitleAction, opener: HTMLButtonElement | null) {
+    if (action === 'start') dispatch({ type: 'START' })
+    if (action === 'continue') dispatch({ type: 'CONTINUE' })
+    if (action === 'load') openSlots(shell.recovery ? 'recovery' : 'library', opener)
+    if (action === 'settings' || action === 'info') openReadingPanel(action, opener)
+  }
+
+  const { accessibility, graphics, text } = controls.settings
+  const reducedMotion = accessibility.reducedMotion || controls.systemReducedMotion
+  const environment: EnvironmentView = {
+    scene: vm.screen === 'title' ? 'title' : 'reading',
+    // No progression flags exist yet (P-005): every route reads in the baseline mood.
+    mood: 'innocence',
+    focus: vm.screen === 'title' ? envFocus : 'none',
+    reducedMotion,
+    quality: accessibility.staticBackground ? 'off' : graphics.preset === 'custom' ? 'medium' : graphics.preset,
+    renderer: graphics.preset === 'custom' ? graphics : undefined,
+  }
+
   return (
-    <main className={'at' in vm ? `stage ${styles.stage}` : 'stage'} data-testid="screen" data-screen={vm.screen} data-key={vm.key}
+    <main ref={stageRef} className={`stage ${styles.stage}`} data-testid="screen" data-screen={vm.screen} data-key={vm.key}
+      data-theme="twilight" data-reduced-motion={reducedMotion} data-hud-hidden={hudHidden}
+      data-quick-menu={controls.settings.gameplay.quickMenu}
+      data-reveal={text.instant ? 'instant' : text.reveal} data-high-contrast={accessibility.highContrast}
+      data-strong-focus={accessibility.strongFocus} style={stageStyle(controls.settings)}
       data-node-id={'at' in vm ? vm.at.nodeId : undefined}
-      data-save-state={shell.saveState} data-save-seq={shell.savedSeq ?? undefined}>
+      data-save-state={shell.saveState} data-save-seq={shell.savedSeq ?? undefined}
+      onContextMenu={(event) => {
+        if (!inRun || overlay || isEditable(event.target)) return
+        event.preventDefault()
+        if (hudHidden) changeHud(false)
+        else showMenu(!menuOpen)
+      }}
+      onWheel={(event) => {
+        if (event.deltaY >= 0 || menuOpen || overlay || vm.screen !== 'dialogue') return
+        openReadingPanel('backlog')
+      }}>
+      <SceneBackdrop />
+      {Environment && <Environment view={environment} />}
       {inRun && <h1 className="visually-hidden">ECCEHOMO</h1>}
       <div className="visually-hidden" aria-live="polite" aria-atomic="true">
-        {vm.screen === 'dialogue' && <span key={vm.key}>{vm.speaker}. {vm.text}</span>}
+        {vm.screen === 'dialogue' && <span key={vm.key}>{speakerName(vm.speaker)}. {vm.text}</span>}
       </div>
+      <div inert={menuOpen || overlay}>
       {vm.screen === 'title' ? (
-        <TitleScreen primaryRef={primaryRef} canContinue={shell.ready && shell.canContinue} showRecovery={shell.recovery}
-          canQuickLoad={quick?.state === 'valid'} onStart={() => dispatch({ type: 'START' })}
-          onContinue={() => dispatch({ type: 'CONTINUE' })} onSettings={(opener) => openReadingPanel('settings', opener)}
-          onLibrary={(opener) => openSlots('library', opener)} onRecovery={(opener) => openSlots('recovery', opener)}
-          onQuickLoad={quickLoad} feedback={saveFeedback} />
+        <TitleScreen continueSlot={shell.continueSlot} loading={!shell.ready}
+          libraryUnavailable="Bản này chưa có tư liệu trong thư viện." canExit={false}
+          onSelect={selectTitle} feedback={saveFeedback} onCue={setEnvFocus} />
       ) : (
         <Screen vm={vm} primaryRef={primaryRef} session={session} consumesChoiceClick={(event) => {
           if (!followsChoice(event, lastChoiceRef.current)) return false
@@ -222,30 +402,24 @@ export function GameShell({ session }: { session: SessionView }) {
           return true
         }}
           choose={choose} advance={() => {
-            if (overlay || vm.screen !== 'dialogue') return
+            if (overlay || menuOpen || vm.screen !== 'dialogue') return
+            // With the interface hidden, the first touch brings it back instead of moving on.
+            if (hudHidden) return changeHud(false)
             lastChoiceRef.current = null
             dispatch({ type: 'READ_ADVANCE', at: vm.at })
           }}
           returnTitle={(epoch) => leaveProgress({ type: 'RETURN_TITLE', epoch }, 'Về màn hình đầu?', 'Về màn hình đầu')} />
       )}
-      {playing && <ReadingHud dialogue={vm.screen === 'dialogue'} controls={controls}
-        hideRef={hideRef} restoreRef={restoreHudRef} onToggleAuto={reading.toggleAuto}
-        onHide={changeHud} onOpen={openReadingPanel} />}
-      {inRun && !hudHidden && <nav className="quick-actions" aria-label="Menu nhanh">
-        <ActionButton label="Lưu nhanh" isDisabled={!shell.ready || shell.readOnly || shell.saveState === 'saving'}
-          onActivate={quickSave} />
-        <ActionButton label="Tải nhanh" isDisabled={quick?.state !== 'valid'} onActivate={quickLoad} />
-        <ActionButton ref={libraryOpenerRef} label="Lưu/Tải" onActivate={() => openSlots('library', libraryOpenerRef.current)} />
-      </nav>}
-      {playing && !hudHidden && 'at' in vm && (
-        <div className="save-feedback">
-          <ActionButton label="Về màn hình đầu"
-            onActivate={() => leaveProgress({ type: 'RETURN_TITLE', epoch: vm.at.epoch }, 'Về màn hình đầu?', 'Về màn hình đầu')} />
-        </div>
-      )}
-      {inRun && saveFeedback}
+      {inRun && <ReadingHud dialogue={vm.screen === 'dialogue'} navigation={playing} controls={controls} menuOpen={menuOpen}
+        hideRef={hideRef} restoreRef={restoreHudRef} menuRef={menuRef} onToggleAuto={reading.toggleAuto}
+        blocked={menuOpen || overlay || hudHidden} onToggleSkip={reading.toggleSkip} onQuickSave={quickSave} canQuickSave={shell.ready && !shell.readOnly && shell.saveState !== 'saving'}
+        onHide={changeHud} onOpen={openReadingPanel} onToggleMenu={() => showMenu(!menuOpen)} />}
+      </div>
+      {inRun && <div className={styles.feedback}>{saveFeedback}</div>}
+      {inRun && menuOpen && !hudHidden && <SystemMenu groups={menuGroups} onClose={() => showMenu(false)} onSelect={selectMenu}
+        lastSave={latest ? describeSlotTime(latest) : undefined} />}
       {slotEntry && (
-        <SaveLoadDialog entry={slotEntry} shell={shell} session={session} inRun={inRun} close={closeSlots} confirm={changeConfirmation} status={status}
+        <SaveLoadDialog entry={slotEntry} accessibility={accessibility} shell={shell} session={session} inRun={inRun} close={closeSlots} confirm={changeConfirmation} status={status}
           load={(slot, opener) => leaveProgress({ type: 'LOAD', slot }, 'Tải bản lưu?', 'Tải bản lưu', opener)} />
       )}
       {readingPanel && <ReadingPanels panel={readingPanel} controls={controls} reading={reading} close={closeReadingPanel} />}

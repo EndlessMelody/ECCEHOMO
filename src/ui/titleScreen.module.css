@@ -1,152 +1,220 @@
+/* Title (P-004): an asymmetric composition over the nave; the rose window carries the art. */
 .title {
-  --title-ink: #140f11;
-  --title-ivory: #f6e7d8;
-  --title-wine: #43171a;
-  --title-coral: #fa726b;
-  --title-rule: rgb(246 231 216 / 29%);
+  position: relative;
+  z-index: var(--z-menu);
   display: grid;
   grid-template-areas: "art" "content";
-  grid-template-rows: auto 1fr;
-  min-block-size: calc(100dvh - env(safe-area-inset-bottom));
+  grid-template-rows: minmax(clamp(12rem, 52svh, 30rem), auto) auto;
+  min-block-size: 100dvh;
   padding-block-start: env(safe-area-inset-top);
-  color: var(--title-ivory);
-  background: radial-gradient(ellipse at 42% 36%, #2e1b21, var(--title-ink) 72%);
+  color: var(--sacred-ivory);
+  background: linear-gradient(0deg, rgb(var(--deep-rgb) / 92%) 0%, rgb(var(--deep-rgb) / 70%) 38%, rgb(var(--deep-rgb) / 0%) 62%);
 }
 
-.art {
-  grid-area: art;
-  position: relative;
-  isolation: isolate;
-  min-block-size: clamp(11rem, 39svh, 23rem);
-  border-block-end: 1px solid var(--title-rule);
-  background:
-    linear-gradient(0deg, var(--title-ink), transparent 40%),
-    radial-gradient(ellipse at 69% 28%, #79504c 0%, var(--title-wine) 36%, #1d1318 83%);
-}
+.art { grid-area: art; position: relative; overflow: hidden; pointer-events: none; }
 
-.art::before,
-.art::after {
+.art::before {
   content: "";
   position: absolute;
   inset: 0;
+  background: radial-gradient(40% 45% at 50% 40%, rgb(248 207 220 / 18%), transparent 70%);
+  animation: glow 9s ease-in-out infinite alternate;
 }
 
-.art::before {
-  background:
-    linear-gradient(111deg, #1b1418 18%, #55313a 48%, #bb8574 54%, #49262f 73%, #23171c 91%);
-  clip-path: polygon(40% 0, 74% 0, 68% 27%, 79% 42%, 61% 60%, 65% 69%, 49% 100%, 27% 100%, 44% 67%, 38% 52%, 53% 30%);
-}
-
-.art::after {
-  background:
-    linear-gradient(174deg, transparent 0%, rgb(246 231 216 / 35%) 36%, #331c25 62%, transparent 92%);
-  clip-path: polygon(75% 0, 73% 28%, 85% 43%, 64% 62%, 68% 71%, 50% 100%, 50.4% 100%, 68.8% 71.5%, 65% 62%, 85.7% 43%, 73.5% 28%, 75.3% 0);
+.petals { position: absolute; inset: 0; }
+.petals i {
+  position: absolute;
+  top: 0;
+  width: 13px;
+  height: 8px;
+  border-radius: 70% 0 70% 0;
+  background: linear-gradient(135deg, var(--dusty-rose), var(--faded-rose));
+  opacity: 0;
+  animation: fall linear infinite;
 }
 
 .content {
   grid-area: content;
-  align-self: center;
+  align-self: end;
   min-inline-size: 0;
-  padding: clamp(1.25rem, 6vw, 6.5rem);
+  padding: clamp(1.25rem, 5vw, 9.5rem);
+  padding-block-end: calc(clamp(1.5rem, 9vh, 8rem) + env(safe-area-inset-bottom));
 }
 
-.content h1 {
-  margin: 0 0 clamp(1rem, 3vw, 2.25rem);
-  color: inherit;
-  font-size: clamp(2.05rem, 9vw, 3.25rem);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: .075em;
-  overflow-wrap: anywhere;
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+  color: var(--antique-gold);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1rem, 1.55vw, 1.9rem);
+  letter-spacing: .05em;
 }
 
-.menu {
-  display: grid;
-  gap: .375rem;
-  max-inline-size: 22rem;
-  padding: .625rem;
-  border: 1px solid var(--title-rule);
-  border-radius: 14px;
-  background-color: #21181b;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 24%);
+.kickerRule { flex: 0 0 clamp(2rem, 4vw, 5rem); }
+
+.wordmark {
+  margin: clamp(.5rem, 1.5vh, 1.2rem) 0 0 -.05em;
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: 500;
+  line-height: .95;
+  letter-spacing: .06em;
+  color: #f6e8cf;
+  background: linear-gradient(180deg, #fffdf6 10%, #f3e2c3 60%, #c9a877 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 24px rgb(243 190 209 / 25%));
 }
 
-@supports (backdrop-filter: blur(8px)) {
-  .menu {
-    background-color: rgb(33 24 27 / 88%);
-    backdrop-filter: blur(8px);
-  }
+.wordmark span { display: block; }
+.homo { padding-inline-start: .9em; }
+
+.ornament {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  width: min(26rem, 80%);
+  margin-block: clamp(.75rem, 2.4vh, 1.75rem);
+  color: var(--antique-gold);
 }
 
-.menu button {
-  justify-content: flex-start;
-  min-block-size: 44px;
+.epigraph {
+  max-width: 34rem;
+  margin: 0 0 clamp(1rem, 4vh, 2.75rem);
+  color: var(--lavender-mist);
+  font-family: var(--font-read);
+  font-style: italic;
+  font-size: clamp(.95rem, 1.25vw, 1.5rem);
+  line-height: 1.55;
+  opacity: .88;
+}
+
+.menu { display: grid; justify-items: start; gap: 0; }
+.slot { position: relative; display: inline-grid; }
+
+/* ~27–31px text on 48px rows at 1920×1080; floored for small screens. */
+.item {
+  --shift: 0px;
+  display: inline-flex;
+  align-items: center;
+  gap: .9rem;
+  min-block-size: clamp(44px, 4.45vh, 50px);
   min-inline-size: 44px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background-color: transparent;
-  color: var(--title-ivory);
+  padding: 0 .25rem 0 0;
+  border: 0;
+  background: none;
+  color: rgb(245 239 243 / 80%);
+  font-family: var(--font-display);
+  font-size: calc(clamp(1.2rem, 1.55vw, 1.95rem) * var(--ui-scale, 1));
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transform: translateX(var(--shift));
+  transition: color var(--t-hover) var(--ease), transform var(--t-hover) var(--ease), opacity var(--t-hover) var(--ease);
 }
 
-.menu button:hover {
-  background-color: var(--title-wine);
+.marker { opacity: 0; font-size: .5em; transition: opacity var(--t-hover) var(--ease); }
+.line {
+  width: 0;
+  height: 1px;
+  margin-inline-start: .25rem;
+  background: linear-gradient(90deg, var(--antique-gold), transparent);
+  transition: width var(--t-hover) var(--ease);
 }
 
-.menu button:first-child {
-  background-color: var(--title-coral);
-  color: var(--title-ink);
+.item:not([aria-disabled]):hover, .item:focus-visible { --shift: 6px; color: #fdf3df; text-shadow: 0 0 18px rgb(233 205 153 / 30%); }
+.item:not([aria-disabled]):hover .marker, .item:focus-visible .marker { opacity: 1; }
+.item:not([aria-disabled]):hover .line, .item:focus-visible .line { width: 5.5rem; }
+.item:focus-visible { outline: 1px solid rgb(233 205 153 / 60%); outline-offset: 4px; }
+.item:not([aria-disabled]):active { --shift: 3px; color: var(--antique-gold); transition-duration: 60ms; }
+.item[aria-disabled] { color: rgb(221 214 235 / 34%); cursor: default; }
+
+/* Discreet tooltip: Tiếp tục's save details, or why an entry is unavailable. */
+.hint {
+  position: absolute;
+  inset-inline-start: calc(100% + 1rem);
+  inset-block-start: 50%;
+  z-index: 1;
+  inline-size: max-content;
+  max-inline-size: min(26rem, 52vw);
+  padding: .35rem .75rem;
+  border-inline-start: 1px solid rgb(233 205 153 / 55%);
+  background: linear-gradient(90deg, rgb(var(--deep-rgb) / 88%), rgb(var(--deep-rgb) / 0%));
+  color: rgb(221 214 235 / 82%);
+  font-family: var(--font-ui);
+  font-size: var(--fs-meta);
+  line-height: 1.45;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-6px, -50%);
+  transition: opacity var(--t-hover) var(--ease), transform var(--t-hover) var(--ease);
+}
+.slot:hover .hint, .item:focus-visible + .hint { opacity: 1; transform: translate(0, -50%); }
+
+.feedback { margin-block-start: 1rem; max-inline-size: 30rem; color: rgb(221 214 235 / 75%); overflow-wrap: anywhere; }
+.feedback :global(.save-feedback) { max-inline-size: none; margin: 0; padding: 0; }
+
+.edition {
+  position: absolute;
+  inset-inline-end: clamp(1rem, 6vw, 7.5rem);
+  inset-block-end: calc(clamp(.75rem, 5.5vh, 3.75rem) + env(safe-area-inset-bottom));
+  margin: 0;
+  color: rgb(221 214 235 / 42%);
+  font-size: .8rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
 }
 
-.menu button:first-child:hover {
-  background-color: #ff978a;
-}
-
-.menu button:focus-visible {
-  outline: 2px solid var(--title-ivory);
-  outline-offset: 2px;
-}
-
-.content :global(.save-feedback) {
-  max-inline-size: 22rem;
-  padding-inline: 0;
-  margin-inline: 0;
-  overflow-wrap: anywhere;
-}
-
+/* Wide screens: wordmark and menu on the left, the window owns the right. */
 @media (min-width: 800px), (min-width: 640px) and (max-height: 480px) {
   .title {
     grid-template-areas: "content art";
-    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
     grid-template-rows: 1fr;
+    background: linear-gradient(90deg, rgb(var(--deep-rgb) / 84%) 0%, rgb(var(--veil-rgb) / 48%) 34%, rgb(var(--deep-rgb) / 0%) 52%),
+      linear-gradient(0deg, rgb(var(--deep-rgb) / 70%), transparent 35%);
   }
 
-  .content h1 { font-size: clamp(2rem, 4.4vw, 5rem); }
+  .content { align-self: center; padding-inline-end: 0; }
+}
 
-  .art {
-    border-block-end: 0;
-    border-inline-start: 1px solid var(--title-rule);
-  }
+@media (max-width: 600px) {
+  .epigraph { display: none; }
+  .hint { inset-inline-start: 0; inset-block-start: 100%; transform: none; max-inline-size: 80vw; }
+  .slot:hover .hint, .item:focus-visible + .hint { transform: none; }
+  .content { padding-block-start: .5rem; }
 }
 
 @media (max-height: 480px) {
-  .art { min-block-size: 7rem; }
   .content { padding-block: 1rem; }
-  .content h1 { margin-block-end: 1rem; }
+  .epigraph { display: none; }
+  .ornament { margin-block: .5rem; }
 }
 
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  .menu {
-    background-color: #21181b;
-    backdrop-filter: none;
-    box-shadow: none;
-  }
+@keyframes fall {
+  0% { transform: translate(0, -40px) rotate(0); opacity: 0; }
+  10% { opacity: .7; }
+  100% { transform: translate(-18vw, 105vh) rotate(540deg); opacity: 0; }
+}
+
+@keyframes glow { from { opacity: .6; } to { opacity: 1; } }
+
+:global([data-reduced-motion='true']) .petals { display: none; }
+:global([data-reduced-motion='true']) .art::before { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .petals { display: none; }
+  .art::before { animation: none; }
 }
 
 @media (forced-colors: active) {
-  .title, .art, .menu { background: Canvas; color: CanvasText; }
-  .title { --title-rule: CanvasText; }
-  .art::before, .art::after { display: none; }
-  .menu button { border-color: ButtonText; color: ButtonText; }
-  .menu button:first-child { background: ButtonFace; color: ButtonText; }
-  .menu button:focus-visible { outline-color: Highlight; }
+  .title { background: Canvas; color: CanvasText; }
+  .wordmark { -webkit-text-fill-color: CanvasText; background: none; filter: none; }
+  .item { color: ButtonText; }
+  .item[aria-disabled] { color: GrayText; }
+  .item:focus-visible { outline-color: Highlight; }
+  .hint { background: Canvas; color: CanvasText; border-color: CanvasText; }
 }

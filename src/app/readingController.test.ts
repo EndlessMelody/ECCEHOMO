@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { defaultSettings } from '../contracts/settings'
 import type { ViewModel } from '../contracts/view'
 import graph from '../content/mock/graph.json'
+import { MemoryPreferences } from '../storage/preferences'
 import { createReadingController } from './readingController'
 import { createSession } from './createSession'
 import { createFakeClock } from './testing/fakeClock'
@@ -237,18 +239,55 @@ describe('reading controls', () => {
     reading.show(line)
     tick(37.5)
     expect(reading.getSnapshot().text).toBe('a\u0306\u0301')
-    reading.setSettings({ speed: 20 })
+    reading.updateSettings('text', { speed: 7 })
     tick(25)
     expect(reading.getSnapshot().text).toBe('a\u0306\u0301b')
-    reading.setSettings({ reducedMotion: true })
+    reading.updateSettings('accessibility', { reducedMotion: true })
     expect(reading.getSnapshot().complete).toBe(true)
     setPreferences({ reducedMotion: true })
     reading.resetSettings()
     reading.show({ ...line, text: 'Next line' })
     expect(reading.getSnapshot().complete).toBe(true)
-    expect(reading.getControlsSnapshot().settings).toEqual({ speed: 40, instant: false, reducedMotion: false })
+    expect(reading.getControlsSnapshot().settings).toEqual(defaultSettings)
     setPreferences({ reducedMotion: false })
     expect(reading.getSnapshot().text).toBe('Next line')
+  })
+
+  it('keeps a valid graphics choice, rejects unknown ones and resets to auto (P-005)', () => {
+    const reading = createReadingController(testEnvironment().env)
+    reading.updateSettings('graphics', { preset: 'low' })
+    expect(reading.getControlsSnapshot().settings.graphics.preset).toBe('low')
+    reading.updateSettings('graphics', { preset: 'ultra' as never })
+    expect(reading.getControlsSnapshot().settings.graphics.preset).toBe('low')
+    reading.resetSettings()
+    expect(reading.getControlsSnapshot().settings.graphics.preset).toBe('auto')
+  })
+
+  it('starts from the stored graphics choice and persists each change and the reset (P-005)', () => {
+    const store = new MemoryPreferences()
+    store.record = { v: 1, graphics: 'low' }
+    const reading = createReadingController({ ...testEnvironment().env, settingsStore: store })
+    expect(reading.getControlsSnapshot().settings).toMatchObject({ graphics: { preset: 'low' }, text: defaultSettings.text })
+    reading.updateSettings('graphics', { preset: 'high' })
+    expect(store.record).toMatchObject({ v: 2, graphics: { preset: 'high' } })
+    reading.updateSettings('graphics', { preset: 'ultra' as never })
+    expect(store.record).toMatchObject({ v: 2, graphics: { preset: 'high' } })
+    reading.resetSettings()
+    expect(store.record).toEqual({ v: 2, ...defaultSettings })
+    expect(createReadingController({ ...testEnvironment().env, settingsStore: store }).getControlsSnapshot().settings.graphics.preset).toBe('auto')
+  })
+
+  it('persists text settings and defaults graphics when its stored value is unusable', () => {
+    const store = new MemoryPreferences()
+    const reading = createReadingController({ ...testEnvironment().env, settingsStore: store })
+    reading.updateSettings('text', { speed: 60, instant: true })
+    expect(createReadingController({ ...testEnvironment().env, settingsStore: store }).getControlsSnapshot().settings.text)
+      .toMatchObject({ speed: 60, instant: true })
+    for (const record of [undefined, null, 'low', { v: 1, graphics: 'ultra' }, { v: 2, graphics: 'low' }, { graphics: 'low' }]) {
+      store.record = record
+      const fresh = createReadingController({ ...testEnvironment().env, settingsStore: store })
+      expect(fresh.getControlsSnapshot().settings.graphics.preset).toBe('auto')
+    }
   })
 
   it('records completed departures and resets mode, HUD and history after an accepted same-node restore', async () => {
