@@ -93,28 +93,32 @@
   opacity: .88;
 }
 
-.menu { display: grid; justify-items: start; gap: .1rem; }
+.menu { display: grid; justify-items: start; gap: 0; }
+.slot { position: relative; display: inline-grid; }
 
+/* ~27–31px text on 48px rows at 1920×1080; floored for small screens. */
 .item {
+  --shift: 0px;
   display: inline-flex;
   align-items: center;
-  gap: 1rem;
-  min-block-size: 48px;
+  gap: .9rem;
+  min-block-size: clamp(44px, 4.45vh, 50px);
   min-inline-size: 44px;
   padding: 0 .25rem 0 0;
   border: 0;
   background: none;
-  color: rgb(245 239 243 / 82%);
+  color: rgb(245 239 243 / 80%);
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 1.9vw, 2.4rem);
+  font-size: calc(clamp(1.2rem, 1.55vw, 1.95rem) * var(--ui-scale, 1));
   font-weight: 500;
+  line-height: 1.2;
   cursor: pointer;
-  transition: color var(--t-hover) var(--ease), transform var(--t-hover) var(--ease);
+  transform: translateX(var(--shift));
+  transition: color var(--t-hover) var(--ease), transform var(--t-hover) var(--ease), opacity var(--t-hover) var(--ease);
 }
 
-.marker { opacity: 0; font-size: .55em; transition: opacity var(--t-hover) var(--ease); }
-.item::after {
-  content: "";
+.marker { opacity: 0; font-size: .5em; transition: opacity var(--t-hover) var(--ease); }
+.line {
   width: 0;
   height: 1px;
   margin-inline-start: .25rem;
@@ -122,10 +126,34 @@
   transition: width var(--t-hover) var(--ease);
 }
 
-.item:hover, .item:focus-visible { color: var(--dusty-rose); }
-.item:hover .marker, .item:focus-visible .marker { opacity: 1; }
-.item:hover::after, .item:focus-visible::after { width: 6rem; }
+.item:not([aria-disabled]):hover, .item:focus-visible { --shift: 6px; color: #fdf3df; text-shadow: 0 0 18px rgb(233 205 153 / 30%); }
+.item:not([aria-disabled]):hover .marker, .item:focus-visible .marker { opacity: 1; }
+.item:not([aria-disabled]):hover .line, .item:focus-visible .line { width: 5.5rem; }
 .item:focus-visible { outline: 1px solid rgb(233 205 153 / 60%); outline-offset: 4px; }
+.item:not([aria-disabled]):active { --shift: 3px; color: var(--antique-gold); transition-duration: 60ms; }
+.item[aria-disabled] { color: rgb(221 214 235 / 34%); cursor: default; }
+
+/* Discreet tooltip: Tiếp tục's save details, or why an entry is unavailable. */
+.hint {
+  position: absolute;
+  inset-inline-start: calc(100% + 1rem);
+  inset-block-start: 50%;
+  z-index: 1;
+  inline-size: max-content;
+  max-inline-size: min(26rem, 52vw);
+  padding: .35rem .75rem;
+  border-inline-start: 1px solid rgb(233 205 153 / 55%);
+  background: linear-gradient(90deg, rgb(var(--deep-rgb) / 88%), rgb(var(--deep-rgb) / 0%));
+  color: rgb(221 214 235 / 82%);
+  font-family: var(--font-ui);
+  font-size: var(--fs-meta);
+  line-height: 1.45;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-6px, -50%);
+  transition: opacity var(--t-hover) var(--ease), transform var(--t-hover) var(--ease);
+}
+.slot:hover .hint, .item:focus-visible + .hint { opacity: 1; transform: translate(0, -50%); }
 
 .feedback { margin-block-start: 1rem; max-inline-size: 30rem; color: rgb(221 214 235 / 75%); overflow-wrap: anywhere; }
 .feedback :global(.save-feedback) { max-inline-size: none; margin: 0; padding: 0; }
@@ -156,6 +184,8 @@
 
 @media (max-width: 600px) {
   .epigraph { display: none; }
+  .hint { inset-inline-start: 0; inset-block-start: 100%; transform: none; max-inline-size: 80vw; }
+  .slot:hover .hint, .item:focus-visible + .hint { transform: none; }
   .content { padding-block-start: .5rem; }
 }
 
@@ -184,5 +214,7 @@
   .title { background: Canvas; color: CanvasText; }
   .wordmark { -webkit-text-fill-color: CanvasText; background: none; filter: none; }
   .item { color: ButtonText; }
+  .item[aria-disabled] { color: GrayText; }
   .item:focus-visible { outline-color: Highlight; }
+  .hint { background: Canvas; color: CanvasText; border-color: CanvasText; }
 }

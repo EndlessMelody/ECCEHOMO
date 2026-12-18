@@ -121,8 +121,8 @@
   font-style: italic;
   letter-spacing: .02em;
 }
-.card time { grid-area: time; align-self: baseline; font-size: .8125rem; color: rgb(221 214 235 / 60%); }
-.detail { grid-area: detail; font-size: .875rem; color: rgb(221 214 235 / 62%); }
+.card small { grid-column: 1 / -1; font-size: .8125em; color: var(--lavender-mist); }
+.detail { grid-area: detail; font-size: .875em; color: rgb(221 214 235 / 80%); }
 .card[data-slot-state="empty"] .detail { font-family: var(--font-display); font-style: italic; font-size: 1.05rem; color: rgb(221 214 235 / 42%); }
 
 .card[data-slot-state="valid"] {
@@ -175,3 +175,5 @@
   .card[aria-pressed="true"], .categories button[aria-pressed="true"] { border-color: Highlight; }
   .categories button:focus-visible, .card:focus-visible { outline-color: Highlight; }
 }
+
+.marker { grid-area: time; color: var(--antique-gold); font-size: .8em; }

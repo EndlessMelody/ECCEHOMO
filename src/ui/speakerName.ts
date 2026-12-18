@@ -5,6 +5,8 @@
 export type CastEntry = Readonly<{ name: string; accent?: string }>
 export type Cast = Readonly<Record<string, CastEntry>>
 
+export const isNarrator = (speaker: string) => speaker.trim() === '' || /^(narrator|narration|NAR)$/i.test(speaker)
+
 const technicalId = /^SPK_(\d+)$/
 
 export function speakerName(id: string, cast: Cast = {}): string {

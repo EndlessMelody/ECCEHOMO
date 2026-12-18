@@ -1,6 +1,6 @@
 // In-run system menu (P-004): a typographic list over the dimmed scene.
 // Non-modal on purpose: dialogs it opens return focus to the item that opened them.
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef } from 'react'
 import { Diamond, Rule } from './kit/Ornaments'
 import styles from './systemMenu.module.css'
 
@@ -16,7 +16,7 @@ type Props = {
   groups: readonly (readonly SystemMenuItem[])[]
   onClose: () => void
   onSelect: (id: string, opener: HTMLButtonElement | null) => void
-  footer?: ReactNode
+  lastSave?: string
 }
 
 function Item({ item, first, onSelect }: { item: SystemMenuItem; first: boolean; onSelect: Props['onSelect'] }) {
@@ -34,7 +34,7 @@ function Item({ item, first, onSelect }: { item: SystemMenuItem; first: boolean;
   )
 }
 
-export function SystemMenu({ groups, onClose, onSelect, footer }: Props) {
+export function SystemMenu({ groups, onClose, onSelect, lastSave }: Props) {
   return (
     <div className={styles.layer}>
       <div className={styles.dim} aria-hidden="true" onClick={onClose} />
@@ -49,7 +49,7 @@ export function SystemMenu({ groups, onClose, onSelect, footer }: Props) {
             </li>
           ))}
         </ul>
-        {footer}
+        {lastSave && <p className={styles.lastSave}>Bản lưu gần nhất · {lastSave}</p>}
         <p className={styles.keys} aria-hidden="true"><kbd>Esc</kbd> Đóng · <kbd>Chuột phải</kbd> Menu</p>
       </nav>
     </div>

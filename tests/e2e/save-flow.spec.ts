@@ -6,7 +6,7 @@ const dialog = (page: Page) => page.getByRole('dialog', { name: 'Lưu/Tải' })
 async function openSlot(page: Page, id: string) {
   await openMenu(page)
   await button(page, 'Lưu/Tải').click()
-  await dialog(page).getByRole('button', { name: new RegExp('^' + id) }).click()
+  await dialog(page).locator(`[data-slot="${id}"]`).click()
 }
 async function resume(page: Page) {
   await page.reload()
@@ -17,11 +17,12 @@ test('S01 empty profile, slot list, focus and mobile touch targets', async ({ pa
   await page.goto('/')
   const startButton = button(page, 'Bắt đầu')
   await expect(startButton).toBeVisible()
+  await expect(button(page, 'Tải trò chơi')).toBeEnabled()
   await page.keyboard.press('Tab')
   await expect(startButton).toBeFocused()
   await expect(button(page, 'Tiếp tục')).toHaveCount(0)
   await expect(button(page, 'Phục hồi')).toHaveCount(0)
-  await button(page, 'Lưu/Tải').click()
+  await button(page, 'Tải trò chơi').click()
   const slots = dialog(page).getByRole('list', { name: 'Ô lưu' }).getByRole('button')
   await expect(slots).toHaveCount(6)
   await expect(dialog(page).getByRole('button', { name: 'Lưu vào ô' })).toBeDisabled()
@@ -31,7 +32,8 @@ test('S01 empty profile, slot list, focus and mobile touch targets', async ({ pa
     expect((await dialog(page).boundingBox())!.width).toBeGreaterThanOrEqual(page.viewportSize()!.width - 1)
   }
   async function expectSlots(ids: string[]) {
-    await expect(slots.locator('strong')).toHaveText(ids)
+    await expect(slots).toHaveCount(ids.length)
+    expect(await slots.evaluateAll((buttons) => buttons.map((button) => button.getAttribute('data-slot')))).toEqual(ids)
     await expect(dialog(page).locator('button[data-slot-state][aria-pressed="true"]')).toHaveCount(0)
   }
   const manualIds = Array.from({ length: 12 }, (_, i) => 'manual-' + String(i + 1).padStart(2, '0'))
@@ -44,7 +46,7 @@ test('S01 empty profile, slot list, focus and mobile touch targets', async ({ pa
   await expectSlots(['quick'])
   await page.keyboard.press('Escape')
   await expect(dialog(page)).toBeHidden()
-  await expect(button(page, 'Lưu/Tải')).toBeFocused()
+  await expect(button(page, 'Tải trò chơi')).toBeFocused()
 })
 
 test('S02 Continue restores the choice without writing any save row', async ({ page }) => {
@@ -108,7 +110,7 @@ test('S04 manual save, dirty load confirmation and overwrite backup', async ({ p
   await waitSaved(page, 20)
   await openSlot(page, 'manual-01')
   await button(page, 'Lưu vào ô').click()
-  await expect(dialog(page).getByRole('status', { name: 'Trạng thái lưu' })).toHaveText('Đã lưu')
+  await expect(dialog(page).getByRole('status', { name: 'Trạng thái lưu' })).toHaveText('Đã lưu trò chơi')
   await button(page, 'Đóng').click()
   await closeMenu(page)
   await button(page, 'Mock B').click()
@@ -133,7 +135,7 @@ test('S04 manual save, dirty load confirmation and overwrite backup', async ({ p
   await openSlot(page, 'manual-01')
   await button(page, 'Lưu vào ô').click()
   await confirm.getByRole('button', { name: 'Ghi đè' }).click()
-  await expect(dialog(page).getByRole('status', { name: 'Trạng thái lưu' })).toHaveText('Đã lưu')
+  await expect(dialog(page).getByRole('status', { name: 'Trạng thái lưu' })).toHaveText('Đã lưu trò chơi')
   const { rows, backups } = await readSaves(page)
   expect(rows.find((row) => row.slot === 'manual-01')).toMatchObject({
     revision: 2, body: { run: { nodeId: 'a0.0', decisions: [{ nodeId: 'q0', optionId: 'a' }] } },
@@ -149,7 +151,7 @@ test('S06 quick load restores a quick save after a dirty confirmation', async ({
   await expect(page.getByRole('region', { name: 'Lời thoại' }).getByRole('navigation')).toHaveCount(0)
   await openMenu(page)
   await button(page, 'Lưu nhanh').click()
-  await expect(page.getByRole('status', { name: 'Trạng thái lưu' })).toHaveText('Đã lưu')
+  await expect(page.getByRole('status', { name: 'Trạng thái lưu' })).toHaveText('Đã lưu nhanh')
   await readTo(page, 'm0.2')
   await openMenu(page)
   await button(page, 'Tải nhanh').click()

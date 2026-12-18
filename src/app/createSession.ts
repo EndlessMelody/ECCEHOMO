@@ -87,11 +87,19 @@ export function createSession(deps: SessionDeps): Session {
     return cachedView!
   }
 
+  // Playtime: active (unpaused) reading time since the run began, continued from a loaded save.
+  let playBase = 0
+  let playMark = reading.activeNow()
+  const playMs = () => playBase + reading.activeNow() - playMark
+
   const send = (command: Command): Step => {
     const previous = getState()
+    const choice = command.type === 'CHOOSE' ? getView() : null
     actor.send({ type: 'COMMAND', command })
     const step = actor.getSnapshot().context.last
+    if (command.type === 'START' && step.next !== previous) { playBase = 0; playMark = reading.activeNow() }
     if (step.next !== previous) {
+      if (command.type === 'CHOOSE' && choice?.screen === 'choice') reading.noteChoice(choice, command.optionId)
       const transition = command.type === 'START' || command.type === 'RESTORE' ? 'reset'
         : command.type === 'ADVANCE' ? 'advance' : undefined
       reading.show(getView(), transition)
@@ -109,11 +117,17 @@ export function createSession(deps: SessionDeps): Session {
     writer: deps.writer ?? Promise.resolve(true),
     channel: deps.channel,
     getState,
-    restore: (run: RestoreRun) => {
+    restore: (run: RestoreRun, activeMs: number) => {
       const step = send({ type: 'RESTORE', run })
-      return step.effects.some((e) => e.type === 'RESTORED') && step.next.phase !== 'title' ? step.next : null
+      const next = step.next
+      if (!step.effects.some((e) => e.type === 'RESTORED') || next.phase === 'title') return null
+      playBase = activeMs
+      playMark = reading.activeNow()
+      return next
     },
     onChange: emit,
+    playMs,
+    autosave: () => reading.getControlsSnapshot().settings.gameplay.autosave,
   })
 
   const toCommand = (intent: Intent): Command | null => {

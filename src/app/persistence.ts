@@ -27,9 +27,27 @@ export type PersistenceDeps = {
   writer: Promise<boolean>
   channel?: { post(): void; listen(onChange: () => void): void }
   getState: () => RunState
-  /** Sends RESTORE through the reducer; returns the new state, or null if the reducer rejected it. */
-  restore: (run: RestoreRun) => Live | null
+  /** Sends RESTORE through the reducer; returns the new state, or null if the reducer rejected it.
+   *  `activeMs` is the saved play time, so the playtime clock continues from it. */
+  restore: (run: RestoreRun, activeMs: number) => Live | null
   onChange: () => void
+  /** Active play time of the current run (Phase III); saves record it. Defaults to 0. */
+  playMs?: () => number
+  /** The player's Autosave setting (Phase III). When it returns false, no automatic save is written. */
+  autosave?: () => boolean
+}
+
+type AnnounceKind = NonNullable<ShellView['announce']>['kind']
+const ANNOUNCE: Record<AnnounceKind, string> = {
+  save: 'Đã lưu trò chơi',
+  quick: 'Đã lưu nhanh',
+  auto: 'Đã tự động lưu',
+  load: 'Đã tải trò chơi',
+  missing: 'Không tìm thấy dữ liệu lưu',
+}
+const EXCERPT_MAX = 96
+function excerptOf(text: string) {
+  return text.length <= EXCERPT_MAX ? text : `${text.slice(0, EXCERPT_MAX).replace(/\s+\S*$/u, '')}…`
 }
 
 const MESSAGES: Record<SaveError['code'], string> = {
@@ -68,6 +86,7 @@ export function createPersistence(d: PersistenceDeps) {
   let cached: ShellView | null = null
 
   const changed = () => { cached = null; d.onChange() }
+  const autosaveOn = () => d.autosave?.() ?? true
   const epochNow = () => d.getState().epoch
   const leaseFor = (epoch: number) => `${d.sessionId}:${epoch}`
   const verify = (run: RestoreRun) => { const r = verifyRun(d.graph, run); return r.ok ? null : r.reason }
@@ -111,7 +130,9 @@ export function createPersistence(d: PersistenceDeps) {
     return snap.ok
   }
 
-  const bodyOf = (run: Live, graphHash: string): SaveBody => ({
+  const capturePlaytime = () => Math.max(0, Math.round(d.playMs?.() ?? 0))
+
+  const bodyOf = (run: Live, graphHash: string, activeMs: number): SaveBody => ({
     schemaVersion: 1,
     ...d.meta,
     graphHash,
@@ -122,13 +143,13 @@ export function createPersistence(d: PersistenceDeps) {
       seq: run.seq,
       flags: {},
       decisions: run.decisions.map(({ nodeId, optionId }) => ({ nodeId, optionId })),
-      activeMs: 0,
+      activeMs,
     },
   })
 
   /** A return-to-Title autosave reports its outcome on the Title screen that requested it. */
   function write(epoch: number, target: CommitTarget, makeBody: (hash: string) => SaveBody, opts: {
-    announce: boolean
+    announce: AnnounceKind | false
     runSeq?: number
     titleEpoch?: number
   }) {
@@ -171,7 +192,7 @@ export function createPersistence(d: PersistenceDeps) {
             durability = d.port.durable ? 'durable' : 'volatile'
             problem = null
             if (opts.runSeq !== undefined) savedMark = { epoch, seq: opts.runSeq }
-            if (opts.announce) announce = { id: ++announceId, text: 'Đã lưu' }
+            if (opts.announce) announce = { id: ++announceId, text: ANNOUNCE[opts.announce], kind: opts.announce }
           }
         } else if (current()) {
           fail(result.error)
@@ -186,8 +207,10 @@ export function createPersistence(d: PersistenceDeps) {
     })
   }
 
-  const saveRun = (run: Live, target: CommitTarget, announceIt: boolean, titleEpoch?: number) =>
-    write(run.epoch, target, (hash) => bodyOf(run, hash), { announce: announceIt, runSeq: run.seq, titleEpoch })
+  function saveRun(run: Live, target: CommitTarget, announceIt: AnnounceKind | false, titleEpoch?: number) {
+    const activeMs = capturePlaytime()
+    return write(run.epoch, target, (hash) => bodyOf(run, hash, activeMs), { announce: announceIt, runSeq: run.seq, titleEpoch })
+  }
 
   const isDirty = (s: RunState) => isLive(s) && !(savedMark?.epoch === s.epoch && savedMark.seq === s.seq)
 
@@ -196,7 +219,7 @@ export function createPersistence(d: PersistenceDeps) {
     if (effects.some((e) => e.type === 'RESTORED')) return changed()
     if (isLive(prev) && next.phase === 'title') {
       announce = null
-      if (isDirty(prev)) {
+      if (isDirty(prev) && autosaveOn()) {
         const titleEpoch = next.epoch
         pendingTitleSaveEpoch = titleEpoch
         saveState = 'saving'
@@ -213,20 +236,26 @@ export function createPersistence(d: PersistenceDeps) {
     const node = d.graph.nodes[next.nodeId]
     const started = prev.phase === 'title'
     const afterChoice = isLive(prev) && next.decisions.length > prev.decisions.length
-    if (started || node.kind === 'choice' || afterChoice || next.phase === 'finished') {
-      void saveRun(next, { kind: 'auto' }, false)
+    if (autosaveOn() && (started || node.kind === 'choice' || afterChoice || next.phase === 'finished')) {
+      void saveRun(next, { kind: 'auto' }, 'auto')
     }
+    changed()
+  }
+
+  function missing() {
+    announce = { id: ++announceId, text: ANNOUNCE.missing, kind: 'missing' }
     changed()
   }
 
   function load(slotId: string) {
     const slot = slots?.slots.find((s) => s.slot === slotId)
     if (!slot || slot.state !== 'valid' || !slot.save) {
+      if (!slot || slot.state === 'empty') return missing()
       fail(slot?.error ?? { code: 'not-found' })
       return changed()
     }
-    const { runId, nodeId, seq, decisions } = slot.save.run
-    const next = d.restore({ runId, nodeId, seq, decisions })
+    const { runId, nodeId, seq, decisions, activeMs } = slot.save.run
+    const next = d.restore({ runId, nodeId, seq, decisions }, activeMs)
     if (!next) {
       fail({ code: 'corrupt', detail: 'Restore rejected the saved run' })
       return changed()
@@ -236,7 +265,7 @@ export function createPersistence(d: PersistenceDeps) {
     pendingCommit?.abort()
     savedMark = { epoch: next.epoch, seq: next.seq }
     saveState = 'idle'
-    announce = null
+    announce = { id: ++announceId, text: ANNOUNCE.load, kind: 'load' }
     if (!readOnly) problem = durability === 'volatile' ? problem : null
     changed()
     if (readOnly) return
@@ -253,12 +282,12 @@ export function createPersistence(d: PersistenceDeps) {
     const state = d.getState()
     const slot = SlotId.safeParse(slotId)
     if (!isLive(state) || !slot.success) return
-    void saveRun(state, { kind: 'slot', slot: slot.data, expectedRevision }, true)
+    void saveRun(state, { kind: 'slot', slot: slot.data, expectedRevision }, slot.data === 'quick' ? 'quick' : 'save')
   }
 
   function quickSave() {
     const state = d.getState()
-    if (isLive(state)) void saveRun(state, { kind: 'quick' }, true)
+    if (isLive(state)) void saveRun(state, { kind: 'quick' }, 'quick')
   }
 
   const continueBlocked = () => continueNeedsRefresh || pendingTitleSaveEpoch === epochNow()
@@ -266,7 +295,12 @@ export function createPersistence(d: PersistenceDeps) {
 
   function slotView(s: SlotState): SlotView {
     const run = s.save?.run
+    const node = run ? d.graph.nodes[run.nodeId] : undefined
     return {
+      writeSeq: s.state === 'valid' ? s.writeSeq : undefined,
+      speaker: node?.kind === 'line' ? node.speaker : undefined,
+      excerpt: node?.kind === 'line' ? excerptOf(node.text) : node?.kind === 'choice' ? 'Trước một lựa chọn' : undefined,
+      playMs: run?.activeMs,
       slot: s.slot,
       kind: s.kind,
       state: s.state,
@@ -283,9 +317,12 @@ export function createPersistence(d: PersistenceDeps) {
     if (cached) return cached
     const target = continueTarget()
     const state = d.getState()
+    const views = slots?.slots.map(slotView) ?? []
     cached = {
       ready: slots !== null,
       canContinue: target !== null,
+      titleSavePending: pendingTitleSaveEpoch === epochNow(),
+      continueSlot: target ? views.find((v) => v.slot === target.slot) ?? null : null,
       recovery: slots !== null && !continueBlocked() && target === null && slots.slots.some((s) => s.state === 'invalid'),
       saveState,
       savedSeq: savedMark && savedMark.epoch === state.epoch ? savedMark.seq : null,
@@ -294,7 +331,7 @@ export function createPersistence(d: PersistenceDeps) {
       readOnly,
       problem,
       dirty: isDirty(state),
-      slots: slots?.slots.map(slotView) ?? [],
+      slots: views,
     }
     return cached
   }
@@ -303,7 +340,8 @@ export function createPersistence(d: PersistenceDeps) {
     async exportCurrent() {
       const state = d.getState()
       if (!isLive(state)) return null
-      return encodePortable(bodyOf(state, await d.graphHash))
+      const activeMs = capturePlaytime()
+      return encodePortable(bodyOf(state, await d.graphHash, activeMs))
     },
     async exportSlot(slotId: string) {
       const save = slots?.slots.find((s) => s.slot === slotId && s.state === 'valid')?.save
@@ -343,12 +381,12 @@ export function createPersistence(d: PersistenceDeps) {
   return {
     onStep,
     load,
-    continue: () => { const t = continueTarget(); if (t) load(t.slot) },
+    continue: () => { const t = continueTarget(); if (t) load(t.slot); else missing() },
     quickLoad: () => load('quick'),
     save,
     quickSave,
     /** Best-effort save when the tab is hidden; never relied on for correctness. */
-    flush: () => { const s = d.getState(); if (isDirty(s) && isLive(s)) void saveRun(s, { kind: 'auto' }, false) },
+    flush: () => { const s = d.getState(); if (autosaveOn() && isDirty(s) && isLive(s)) void saveRun(s, { kind: 'auto' }, false) },
     /** Resolves once every queued write and refresh has finished (tests). */
     idle: async () => { let t; do { t = tail; await t } while (t !== tail) },
     getShell,

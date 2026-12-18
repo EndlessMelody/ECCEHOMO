@@ -1,49 +1,62 @@
-import { useRef, type ReactNode, type Ref } from 'react'
-import type { EnvironmentFocus } from '../contracts/view'
+import { useId, useRef, type ReactNode } from 'react'
+import type { EnvironmentFocus, SlotView } from '../contracts/view'
 import { Diamond, Rosette, Rule } from './kit/Ornaments'
+import { describeSlotTime } from './slotText'
 import styles from './titleScreen.module.css'
 
+export type TitleAction = 'continue' | 'start' | 'load' | 'library' | 'settings' | 'info' | 'exit'
+
 type Props = {
-  primaryRef: Ref<HTMLButtonElement>
-  canContinue: boolean
-  showRecovery: boolean
-  canQuickLoad: boolean
-  onStart: () => void
-  onContinue: () => void
-  onSettings: (opener: HTMLButtonElement | null) => void
-  onLibrary: (opener: HTMLButtonElement | null) => void
-  onRecovery: (opener: HTMLButtonElement | null) => void
-  onQuickLoad: () => void
+  /** The save Tiếp tục resumes; null hides the entry. */
+  continueSlot: SlotView | null
+  /** Saves are still being read: Tiếp tục is shown disabled rather than popping in later. */
+  loading: boolean
+  /** Why Thư viện cannot open, or null when it has content. */
+  libraryUnavailable: string | null
+  /** Only when the runtime can really close itself (never in a browser tab). */
+  canExit: boolean
+  onSelect: (action: TitleAction, opener: HTMLButtonElement | null) => void
   feedback: ReactNode
   /** Hover and focus hints for the environment layer; purely decorative. */
   onCue?: (focus: EnvironmentFocus) => void
 }
 
-function MenuItem({ label, onActivate, buttonRef, cue, onCue }: {
+type ItemProps = {
   label: string
-  onActivate: () => void
-  buttonRef?: Ref<HTMLButtonElement>
+  action: TitleAction
   cue: EnvironmentFocus
+  onSelect: Props['onSelect']
   onCue?: (focus: EnvironmentFocus) => void
-}) {
+  /** Shown as a tooltip and read as the description; a disabled item explains why. */
+  hint?: string
+  disabled?: boolean
+  waiting?: boolean
+}
+
+function MenuItem({ label, action, cue, onSelect, onCue, hint, disabled, waiting }: ItemProps) {
+  const own = useRef<HTMLButtonElement | null>(null)
+  const hintId = useId()
   return (
-    <button ref={buttonRef} type="button" className={styles.item} onClick={onActivate}
-      onPointerEnter={() => onCue?.(cue)} onPointerLeave={() => onCue?.('none')}
-      onFocus={() => onCue?.(cue)} onBlur={() => onCue?.('none')}>
-      <Diamond className={styles.marker} />
-      <span>{label}</span>
-    </button>
+    <span className={styles.slot}>
+      <button ref={(node) => {
+        own.current = node
+      }} type="button" className={styles.item} data-action={action}
+        tabIndex={waiting ? -1 : undefined} aria-disabled={disabled || undefined} aria-describedby={hint ? hintId : undefined}
+        onClick={() => { if (!disabled) onSelect(action, own.current) }}
+        onPointerEnter={() => onCue?.(cue)} onPointerLeave={() => onCue?.('none')}
+        onFocus={() => onCue?.(cue)} onBlur={() => onCue?.('none')}>
+        <Diamond className={styles.marker} />
+        <span className={styles.label}>{label}</span>
+        <span className={styles.line} aria-hidden="true" />
+      </button>
+      {hint && <span id={hintId} role="tooltip" className={styles.hint}>{hint}</span>}
+    </span>
   )
 }
 
-export function TitleScreen({
-  primaryRef, canContinue, showRecovery, canQuickLoad,
-  onStart, onContinue, onSettings, onLibrary, onRecovery, onQuickLoad, feedback, onCue,
-}: Props) {
-  const settingsRef = useRef<HTMLButtonElement>(null)
-  const libraryRef = useRef<HTMLButtonElement>(null)
-  const recoveryRef = useRef<HTMLButtonElement>(null)
-
+export function TitleScreen({ continueSlot, loading, libraryUnavailable, canExit, onSelect, feedback, onCue }: Props) {
+  const resume = continueSlot !== null
+  const common = { onSelect, onCue }
   return (
     <section className={styles.title} aria-label="Màn hình đầu">
       {/* The rose-window zone of the scene; the wordmark never covers it. */}
@@ -59,18 +72,29 @@ export function TitleScreen({
         <div className={styles.ornament} aria-hidden="true"><Rule direction="in" /><Rosette /><Rule /></div>
         <p className={styles.epigraph}>“Hãy nhìn xem người này&nbsp;— rồi nói cho ta biết, ai là kẻ có tội.”</p>
         <nav className={styles.menu} aria-label="Menu chính">
-          <MenuItem buttonRef={primaryRef} label="Bắt đầu" cue="start" onCue={onCue} onActivate={onStart} />
-          {canContinue && <MenuItem label="Tiếp tục" cue="continue" onCue={onCue} onActivate={onContinue} />}
-          {showRecovery && <MenuItem buttonRef={recoveryRef} label="Phục hồi" cue="load" onCue={onCue} onActivate={() => onRecovery(recoveryRef.current)} />}
-          <MenuItem buttonRef={settingsRef} label="Cài đặt" cue="settings" onCue={onCue} onActivate={() => onSettings(settingsRef.current)} />
-          <MenuItem buttonRef={libraryRef} label="Lưu/Tải" cue="library" onCue={onCue} onActivate={() => onLibrary(libraryRef.current)} />
-          {canQuickLoad && <MenuItem label="Tải nhanh" cue="load" onCue={onCue} onActivate={onQuickLoad} />}
+          {(resume || loading) && (
+            <MenuItem {...common} label="Tiếp tục" action="continue" cue="continue"
+              disabled={!resume} waiting={!resume} hint={resume ? describeContinue(continueSlot) : 'Đang đọc dữ liệu lưu…'} />
+          )}
+          <MenuItem {...common} label="Bắt đầu" action="start" cue="start" />
+          <MenuItem {...common} label="Tải trò chơi" action="load" cue="load" disabled={loading} waiting={loading}
+            hint={loading ? 'Đang đọc dữ liệu lưu…' : undefined} />
+          <MenuItem {...common} label="Thư viện" action="library" cue="library"
+            disabled={libraryUnavailable !== null} hint={libraryUnavailable ?? undefined} />
+          <MenuItem {...common} label="Cài đặt" action="settings" cue="settings" />
+          <MenuItem {...common} label="Thông tin" action="info" cue="none" />
+          {canExit && <MenuItem {...common} label="Thoát" action="exit" cue="none" />}
         </nav>
         <div className={styles.feedback}>{feedback}</div>
       </div>
       <p className={styles.edition} aria-hidden="true">Bản demo · Kickstarter</p>
     </section>
   )
+}
+
+function describeContinue(slot: SlotView) {
+  const where = slot.finished ? 'Đã kết thúc' : slot.excerpt ? `“${slot.excerpt}”` : ''
+  return [describeSlotTime(slot), where].filter(Boolean).join(' · ')
 }
 
 const petals = Array.from({ length: 14 }, (_, i) => ({

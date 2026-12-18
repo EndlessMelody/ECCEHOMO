@@ -64,6 +64,7 @@
   padding: .05rem .4rem;
 }
 
+.lastSave { color: var(--muted-gold); margin-block: 1rem 0; font-size: var(--fs-meta); }
 .keys { margin: clamp(1.5rem, 5vh, 3rem) 0 0; font-family: var(--font-ui); font-size: var(--fs-meta); color: rgb(221 214 235 / 45%); }
 
 @keyframes slide { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
@@ -84,3 +85,8 @@
   .item { color: ButtonText; }
   .item:focus-visible { outline-color: Highlight; }
 }
+
+.item { font-size: calc(var(--fs-menu) * var(--ui-scale, 1)); white-space: normal; overflow-wrap: anywhere; }
+:global([data-reduced-motion='true']) .menu,
+:global([data-reduced-motion='true']) .dim { animation: none; }
+:global([data-high-contrast='true']) .menu { background: var(--deep-cloister); }

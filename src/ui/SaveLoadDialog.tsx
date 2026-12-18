@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { Settings } from '../contracts/settings'
 import type { SessionView, ShellView, SlotView } from '../contracts/view'
 import { ActionButton } from './kit/ActionButton'
 import { SaveDialog, type Confirmation } from './kit/SaveOverlays'
 import { downloadSave } from './saveDownload'
+import { describeSlotTime, newestSlot, slotName } from './slotText'
+import { speakerName } from './speakerName'
 import styles from './saveLoad.module.css'
 
 export type SaveLibraryEntry = 'library' | 'recovery'
@@ -13,7 +16,6 @@ const categories: readonly { id: Category; label: string }[] = [
   { id: 'manual', label: 'Thủ công' }, { id: 'auto', label: 'Tự động' }, { id: 'quick', label: 'Nhanh' },
 ]
 const pageSize = 6
-const savedAtFormat = new Intl.DateTimeFormat('vi', { dateStyle: 'short', timeStyle: 'short' })
 
 function inCategory(slots: readonly SlotView[], category: Category) {
   return slots.filter((slot) => slot.kind === category).sort((a, b) => a.slot.localeCompare(b.slot))
@@ -32,11 +34,12 @@ function initialPosition(entry: SaveLibraryEntry, slots: readonly SlotView[]): P
 function slotDetail(slot: SlotView) {
   if (slot.state === 'empty') return 'Trống'
   if (slot.state === 'invalid') return slot.problem ?? 'Bản lưu bị hỏng.'
-  return slot.finished ? 'Kết thúc' : slot.nodeId
+  return slot.finished ? 'Kết thúc' : slot.excerpt || 'Tiến độ đã lưu'
 }
 
 type Props = {
   entry: SaveLibraryEntry
+  accessibility: Settings['accessibility']
   shell: ShellView
   session: SessionView
   inRun: boolean
@@ -46,7 +49,7 @@ type Props = {
   load: (slot: string, opener: HTMLButtonElement | null) => void
 }
 
-export function SaveLoadDialog({ entry, shell, session, inRun, status, close, confirm, load }: Props) {
+export function SaveLoadDialog({ entry, accessibility, shell, session, inRun, status, close, confirm, load }: Props) {
   const [position, setPosition] = useState(() => initialPosition(entry, shell.slots))
   const [selectedId, setSelectedId] = useState<string>()
   const [message, setMessage] = useState('')
@@ -61,6 +64,7 @@ export function SaveLoadDialog({ entry, shell, session, inRun, status, close, co
   const pageCount = Math.max(1, Math.ceil(categorySlots.length / pageSize))
   const page = Math.min(position.page, pageCount - 1)
   const visibleSlots = categorySlots.slice(page * pageSize, (page + 1) * pageSize)
+  const latest = newestSlot(shell.slots)
   const selected = visibleSlots.find((slot) => slot.slot === selectedId)
   const writable = shell.ready && !shell.readOnly && shell.saveState !== 'saving'
   const canWriteSlot = writable && selected?.kind === 'manual'
@@ -113,7 +117,8 @@ export function SaveLoadDialog({ entry, shell, session, inRun, status, close, co
 
   return (
     <SaveDialog close={close}>
-      <section className={styles.library}>
+      <section className={styles.library} style={{ fontSize: accessibility.uiScale + '%' }}
+        data-high-contrast={accessibility.highContrast} data-strong-focus={accessibility.strongFocus}>
         <header className={styles.header}>
           <h2>Lưu/Tải</h2>
           <ActionButton label="Đóng" onActivate={close} />
@@ -132,14 +137,16 @@ export function SaveLoadDialog({ entry, shell, session, inRun, status, close, co
           {visibleSlots.map((slot, i) => (
             <li key={slot.slot}>
               <button ref={i === 0 ? firstSlotRef : undefined} type="button" className={styles.card}
-                data-slot-state={slot.state} aria-pressed={slot.slot === selectedId}
+                data-slot={slot.slot} data-slot-state={slot.state} aria-pressed={slot.slot === selectedId}
                 onKeyDown={(event) => { if (event.key === 'Enter' && event.repeat) event.preventDefault() }}
                 onClick={() => { setSelectedId(slot.slot); setMessage('') }}>
-                <strong>{slot.slot}</strong>
-                <span className={styles.detail}>{slotDetail(slot)}</span>
-                {slot.state === 'valid' && slot.savedAt && (
-                  <time dateTime={slot.savedAt}>{savedAtFormat.format(new Date(slot.savedAt))}</time>
-                )}
+                <strong>{slotName(slot)}</strong>
+                {latest?.slot === slot.slot && <span className={styles.marker}>Mới nhất</span>}
+                <span className={styles.detail}>
+                  {!slot.finished && slot.excerpt && slot.speaker && <b>{speakerName(slot.speaker)} · </b>}
+                  {slotDetail(slot)}
+                </span>
+                {slot.state === 'valid' && <small>{describeSlotTime(slot)}</small>}
               </button>
             </li>
           ))}

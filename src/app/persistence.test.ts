@@ -4,6 +4,7 @@ import graph from '../content/mock/graph.json'
 import type { CommitRequest, Committed, Result, SavePort } from '../ports/save'
 import { MemorySaveStore } from '../storage/memory'
 import { createSession, type Session } from './createSession'
+import { createFakeClock } from './testing/fakeClock'
 
 type Live = { runId: string; epoch: number; seq: number; nodeId: string; decisions: { nodeId: string; optionId: string }[] }
 const live = (s: Session) => s.getState() as unknown as Live
@@ -80,7 +81,7 @@ describe('persistence through the session', () => {
     await s.idle()
     s.dispatch({ type: 'SAVE', slot: 'manual-01', expectedRevision: 0 })
     await s.idle()
-    expect(s.getShell().announce?.text).toBe('Đã lưu')
+    expect(s.getShell().announce?.text).toBe('Đã lưu trò chơi')
     choose(s, 'b')
     advance(s, 2)
     s.dispatch({ type: 'LOAD', slot: 'manual-01' })
@@ -133,17 +134,28 @@ describe('persistence through the session', () => {
     expect(live(b).seq).toBe(312)
   })
 
-  it('leaving to Title saves unsaved progress', async () => {
+  it('captures playtime when saving and resumes it after a return to Title', async () => {
     const store = new MemorySaveStore()
-    const a = make(store)
+    const clock = createFakeClock()
+    const a = make(store, { reading: { clock } })
     a.dispatch({ type: 'START' })
+    clock.advance(10_000)
+    a.dispatch({ type: 'QUICK_SAVE' })
+    clock.advance(5_000)
     advance(a, 5)
     a.dispatch({ type: 'RETURN_TITLE', epoch: live(a).epoch })
+    clock.advance(60_000)
     await a.idle()
-    const b = make(store)
+    expect(a.getShell().slots.find((slot) => slot.kind === 'quick')).toMatchObject({ playMs: 10_000 })
+    expect(a.getShell().continueSlot).toMatchObject({ playMs: 15_000 })
+
+    const b = make(store, { reading: { clock } })
     await b.idle()
     b.dispatch({ type: 'CONTINUE' })
     expect(live(b)).toMatchObject({ nodeId: 'm0.5', seq: 5 })
+    clock.advance(500)
+    const exported = await b.files.exportCurrent()
+    expect(JSON.parse(exported!).save.run.activeMs).toBe(15_500)
   })
 })
 
@@ -207,7 +219,7 @@ describe('races and failures', () => {
     if (!before.ok || !restored.ok) throw new Error('Expected both storage snapshots')
     expect(restored.value.records).toEqual(before.value.records)
     expect(restored.value.profile).toMatchObject({ continue: { slot: 'manual-01' } })
-    expect(s.getShell()).toMatchObject({ saveState: 'idle', announce: null })
+    expect(s.getShell()).toMatchObject({ saveState: 'idle', announce: { kind: 'load' } })
     choose(s, 'a')
     await s.idle()
     const reload = make(store)

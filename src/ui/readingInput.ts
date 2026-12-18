@@ -26,13 +26,3 @@ export function followsChoice(e: MouseEvent, choice: ChoiceGesture | null) {
   return elapsed >= 0 && elapsed <= 400 &&
     Math.hypot(e.clientX - choice.x, e.clientY - choice.y) <= 8
 }
-
-export function readingShortcut(key: string, dialogue: boolean, hidden: boolean) {
-  switch (key.toLowerCase()) {
-    case 'a': return dialogue ? 'auto' : null
-    case 'h': return dialogue ? 'hud' : null
-    case 'l': return hidden ? null : 'backlog'
-    case 'escape': return hidden ? 'hud' : 'menu'
-    default: return null
-  }
-}

@@ -1,5 +1,5 @@
 // The lazily loaded WebGL layer (P-005). Everything that imports three.js lives behind this module.
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import * as THREE from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { MeshReflectorMaterial, PerformanceMonitor } from '@react-three/drei'
@@ -34,7 +34,16 @@ function devMood(): EnvironmentMood | null {
 }
 
 export default function CathedralCanvas({ view, quality, adaptive, onFail, onDegrade }: Props) {
-  const tier = tierSettings[quality]
+  const { renderer } = view
+  const resolution = renderer?.resolution
+  const bloom = renderer?.bloom
+  const reflections = renderer?.reflections
+  const tier = useMemo<Tier>(() => {
+    const base = tierSettings[quality]
+    if (resolution === undefined) return base
+    const dpr = (window.devicePixelRatio || 1) * resolution / 100
+    return { ...base, dpr: [dpr, dpr], bloom: bloom ? base.bloom : 0, reflector: Boolean(reflections) }
+  }, [quality, resolution, bloom, reflections])
   const wrapRef = useRef<HTMLDivElement>(null)
   const [hidden, setHidden] = useState(() => document.hidden)
   const [watching, setWatching] = useState(false)

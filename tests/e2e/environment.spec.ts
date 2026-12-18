@@ -60,7 +60,12 @@ test('Cài đặt switches the cathedral between a chosen tier, Tắt and Tự �
   await button(page, 'Cài đặt').click()
   const settings = page.getByRole('dialog', { name: 'Cài đặt' })
   const quality = settings.getByRole('radiogroup', { name: 'Chất lượng đồ họa' })
-  await expect(quality.getByRole('radio')).toHaveText(['Tự động', 'Cao', 'Vừa', 'Thấp', 'Tắt'])
+  await settings.getByRole('tab', { name: 'Hiển thị' }).click()
+  const qualityLabels = ['Tự động', 'Cao', 'Vừa', 'Thấp', 'Tắt', 'Tùy chỉnh']
+  await expect(quality.getByRole('radio')).toHaveCount(qualityLabels.length)
+  for (const [index, label] of qualityLabels.entries()) {
+    await expect(quality.getByRole('radio').nth(index)).toHaveAccessibleName(label)
+  }
   await expect(quality.getByRole('radio', { name: 'Tự động' })).toBeChecked()
 
   // An explicit tier is honoured even here; skip only where the engine has no WebGL2 at all.
@@ -75,7 +80,7 @@ test('Cài đặt switches the cathedral between a chosen tier, Tắt and Tự �
 
   await quality.getByRole('radio', { name: 'Vừa' }).click()
   await expect(layer(page)).toHaveAttribute('data-quality', 'medium')
-  await settings.getByRole('button', { name: 'Khôi phục mặc định', exact: true }).click()
+  await settings.getByRole('button', { name: 'Khôi phục tab này', exact: true }).click()
   await expect(quality.getByRole('radio', { name: 'Tự động' })).toBeChecked()
   await expect(layer(page)).toHaveCount(0)
 
@@ -87,4 +92,35 @@ test('Cài đặt switches the cathedral between a chosen tier, Tắt and Tự �
   await button(page, 'Bắt đầu').click()
   await expectNode(page, graph.entry)
   await expect(layer(page)).toHaveAttribute('data-scene', 'reading')
+})
+
+test('The graphics choice in Cài đặt survives a reload, and so does Khôi phục mặc định', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const settings = page.getByRole('dialog', { name: 'Cài đặt' })
+  const quality = settings.getByRole('radiogroup', { name: 'Chất lượng đồ họa' })
+  const open = async () => {
+    await button(page, 'Cài đặt').click()
+    await settings.getByRole('tab', { name: 'Hiển thị' }).click()
+    await expect(quality).toBeVisible()
+  }
+
+  await open()
+  await quality.getByRole('radio', { name: 'Thấp' }).click()
+  await settings.getByRole('button', { name: 'Xong', exact: true }).click()
+  await page.reload()
+
+  // Stored and read before the first render: an explicit tier is honoured even in an automated browser.
+  await open()
+  await expect(quality.getByRole('radio', { name: 'Thấp' })).toBeChecked()
+  const rendered = await layer(page).locator('canvas').waitFor({ timeout: 15000 }).then(() => true, () => false)
+  if (rendered) await expect(layer(page)).toHaveAttribute('data-quality', 'low')
+
+  await settings.getByRole('button', { name: 'Khôi phục tab này', exact: true }).click()
+  await expect(quality.getByRole('radio', { name: 'Tự động' })).toBeChecked()
+  await page.reload()
+  await open()
+  await expect(quality.getByRole('radio', { name: 'Tự động' })).toBeChecked()
+  await expect(layer(page)).toHaveCount(0)
 })

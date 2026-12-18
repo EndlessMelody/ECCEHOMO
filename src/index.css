@@ -49,3 +49,13 @@ dialog[role="alertdialog"] h2 { font-family: var(--font-display); font-weight: 5
 
 /* Modal dialogs dim everything beneath them, the system menu included. */
 dialog::backdrop { background: rgb(21 19 34 / 60%); }
+
+[data-strong-focus='true'] :focus-visible {
+  outline: 3px solid var(--antique-gold) !important;
+  outline-offset: 2px !important;
+}
+[data-high-contrast='true'] {
+  --color-text-secondary: #fff9ed;
+  --color-border: #e9cd99;
+  --color-border-control: #e9cd99;
+}

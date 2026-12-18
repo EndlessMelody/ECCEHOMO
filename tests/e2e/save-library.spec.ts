@@ -5,7 +5,7 @@ import { closeMenu, expectNode, graph, openMenu, readSaves, readTo, screen, star
 const library = (page: Page) => page.getByRole('dialog', { name: 'Lưu/Tải' })
 const opener = (page: Page) => page.getByRole('button', { name: 'Lưu/Tải', exact: true })
 const action = (page: Page, name: string) => library(page).getByRole('button', { name, exact: true })
-const card = (page: Page, id: string) => library(page).getByRole('button', { name: new RegExp('^' + id) })
+const card = (page: Page, id: string) => library(page).locator(`[data-slot="${id}"]`)
 
 async function saveOnPageTwo(page: Page, id: string) {
   await openMenu(page)
@@ -13,7 +13,7 @@ async function saveOnPageTwo(page: Page, id: string) {
   await action(page, 'Trang sau').click()
   await card(page, id).click()
   await action(page, 'Lưu vào ô').click()
-  await expect(library(page).getByRole('status', { name: 'Trạng thái lưu' })).toHaveText('Đã lưu')
+  await expect(library(page).getByRole('status', { name: 'Trạng thái lưu' })).toHaveText('Đã lưu trò chơi')
 }
 
 test('Manual page two selection is inert until a save or load action is confirmed', async ({ page }, info) => {
@@ -39,7 +39,7 @@ test('Manual page two selection is inert until a save or load action is confirme
   await expect(screen(page)).toHaveAttribute('data-key', initialKey!)
   expect(await readSaves(page)).toEqual(baseline)
   await action(page, 'Lưu vào ô').click()
-  await expect(library(page).getByRole('status', { name: 'Trạng thái lưu' })).toHaveText('Đã lưu')
+  await expect(library(page).getByRole('status', { name: 'Trạng thái lưu' })).toHaveText('Đã lưu trò chơi')
   await expect(target).toHaveAttribute('data-slot-state', 'valid')
   const saved = await readSaves(page)
   expect(saved.rows.find((row) => row.slot === 'manual-07')).toMatchObject({
@@ -93,7 +93,7 @@ test('Recovery opens the page containing the first damaged slot without selectin
     }
   }))
   await page.reload()
-  const recovery = page.getByRole('button', { name: 'Phục hồi', exact: true })
+  const recovery = page.getByRole('button', { name: 'Tải trò chơi', exact: true })
   await recovery.click()
   await expect(action(page, 'Thủ công')).toHaveAttribute('aria-pressed', 'true')
   await expect(library(page).getByText('Trang 2 / 2')).toBeVisible()

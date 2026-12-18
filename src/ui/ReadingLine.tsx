@@ -1,8 +1,8 @@
-import { useRef, useSyncExternalStore, type MouseEvent, type RefObject } from 'react'
+import { useRef, useSyncExternalStore, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import type { ReadingView, ViewModel } from '../contracts/view'
 import { Rosette, Rule } from './kit/Ornaments'
 import { ignoresShortcut, isAdvanceKey } from './readingInput'
-import { speakerName } from './speakerName'
+import { isNarrator, speakerName } from './speakerName'
 import styles from './reading.module.css'
 
 type Props = {
@@ -13,13 +13,41 @@ type Props = {
   advance: () => void
 }
 
-/** Narration has no speaker. The mock graph marks it with an empty or narrator id. */
-const narrator = (speaker: string) => speaker.trim() === '' || /^(narrator|narration|NAR)$/i.test(speaker)
+/**
+ * The dialogue presentation itself: nameplate, the line as revealed so far, and an end slot.
+ * Shared by the reading screen and the Settings preview so the preview is the real thing.
+ */
+export function DialogueBand({ name, narration, text, revealed, lineKey, children, preview = false }: {
+  name: string
+  narration: boolean
+  /** Full line, laid out invisibly so the box never jumps while it reveals. */
+  text: string
+  revealed: string
+  /** Changes per line; restarts the fade-in reveal effect. */
+  lineKey: string
+  children?: ReactNode
+  preview?: boolean
+}) {
+  return (
+    <div className={styles.band} data-preview={preview || undefined}>
+      <p className={styles.nameplate} data-testid={preview ? undefined : 'speaker'} aria-hidden="true" hidden={narration}>
+        <Rosette />
+        <span className={styles.name}>{name}</span>
+        <Rule className={styles.nameRule} />
+      </p>
+      <p key={lineKey} className={styles.line} data-testid={preview ? undefined : 'line'} aria-hidden="true">
+        <span className={styles.measure}>{text}</span>
+        <span data-testid={preview ? undefined : 'line-text'}>{revealed}</span>
+      </p>
+      {children}
+    </div>
+  )
+}
 
 export function ReadingLine({ vm, reading, primaryRef, consumesChoiceClick, advance }: Props) {
   const snapshot = useSyncExternalStore(reading.subscribe, reading.getSnapshot)
   const armed = useRef(false)
-  const narration = narrator(vm.speaker)
+  const narration = isNarrator(vm.speaker)
 
   function onClick(event: MouseEvent<HTMLElement>) {
     if (!armed.current) return
@@ -45,20 +73,11 @@ export function ReadingLine({ vm, reading, primaryRef, consumesChoiceClick, adva
       onKeyDownCapture={(event) => {
         if (isAdvanceKey(event.key) && ignoresShortcut(event.nativeEvent)) event.preventDefault()
       }}>
-      <div className={styles.band}>
-        <p className={styles.nameplate} data-testid="speaker" aria-hidden="true" hidden={narration}>
-          <Rosette />
-          <span className={styles.name}>{speakerName(vm.speaker)}</span>
-          <Rule className={styles.nameRule} />
-        </p>
-        <p className={styles.line} data-testid="line" aria-hidden="true">
-          <span className={styles.measure}>{vm.text}</span>
-          <span data-testid="line-text">{snapshot.text}</span>
-        </p>
+      <DialogueBand name={speakerName(vm.speaker)} narration={narration} text={vm.text} revealed={snapshot.text} lineKey={vm.key}>
         <button ref={primaryRef} type="button" className={styles.advance} aria-label="Tiếp" onClick={advance}>
           <span aria-hidden="true" />
         </button>
-      </div>
+      </DialogueBand>
     </section>
   )
 }

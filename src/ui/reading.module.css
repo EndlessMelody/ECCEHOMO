@@ -2,6 +2,7 @@
 .stage {
   --hud-bottom: calc(clamp(.25rem, 1.4vh, 1.75rem) + env(safe-area-inset-bottom));
   --hud-row: 44px;
+  --hud-depth: var(--hud-row);
   position: relative;
   min-height: 100dvh;
   overflow-x: clip;
@@ -26,7 +27,7 @@
   position: relative;
   isolation: isolate;
   min-height: clamp(11rem, 30vh, 25rem);
-  padding: clamp(3.5rem, 9vh, 6.5rem) var(--safe-x) calc(var(--hud-bottom) + var(--hud-row) * 2 + .5rem);
+  padding: clamp(3.5rem, 9vh, 6.5rem) var(--safe-x) calc(var(--hud-bottom) + var(--hud-depth) + var(--hud-row) + .5rem);
   animation: rise var(--t-dialogue) var(--ease) both;
   transition: opacity var(--t-menu) var(--ease);
 }
@@ -42,6 +43,17 @@
     rgb(var(--veil-rgb) / 55%) 25%,
     rgb(var(--veil-rgb) / 87%) 58%,
     rgb(var(--deep-rgb) / 97%) 100%);
+  /* Box opacity (Cài đặt › Văn bản): below the default the veil thins; above it a solid wash joins. */
+  opacity: var(--dlg-veil, 1);
+}
+
+.band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(var(--deep-rgb) / 0%) 0%, rgb(var(--deep-rgb) / var(--dlg-solid, 0)) 30%);
 }
 
 .nameplate {
@@ -50,9 +62,9 @@
   gap: clamp(.6rem, 1vw, 1.1rem);
   max-width: 44rem;
   margin: 0 0 clamp(.5rem, 1.3vh, 1rem);
-  color: var(--accent);
+  color: var(--dlg-name, var(--accent));
   font-family: var(--font-display);
-  font-size: var(--fs-name);
+  font-size: calc(var(--fs-name) * var(--dlg-scale, 1));
   font-weight: 600;
   line-height: 1.15;
   animation: fade var(--t-speaker) var(--ease) both;
@@ -65,16 +77,17 @@
 
 .line {
   display: grid;
-  max-width: 76rem;
+  max-width: var(--dlg-measure, 76rem);
   margin: 0;
   /* Room above for stacked Vietnamese diacritics (ổ, ẫ, Ấ) so nothing clips. */
   padding-block-start: .12em;
   color: var(--text);
-  font-family: var(--font-read);
-  font-size: var(--fs-dialogue);
-  line-height: 1.62;
-  min-height: calc(1.62em * 2 + .12em);
-  text-shadow: 0 1px 2px rgb(var(--deep-rgb) / 70%);
+  font-family: var(--dlg-family, var(--font-read));
+  font-size: calc(var(--fs-dialogue) * var(--dlg-scale, 1));
+  font-weight: var(--dlg-weight, 400);
+  line-height: var(--dlg-leading, 1.62);
+  min-height: calc(var(--dlg-leading, 1.62) * 2em + .12em);
+  text-shadow: var(--dlg-shadow, 0 1px 2px rgb(var(--deep-rgb) / 70%));
   white-space: pre-wrap;
   overflow-wrap: break-word;
   text-wrap: pretty;
@@ -82,13 +95,16 @@
 
 .dialogueScene[data-narration] .line { font-style: italic; color: var(--lavender-mist); }
 .line > span { grid-area: 1 / 1; min-width: 0; }
+/* Reveal effect "Mờ dần": the whole line fades in instead of typing. */
+:global([data-reveal='fade']) .line { animation: fade 520ms var(--ease) both; }
+:global([data-reveal='fade'][data-reduced-motion='true']) .line { animation: none; }
 .measure { visibility: hidden; user-select: none; }
 
 /* Advance mark: a gold diamond in a 44px target, shown once the line is complete. */
 .advance {
   position: absolute;
   inset-inline-end: calc(var(--safe-x) - 22px);
-  inset-block-end: calc(var(--hud-bottom) + var(--hud-row) + .25rem);
+  inset-block-end: calc(var(--hud-bottom) + var(--hud-depth) + .25rem);
   display: grid;
   place-items: center;
   width: 44px;
@@ -160,7 +176,7 @@
   background: none;
   color: var(--sacred-ivory);
   font-family: var(--font-display);
-  font-size: var(--fs-choice);
+  font-size: calc(var(--fs-choice) * var(--ui-scale, 1));
   font-weight: 500;
   line-height: 1.3;
   text-align: center;
@@ -434,4 +450,36 @@
 .qualityHint { margin: 0; font-size: var(--fs-small, .85rem); opacity: .72; }
 @media (max-height: 480px) {
   .qualityHint { display: none; }
+}
+
+.band[data-preview] {
+  min-height: 0;
+  padding: 1rem;
+}
+.band[data-preview] .line { max-inline-size: var(--dlg-preview-measure); font-size: calc(clamp(1rem, 2vw, 1.5rem) * var(--dlg-scale, 1)); }
+.band[data-preview] .nameplate { font-size: calc(1.25rem * var(--dlg-scale, 1)); }
+.backlog { max-height: 48dvh; overflow-y: auto; padding-inline: .25rem; }
+.backlog li[data-kind='choice'] { padding-inline-start: 1rem; }
+.backlog li[data-kind='choice'] strong { color: var(--antique-gold); }
+.backlog li[data-narration] span { color: var(--lavender-mist); font-style: italic; }
+
+.readingHud, .restoreHud {
+  max-inline-size: calc(100vw - 1rem);
+  font-size: calc(var(--fs-quick) * var(--ui-scale, 1));
+}
+.readingHud[data-expanded='true'] { flex-wrap: wrap; justify-content: flex-end; }
+.readingHud[data-idle='true']:not(:focus-within, :hover) { opacity: 0; }
+.quickButton { color: var(--lavender-mist); }
+.quickButton[aria-disabled='true'], .quickButton:disabled { color: rgb(221 214 235 / 58%); cursor: default; }
+:global([data-high-contrast='true']) .band::before { background: #151322; opacity: 1; }
+:global([data-high-contrast='true']) .line,
+:global([data-high-contrast='true']) .quickButton { color: #fff; }
+@media (max-width: 450px) {
+  .readingHud { gap: 0; }
+  .quickButton { padding-inline: .4rem; }
+  .quickSep { width: 3px; height: 3px; }
+}
+
+@media (max-width: 680px) {
+  .stage[data-quick-menu='expanded'] { --hud-depth: calc(var(--hud-row) * 2 + .25rem); }
 }
