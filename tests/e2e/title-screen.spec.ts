@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { expectNode, graph, readSaves, readTo, screen, start, waitSaved } from './fixture'
+import { expectNode, graph, openMenu, readSaves, readTo, screen, start, waitSaved } from './fixture'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Menu chính' })
@@ -8,6 +8,7 @@ const title = (page: Page) => page.getByRole('heading', { name: 'ECCEHOMO', leve
 const status = (page: Page) => page.getByRole('status', { name: 'Trạng thái lưu' })
 
 async function returnToTitle(page: Page) {
+  await openMenu(page)
   await button(page, 'Về màn hình đầu').click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Về màn hình đầu', exact: true }).click()
   await expect(screen(page)).toHaveAttribute('data-screen', 'title')
@@ -68,6 +69,7 @@ test('Title Continue and Quick Load restore their own saved nodes', async ({ pag
   const quickNode = graph.nodes[graph.entry].next!
   const continueNode = graph.nodes[quickNode].next!
   await readTo(page, quickNode)
+  await openMenu(page)
   await button(page, 'Lưu nhanh').click()
   await expect(status(page)).toHaveText('Đã lưu')
   await readTo(page, continueNode)
@@ -88,6 +90,7 @@ test('Title Continue and Quick Load restore their own saved nodes', async ({ pag
 test('Title offers Recovery in keyboard order when every save is damaged', async ({ page }, info) => {
   await start(page)
   await waitSaved(page, 0)
+  await openMenu(page)
   await button(page, 'Lưu nhanh').click()
   await expect(status(page)).toHaveText('Đã lưu')
   await page.evaluate(() => new Promise<void>((resolve, reject) => {
@@ -184,6 +187,7 @@ test('Title artwork and menu reflow with 44px controls at the reference sizes', 
   })
   await start(page)
   await waitSaved(page, 0)
+  await openMenu(page)
   await button(page, 'Lưu nhanh').click()
   await expect(status(page)).toHaveText('Đã lưu')
   await page.reload()

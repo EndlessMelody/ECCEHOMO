@@ -32,7 +32,7 @@ export function readingShortcut(key: string, dialogue: boolean, hidden: boolean)
     case 'a': return dialogue ? 'auto' : null
     case 'h': return dialogue ? 'hud' : null
     case 'l': return hidden ? null : 'backlog'
-    case 'escape': return hidden ? 'hud' : null
+    case 'escape': return hidden ? 'hud' : 'menu'
     default: return null
   }
 }

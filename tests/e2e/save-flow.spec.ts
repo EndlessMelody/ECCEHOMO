@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
-import { expectNode, graph, readSaves, readTo, screen, start, waitSaved } from './fixture'
+import { closeMenu, expectNode, graph, openMenu, readSaves, readTo, screen, start, waitSaved } from './fixture'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Lưu/Tải' })
 async function openSlot(page: Page, id: string) {
+  await openMenu(page)
   await button(page, 'Lưu/Tải').click()
   await dialog(page).getByRole('button', { name: new RegExp('^' + id) }).click()
 }
@@ -75,6 +76,7 @@ test('Continue waits for the refreshed Title autosave', async ({ page }) => {
   await start(page)
   await waitSaved(page, 0)
   await readTo(page, 'm0.1')
+  await openMenu(page)
   await button(page, 'Về màn hình đầu').click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Về màn hình đầu' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-refresh-held', 'true')
@@ -108,6 +110,7 @@ test('S04 manual save, dirty load confirmation and overwrite backup', async ({ p
   await button(page, 'Lưu vào ô').click()
   await expect(dialog(page).getByRole('status', { name: 'Trạng thái lưu' })).toHaveText('Đã lưu')
   await button(page, 'Đóng').click()
+  await closeMenu(page)
   await button(page, 'Mock B').click()
   await waitSaved(page, 21)
   await readTo(page, 'b0.2')
@@ -124,6 +127,7 @@ test('S04 manual save, dirty load confirmation and overwrite backup', async ({ p
   await confirm.getByRole('button', { name: 'Tải bản lưu' }).click()
   await expectNode(page, 'q0')
   await expect(dialog(page)).toBeHidden()
+  await closeMenu(page)
   await button(page, 'Mock A').click()
   await waitSaved(page, 21)
   await openSlot(page, 'manual-01')
@@ -140,12 +144,14 @@ test('S04 manual save, dirty load confirmation and overwrite backup', async ({ p
 test('S06 quick load restores a quick save after a dirty confirmation', async ({ page }) => {
   await start(page)
   await waitSaved(page, 0)
-  const quickMenu = page.getByRole('navigation', { name: 'Menu nhanh' })
+  const quickMenu = page.getByRole('navigation', { name: 'Điều khiển đọc' })
   await expect(quickMenu.getByRole('button', { name: /Tiếp/ })).toHaveCount(0)
-  await expect(page.locator('.reading').getByRole('navigation')).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Lời thoại' }).getByRole('navigation')).toHaveCount(0)
+  await openMenu(page)
   await button(page, 'Lưu nhanh').click()
   await expect(page.getByRole('status', { name: 'Trạng thái lưu' })).toHaveText('Đã lưu')
   await readTo(page, 'm0.2')
+  await openMenu(page)
   await button(page, 'Tải nhanh').click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Tải nhanh' }).click()
   await expectNode(page, graph.entry)

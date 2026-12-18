@@ -65,7 +65,7 @@ export type SaveFiles = {
 }
 
 export type ReadingSnapshot = Readonly<{ text: string; complete: boolean }>
-export type ReadingOverlay = 'save-dialog' | 'confirmation' | 'settings' | 'backlog'
+export type ReadingOverlay = 'save-dialog' | 'confirmation' | 'settings' | 'backlog' | 'system-menu'
 export type ReadingSettings = Readonly<{ speed: number; instant: boolean; reducedMotion: boolean }>
 export type BacklogEntry = Readonly<{ key: string; speaker: string; text: string }>
 export type ReadingControlsSnapshot = Readonly<{

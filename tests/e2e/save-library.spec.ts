@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { expectNode, graph, readSaves, readTo, screen, start, waitSaved } from './fixture'
+import { closeMenu, expectNode, graph, openMenu, readSaves, readTo, screen, start, waitSaved } from './fixture'
 
 const library = (page: Page) => page.getByRole('dialog', { name: 'Lưu/Tải' })
 const opener = (page: Page) => page.getByRole('button', { name: 'Lưu/Tải', exact: true })
@@ -8,6 +8,7 @@ const action = (page: Page, name: string) => library(page).getByRole('button', {
 const card = (page: Page, id: string) => library(page).getByRole('button', { name: new RegExp('^' + id) })
 
 async function saveOnPageTwo(page: Page, id: string) {
+  await openMenu(page)
   await opener(page).click()
   await action(page, 'Trang sau').click()
   await card(page, id).click()
@@ -20,6 +21,7 @@ test('Manual page two selection is inert until a save or load action is confirme
   await waitSaved(page, 0)
   const baseline = await readSaves(page)
   const initialKey = await screen(page).getAttribute('data-key')
+  await openMenu(page)
   if (info.project.name === 'mobile') await opener(page).tap()
   else await opener(page).click()
   await card(page, 'manual-01').click()
@@ -48,6 +50,7 @@ test('Manual page two selection is inert until a save or load action is confirme
 
   await readTo(page, graph.nodes[graph.entry].next!)
   const advancedKey = await screen(page).getAttribute('data-key')
+  await openMenu(page)
   await opener(page).click()
   await action(page, 'Trang sau').click()
   await target.click()
@@ -114,6 +117,7 @@ test('Escape dismisses the top confirmation and Auto remains paused in the libra
   await page.keyboard.press('a')
   const auto = page.getByRole('button', { name: 'Tự động', exact: true })
   await expect(auto).toHaveAttribute('aria-pressed', 'true')
+  await openMenu(page)
   await opener(page).click()
   await action(page, 'Trang sau').click()
   await card(page, 'manual-07').click()
@@ -133,6 +137,7 @@ test('Escape dismisses the top confirmation and Auto remains paused in the libra
   await expect(library(page)).toBeHidden()
   await expect(opener(page)).toBeFocused()
   await expect(auto).toHaveAttribute('aria-pressed', 'true')
+  await closeMenu(page)
   const readingMs = graph.nodes[next].text!.trim().split(/\s+/u).length * 60_000 / 160
   await page.clock.fastForward(readingMs + 350)
   await expectNode(page, graph.nodes[next].next!)
@@ -148,6 +153,7 @@ test('Save library fits desktop, portrait and short landscape with accessible co
   await page.setViewportSize(viewports[0])
   await start(page)
   await waitSaved(page, 0)
+  await openMenu(page)
   await opener(page).click()
   const dialog = library(page)
   await expect(dialog.getByRole('status', { name: 'Trạng thái lưu' })).toHaveCount(1)

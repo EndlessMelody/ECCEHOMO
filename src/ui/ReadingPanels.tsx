@@ -1,6 +1,7 @@
 import type { ReadingControlsSnapshot, ReadingView } from '../contracts/view'
 import { ActionButton } from './kit/ActionButton'
 import { ReadingDialog, ReadingSpeed, ReadingSwitch } from './kit/ReadingControls'
+import { speakerName } from './speakerName'
 import styles from './reading.module.css'
 
 export type ReadingPanel = 'settings' | 'backlog'
@@ -23,6 +24,7 @@ export function ReadingPanels({ panel, controls, reading, close }: Props) {
         </header>
         {panel === 'settings' ? (
           <>
+            <h3 className={styles.groupTitle}>Văn bản</h3>
             <div className={styles.setting}>
               <ReadingSpeed value={controls.settings.speed} onChange={(speed) => reading.setSettings({ speed })} />
             </div>
@@ -30,6 +32,7 @@ export function ReadingPanels({ panel, controls, reading, close }: Props) {
               <ReadingSwitch label="Hiện ngay" value={controls.settings.instant}
                 onChange={(instant) => reading.setSettings({ instant })} />
             </div>
+            <h3 className={styles.groupTitle}>Trợ năng</h3>
             <div className={styles.setting}>
               <ReadingSwitch label="Giảm chuyển động" value={controls.settings.reducedMotion}
                 onChange={(reducedMotion) => reading.setSettings({ reducedMotion })} />
@@ -47,7 +50,7 @@ export function ReadingPanels({ panel, controls, reading, close }: Props) {
               : <ol className={styles.backlog}>
                   {controls.backlog.map((entry) => (
                     <li key={entry.key}>
-                      <strong>{entry.speaker}</strong>
+                      <strong>{speakerName(entry.speaker)}</strong>
                       <span>{entry.text}</span>
                     </li>
                   ))}

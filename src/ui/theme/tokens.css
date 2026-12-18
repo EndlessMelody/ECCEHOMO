@@ -1,0 +1,94 @@
+/* Rosebound Twilight: the single source of colour, type, motion and layer tokens (P-004). */
+:root {
+  --midnight-violet: #201a32;
+  --deep-cloister: #151322;
+  --velvet-shadow: #30263f;
+  --sacred-ivory: #fff9ed;
+  --porcelain: #f5eff3;
+  --dusty-rose: #f3bed1;
+  --faded-rose: #c58fa8;
+  --antique-gold: #e9cd99;
+  --muted-gold: #b99b72;
+  --lavender-mist: #ddd6eb;
+  --twilight-blue: #9295bc;
+  --wine-red: #813b50;
+  --sacrificial-crimson: #a34a5e;
+
+  /* Only system faces with full Vietnamese coverage. Partial local installs of web fonts
+     (old Lora/EB Garamond builds) split diacritics, so they are never named here.
+     Cormorant Garamond / Lora / Be Vietnam Pro arrive once self-hosting is ACCEPTed (P-004 §Fonts). */
+  --font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, 'Times New Roman', serif;
+  --font-read: 'Palatino Linotype', 'Book Antiqua', Palatino, 'Times New Roman', serif;
+  --font-ui: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Fluid type, anchored at 1920×1080 and floored for phones. */
+  --fs-title: clamp(3rem, 6.25vw, 8rem);
+  --fs-screen: clamp(1.75rem, 3.3vw, 4.5rem);
+  --fs-name: clamp(1.3rem, 2.2vw, 2.75rem);
+  --fs-dialogue: clamp(1.0625rem, 1.875vw, 2.375rem);
+  --fs-choice: clamp(1.0625rem, 1.72vw, 2.25rem);
+  --fs-menu: clamp(1.25rem, 1.8vw, 2.375rem);
+  --fs-quick: clamp(.875rem, 1.1vw, 1.5rem);
+  --fs-meta: clamp(.8125rem, 1vw, 1.375rem);
+
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --t-hover: 180ms;
+  --t-dialogue: 300ms;
+  --t-speaker: 220ms;
+  --t-menu: 380ms;
+  --t-choice: 320ms;
+  --t-scene: 900ms;
+
+  --safe-x: clamp(1.25rem, 11vw, 13rem);
+
+  --z-bg: 0;
+  --z-atmos: 10;
+  --z-char: 20;
+  --z-fx: 30;
+  --z-light: 40;
+  --z-dialogue: 50;
+  --z-choice: 60;
+  --z-menu: 70;
+  --z-modal: 80;
+}
+
+/* Scene palettes. The accent slots are what components read. */
+[data-theme] {
+  --accent: var(--dusty-rose);
+  --accent-2: var(--antique-gold);
+  --text: var(--sacred-ivory);
+  --veil-rgb: 32 26 50;
+  --deep-rgb: 21 19 34;
+}
+[data-theme='daylight'] { --accent: #e7a9bf; --accent-2: #d9b77e; --veil-rgb: 58 46 74; --deep-rgb: 40 32 54; }
+[data-theme='midnight'] { --accent: var(--lavender-mist); --accent-2: #cfd3ec; --text: #f3f1fa; --veil-rgb: 20 20 44; --deep-rgb: 10 10 26; }
+[data-theme='fracture'] { --accent: #e39aac; --accent-2: var(--muted-gold); --text: #efe7e4; --veil-rgb: 30 24 36; --deep-rgb: 16 12 18; }
+
+/* Astryx dialogs (settings, backlog, save library, confirmations) take the same palette. */
+html [data-astryx-theme] {
+  --color-background-body: var(--deep-cloister);
+  --color-background-surface: #1d1830;
+  --color-background-card: #241d38;
+  --color-background-popover: #241d38;
+  --color-background-muted: rgb(48 38 63 / 70%);
+  --color-text-primary: var(--sacred-ivory);
+  --color-text-secondary: rgb(221 214 235 / 72%);
+  --color-text-accent: var(--dusty-rose);
+  --color-accent: var(--faded-rose);
+  --color-accent-muted: rgb(197 143 168 / 30%);
+  --color-on-accent: var(--deep-cloister);
+  --color-icon-accent: var(--antique-gold);
+  --color-border: rgb(185 155 114 / 32%);
+  --color-border-control: rgb(185 155 114 / 55%);
+  --color-border-emphasized: var(--antique-gold);
+  --color-overlay: rgb(255 249 237 / 6%);
+  --color-overlay-hover: rgb(243 190 209 / 10%);
+  --color-overlay-pressed: rgb(243 190 209 / 18%);
+  --font-family-heading: var(--font-display);
+  --radius-container: 2px;
+  --radius-element: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-hover: 0ms; --t-dialogue: 0ms; --t-speaker: 0ms; --t-menu: 0ms; --t-choice: 0ms; --t-scene: 0ms; }
+}

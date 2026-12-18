@@ -1,0 +1,22 @@
+.rosette { width: 1.1em; height: 1.1em; flex: none; color: var(--antique-gold); }
+
+.diamond {
+  display: inline-block;
+  flex: none;
+  width: .55em;
+  height: .55em;
+  transform: rotate(45deg);
+  background: var(--accent-2, var(--antique-gold));
+}
+
+.hollow { background: none; border: 1px solid var(--accent-2, var(--antique-gold)); }
+
+.rule { display: block; height: 1px; flex: 1; min-width: 1rem; }
+.out { background: linear-gradient(90deg, var(--accent-2, var(--antique-gold)), rgb(233 205 153 / 0%)); }
+.in { background: linear-gradient(270deg, var(--accent-2, var(--antique-gold)), rgb(233 205 153 / 0%)); }
+.center { background: linear-gradient(90deg, rgb(233 205 153 / 0%), var(--accent-2, var(--antique-gold)), rgb(233 205 153 / 0%)); }
+
+@media (forced-colors: active) {
+  .diamond { background: CanvasText; }
+  .rule { background: CanvasText; }
+}

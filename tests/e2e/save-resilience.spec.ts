@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
-import { expectNode, readSaves, readTo, screen, start, waitSaved } from './fixture'
+import { expectNode, openMenu, readSaves, readTo, screen, start, waitSaved } from './fixture'
 
 test('S05 auto slots rotate, damaged rows fall back and remain exportable', async ({ page }) => {
   await page.addInitScript(() => {
@@ -49,6 +49,7 @@ test('S05 auto slots rotate, damaged rows fall back and remain exportable', asyn
 test('S07 portable file round-trip and checksum rejection', async ({ page }) => {
   await start(page)
   await readTo(page, 'm0.2')
+  await openMenu(page)
   await page.getByRole('button', { name: 'Lưu/Tải', exact: true }).click()
   const dialog = page.getByRole('dialog')
   const download = page.waitForEvent('download')
@@ -90,6 +91,7 @@ test('S08 second tab can read saves but cannot write', async ({ page, context, b
   await reader.getByRole('button', { name: 'Tiếp tục' }).click()
   await expectNode(reader, 'm0.0')
   await expect(reader.getByText(/Tab này chỉ đọc/)).toBeVisible()
+  await openMenu(reader)
   await expect(reader.getByRole('button', { name: 'Lưu nhanh' })).toBeDisabled()
   await reader.getByRole('button', { name: 'Lưu/Tải', exact: true }).click()
   const library = reader.getByRole('dialog', { name: 'Lưu/Tải' })
@@ -103,6 +105,7 @@ test('S08 second tab can read saves but cannot write', async ({ page, context, b
   await readTo(reader, 'q0')
   expect(await readSaves(reader)).toEqual(before)
   await reader.close()
+  await openMenu(page)
   await page.getByRole('button', { name: 'Lưu nhanh' }).click()
   await expect(page.getByRole('status', { name: 'Trạng thái lưu' })).toHaveText('Đã lưu')
 })
@@ -123,11 +126,13 @@ test('S09 quota failure preserves gameplay and offers a portable export', async 
   await waitSaved(page, 0)
   const quickSave = page.getByRole('button', { name: 'Lưu nhanh', exact: true })
   const status = page.getByRole('status', { name: 'Trạng thái lưu' })
+  await openMenu(page)
   await quickSave.click()
   await expect(status).toHaveText('Đã lưu')
   const before = await readSaves(page)
   await readTo(page, 'm0.1')
   await page.evaluate(() => { document.documentElement.dataset.failSave = 'true' })
+  await openMenu(page)
   await quickSave.click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Ghi đè' }).click()
   await expect(screen(page)).toHaveAttribute('data-save-state', 'error')
@@ -157,11 +162,13 @@ test('S10 a deferred autosave cannot supersede an accepted load', async ({ page 
   await start(page)
   await readTo(page, 'q0')
   await waitSaved(page, 20)
+  await openMenu(page)
   await page.getByRole('button', { name: 'Lưu nhanh' }).click()
   await expect(page.getByRole('status', { name: 'Trạng thái lưu' })).toHaveText('Đã lưu')
   const before = await readSaves(page)
   await page.getByRole('button', { name: 'Mock B' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-save-held', 'true')
+  await openMenu(page)
   await page.getByRole('button', { name: 'Tải nhanh', exact: true }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Tải nhanh' }).click()
   await expectNode(page, 'q0')

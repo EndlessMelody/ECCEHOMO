@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { expectNode, graph, readTo, screen, start, waitSaved } from './fixture'
+import { closeMenu, expectNode, graph, openMenu, readTo, screen, start, waitSaved } from './fixture'
 
 const nextId = graph.nodes[graph.entry].next!
 const advance = (page: import('@playwright/test').Page) => page.getByRole('button', { name: 'Tiếp', exact: true })
@@ -12,6 +12,7 @@ test('Auto pauses for Settings and resumes at the reading deadline', async ({ pa
   const settings = page.getByRole('button', { name: 'Cài đặt' })
   await page.keyboard.press('a')
   await expect(automatic).toHaveAttribute('aria-pressed', 'true')
+  await openMenu(page)
   await settings.click()
   const dialog = page.getByRole('dialog', { name: 'Cài đặt' })
   await expect(dialog).toBeVisible()
@@ -20,6 +21,7 @@ test('Auto pauses for Settings and resumes at the reading deadline', async ({ pa
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
   await expect(settings).toBeFocused()
+  await closeMenu(page)
   const readingMs = graph.nodes[graph.entry].text!.trim().split(/\s+/u).length * 60_000 / 160
   await page.clock.fastForward(readingMs + 350)
   await expectNode(page, nextId)
@@ -30,6 +32,7 @@ test('Auto pauses for Settings and resumes at the reading deadline', async ({ pa
 
 test('Settings changes speed and Instant, and resets its own defaults', async ({ page }) => {
   await start(page, { reducedMotion: 'no-preference' })
+  await openMenu(page)
   await page.getByRole('button', { name: 'Cài đặt' }).click()
   const dialog = page.getByRole('dialog', { name: 'Cài đặt' })
   const speed = dialog.getByRole('slider', { name: 'Tốc độ chữ' })
@@ -48,8 +51,10 @@ test('Settings changes speed and Instant, and resets its own defaults', async ({
   await expectNode(page, graph.entry)
   expect((await new AxeBuilder({ page }).analyze()).violations.map((item) => item.id)).toEqual([])
   await dialog.getByRole('button', { name: 'Xong' }).click()
+  await closeMenu(page)
   await advance(page).click()
   await expectNode(page, nextId)
+  await openMenu(page)
   await page.getByRole('button', { name: 'Cài đặt' }).click()
   await expect(speed).toHaveAttribute('aria-valuenow', '90')
   await dialog.getByRole('button', { name: 'Khôi phục mặc định' }).click()
@@ -68,6 +73,7 @@ test('Backlog includes only departed lines and clears when a save restores the c
   await expect(opener).toBeFocused()
   await expectNode(page, graph.entry)
   await advance(page).click()
+  await openMenu(page)
   await page.getByRole('button', { name: 'Lưu nhanh' }).click()
   await waitSaved(page, 1)
   await advance(page).click()
@@ -78,6 +84,7 @@ test('Backlog includes only departed lines and clears when a save restores the c
   await expect(items.nth(1)).toContainText(graph.nodes[nextId].text!)
   expect((await new AxeBuilder({ page }).analyze()).violations.map((item) => item.id)).toEqual([])
   await dialog.getByRole('button', { name: 'Trở lại hiện tại' }).click()
+  await openMenu(page)
   await page.getByRole('button', { name: 'Tải nhanh' }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Tải nhanh' }).click()
   await expectNode(page, nextId)
@@ -93,7 +100,7 @@ test('Hide and Restore consume pointer, Enter and Escape and reset at a choice',
   await hide.click()
   await expect(restore).toBeFocused()
   expect((await restore.boundingBox())!.height).toBeGreaterThanOrEqual(44)
-  await expect(page.getByRole('navigation', { name: 'Menu nhanh' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Menu', exact: true })).toHaveCount(0)
   await expect(advance(page)).toBeVisible()
   if (info.project.name === 'mobile') await restore.tap()
   else await restore.click()
@@ -126,6 +133,7 @@ test('reading panels and Restore fit at short, narrow, and landscape viewports',
   await start(page)
   for (const viewport of [{ width: 360, height: 800 }, { width: 844, height: 390 }]) {
     await page.setViewportSize(viewport)
+    await openMenu(page)
     await page.getByRole('button', { name: 'Cài đặt' }).click()
     const dialog = page.getByRole('dialog', { name: 'Cài đặt' })
     await expect(dialog.getByRole('slider', { name: 'Tốc độ chữ' })).toBeVisible()
@@ -133,6 +141,7 @@ test('reading panels and Restore fit at short, narrow, and landscape viewports',
     await expect(dialog.getByRole('button', { name: 'Xong' })).toBeInViewport({ ratio: 1 })
     await page.screenshot({ path: info.outputPath(`settings-${viewport.width}.png`) })
     await dialog.getByRole('button', { name: 'Xong' }).click()
+    await closeMenu(page)
     await page.getByRole('button', { name: 'Ẩn menu' }).click()
     await expect(page.getByRole('button', { name: 'Hiện menu' })).toBeFocused()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width)

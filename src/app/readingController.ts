@@ -24,7 +24,7 @@ type Dialogue = Extract<ViewModel, { screen: 'dialogue' }>
 const empty: ReadingSnapshot = { text: '', complete: true }
 const defaults: Preferences = { hidden: false, reducedMotion: false }
 const defaultSettings: ReadingSettings = { speed: DEFAULT_REVEAL_SPEED, instant: false, reducedMotion: false }
-const overlays: readonly ReadingOverlay[] = ['save-dialog', 'confirmation', 'settings', 'backlog']
+const overlays: readonly ReadingOverlay[] = ['save-dialog', 'confirmation', 'settings', 'backlog', 'system-menu']
 const noop = () => {}
 
 function sameStamp(a: Stamp, b: Stamp) {

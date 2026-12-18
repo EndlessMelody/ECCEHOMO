@@ -9,6 +9,21 @@ export const graph = JSON.parse(
 
 export const screen = (page: Page) => page.getByTestId('screen')
 
+/** In a run, save/load, quick save/load, settings and return-to-title live in the system menu (P-004). */
+export const systemMenu = (page: Page) => page.getByRole('navigation', { name: 'Menu hệ thống' })
+
+export async function openMenu(page: Page) {
+  if (await systemMenu(page).count()) return
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await expect(systemMenu(page)).toBeVisible()
+}
+
+export async function closeMenu(page: Page) {
+  if (!await systemMenu(page).count()) return
+  await systemMenu(page).getByRole('button', { name: 'Đọc tiếp', exact: true }).click()
+  await expect(systemMenu(page)).toHaveCount(0)
+}
+
 /** Asserts the page shows exactly this node, with text taken from the fixture. */
 export async function expectNode(page: Page, nodeId: string) {
   await expect(screen(page)).toHaveAttribute('data-node-id', nodeId)
@@ -26,6 +41,7 @@ export async function start(page: Page, { reducedMotion = 'reduce' }: { reducedM
 
 /** Follows the fixture from the current on-screen node, choosing the first option when needed. */
 export async function readTo(page: Page, target: string) {
+  await closeMenu(page)
   let nodeId = (await screen(page).getAttribute('data-node-id'))!
   for (let step = 0; step < 400 && nodeId !== target; step++) {
     const node = graph.nodes[nodeId]
