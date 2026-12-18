@@ -1,0 +1,152 @@
+.title {
+  --title-ink: #140f11;
+  --title-ivory: #f6e7d8;
+  --title-wine: #43171a;
+  --title-coral: #fa726b;
+  --title-rule: rgb(246 231 216 / 29%);
+  display: grid;
+  grid-template-areas: "art" "content";
+  grid-template-rows: auto 1fr;
+  min-block-size: calc(100dvh - env(safe-area-inset-bottom));
+  padding-block-start: env(safe-area-inset-top);
+  color: var(--title-ivory);
+  background: radial-gradient(ellipse at 42% 36%, #2e1b21, var(--title-ink) 72%);
+}
+
+.art {
+  grid-area: art;
+  position: relative;
+  isolation: isolate;
+  min-block-size: clamp(11rem, 39svh, 23rem);
+  border-block-end: 1px solid var(--title-rule);
+  background:
+    linear-gradient(0deg, var(--title-ink), transparent 40%),
+    radial-gradient(ellipse at 69% 28%, #79504c 0%, var(--title-wine) 36%, #1d1318 83%);
+}
+
+.art::before,
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.art::before {
+  background:
+    linear-gradient(111deg, #1b1418 18%, #55313a 48%, #bb8574 54%, #49262f 73%, #23171c 91%);
+  clip-path: polygon(40% 0, 74% 0, 68% 27%, 79% 42%, 61% 60%, 65% 69%, 49% 100%, 27% 100%, 44% 67%, 38% 52%, 53% 30%);
+}
+
+.art::after {
+  background:
+    linear-gradient(174deg, transparent 0%, rgb(246 231 216 / 35%) 36%, #331c25 62%, transparent 92%);
+  clip-path: polygon(75% 0, 73% 28%, 85% 43%, 64% 62%, 68% 71%, 50% 100%, 50.4% 100%, 68.8% 71.5%, 65% 62%, 85.7% 43%, 73.5% 28%, 75.3% 0);
+}
+
+.content {
+  grid-area: content;
+  align-self: center;
+  min-inline-size: 0;
+  padding: clamp(1.25rem, 6vw, 6.5rem);
+}
+
+.content h1 {
+  margin: 0 0 clamp(1rem, 3vw, 2.25rem);
+  color: inherit;
+  font-size: clamp(2.05rem, 9vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .075em;
+  overflow-wrap: anywhere;
+}
+
+.menu {
+  display: grid;
+  gap: .375rem;
+  max-inline-size: 22rem;
+  padding: .625rem;
+  border: 1px solid var(--title-rule);
+  border-radius: 14px;
+  background-color: #21181b;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 24%);
+}
+
+@supports (backdrop-filter: blur(8px)) {
+  .menu {
+    background-color: rgb(33 24 27 / 88%);
+    backdrop-filter: blur(8px);
+  }
+}
+
+.menu button {
+  justify-content: flex-start;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--title-ivory);
+}
+
+.menu button:hover {
+  background-color: var(--title-wine);
+}
+
+.menu button:first-child {
+  background-color: var(--title-coral);
+  color: var(--title-ink);
+}
+
+.menu button:first-child:hover {
+  background-color: #ff978a;
+}
+
+.menu button:focus-visible {
+  outline: 2px solid var(--title-ivory);
+  outline-offset: 2px;
+}
+
+.content :global(.save-feedback) {
+  max-inline-size: 22rem;
+  padding-inline: 0;
+  margin-inline: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 800px), (min-width: 640px) and (max-height: 480px) {
+  .title {
+    grid-template-areas: "content art";
+    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+    grid-template-rows: 1fr;
+  }
+
+  .content h1 { font-size: clamp(2rem, 4.4vw, 5rem); }
+
+  .art {
+    border-block-end: 0;
+    border-inline-start: 1px solid var(--title-rule);
+  }
+}
+
+@media (max-height: 480px) {
+  .art { min-block-size: 7rem; }
+  .content { padding-block: 1rem; }
+  .content h1 { margin-block-end: 1rem; }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .menu {
+    background-color: #21181b;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .title, .art, .menu { background: Canvas; color: CanvasText; }
+  .title { --title-rule: CanvasText; }
+  .art::before, .art::after { display: none; }
+  .menu button { border-color: ButtonText; color: ButtonText; }
+  .menu button:first-child { background: ButtonFace; color: ButtonText; }
+  .menu button:focus-visible { outline-color: Highlight; }
+}

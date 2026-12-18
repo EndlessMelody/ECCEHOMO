@@ -16,10 +16,12 @@ export async function expectNode(page: Page, nodeId: string) {
   if (node.kind === 'line') await expect(page.getByTestId('line-text')).toHaveText(node.text!)
 }
 
-export async function start(page: Page) {
+export async function start(page: Page, { reducedMotion = 'reduce' }: { reducedMotion?: 'reduce' | 'no-preference' } = {}) {
+  await page.emulateMedia({ reducedMotion })
   await page.goto('/')
   await page.getByRole('button', { name: 'Bắt đầu' }).click()
-  await expectNode(page, graph.entry)
+  await expect(screen(page)).toHaveAttribute('data-node-id', graph.entry)
+  if (reducedMotion === 'reduce') await expectNode(page, graph.entry)
 }
 
 /** Follows the fixture from the current on-screen node, choosing the first option when needed. */
@@ -29,8 +31,11 @@ export async function readTo(page: Page, target: string) {
     const node = graph.nodes[nodeId]
     if (!node || node.kind === 'end') break
     if (node.kind === 'line') {
-      await page.getByRole('button', { name: 'Tiếp', exact: true }).click()
+      const advance = page.getByRole('button', { name: 'Tiếp', exact: true })
+      await advance.click()
+      if (await screen(page).getAttribute('data-node-id') === nodeId) await advance.click()
       nodeId = node.next!
+      if (graph.nodes[nodeId].kind !== 'end') await expect(screen(page)).toHaveAttribute('data-node-id', nodeId)
     } else {
       const option = node.options![0]
       await page.getByRole('button', { name: option.label, exact: true }).click()

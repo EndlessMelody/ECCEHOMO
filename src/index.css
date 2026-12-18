@@ -29,32 +29,6 @@ body { background: #100f12; color: #f3e9d4; }
   margin-inline: auto;
   padding-inline: 1.5rem;
 }
-.quick-actions, .save-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.quick-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .save-feedback:not(:empty) { margin-top: .75rem; }
-.save-dialog { display: grid; gap: 1rem; min-width: 0; }
-.save-dialog header { align-items: center; justify-content: space-between; }
-.save-dialog h2, .save-dialog p { margin: 0; }
-.save-slots {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-  gap: .5rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.save-slot {
-  display: grid;
-  gap: .25rem;
-  width: 100%;
-  padding: .5rem .75rem;
-  border: 1px solid currentColor;
-  border-radius: .5rem;
-  color: inherit;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-  min-height: 44px;
-}
-.save-slot[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -4px; }
-.save-slot:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.save-dialog button, dialog[role="alertdialog"] button { min-height: 44px; min-width: 44px; }
+dialog[role="alertdialog"] button { min-height: 44px; min-width: 44px; }

@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { createBrowserReadingEnvironment } from './adapters/browserClock'
 import { createSession } from './app/createSession'
 import { acquireWriter, createSaveChannel } from './app/locks'
 import { SaveToken } from './contracts/save'
@@ -15,6 +16,7 @@ const save: SavePort = typeof indexedDB === 'undefined' ? new MemorySaveStore() 
 // Created once, outside render, so StrictMode's double render cannot make two sessions.
 const session = createSession({
   graphText,
+  reading: createBrowserReadingEnvironment(),
   newRunId: () => crypto.randomUUID(),
   save,
   meta: { buildId: SaveToken.catch('dev').parse(import.meta.env.VITE_BUILD_ID) },

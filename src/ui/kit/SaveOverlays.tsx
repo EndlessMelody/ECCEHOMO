@@ -3,8 +3,9 @@ import { Banner } from '@astryxdesign/core/Banner'
 import { Dialog } from '@astryxdesign/core/Dialog'
 import { useSyncExternalStore, type ReactNode } from 'react'
 import { ActionButton } from './ActionButton'
+import styles from '../saveLoad.module.css'
 
-const mobile = '(max-width: 600px), (pointer: coarse) and (max-height: 600px)'
+const mobile = '(max-width: 600px), (max-height: 480px), (pointer: coarse) and (max-height: 600px)'
 const isMobile = () => window.matchMedia(mobile).matches
 function subscribe(onChange: () => void) {
   const query = window.matchMedia(mobile)
@@ -15,7 +16,7 @@ function subscribe(onChange: () => void) {
 export function SaveDialog({ close, children }: { close: () => void; children: ReactNode }) {
   const fullscreen = useSyncExternalStore(subscribe, isMobile)
   return (
-    <Dialog isOpen purpose="form" aria-label="Lưu/Tải" width="min(40rem, 94vw)" maxHeight="85dvh"
+    <Dialog isOpen purpose="form" aria-label="Lưu/Tải" width="min(70rem, 94vw)" maxHeight="90dvh" className={styles.dialog}
       variant={fullscreen ? 'fullscreen' : 'standard'} onOpenChange={(open) => { if (!open) close() }}>
       {children}
     </Dialog>
@@ -27,6 +28,7 @@ export type Confirmation = {
   description: string
   label: string
   action: () => void
+  opener?: HTMLButtonElement | null
 }
 
 export function Confirm({ request, close }: { request: Confirmation; close: () => void }) {

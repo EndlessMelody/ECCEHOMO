@@ -22,15 +22,28 @@ test('S01 empty profile, slot list, focus and mobile touch targets', async ({ pa
   await expect(button(page, 'Phục hồi')).toHaveCount(0)
   await button(page, 'Lưu/Tải').click()
   const slots = dialog(page).getByRole('list', { name: 'Ô lưu' }).getByRole('button')
-  await expect(slots).toHaveCount(16)
+  await expect(slots).toHaveCount(6)
   await expect(dialog(page).getByRole('button', { name: 'Lưu vào ô' })).toBeDisabled()
   expect((await readSaves(page)).rows).toEqual([])
   if (info.project.name === 'mobile') {
     expect((await slots.first().boundingBox())!.height).toBeGreaterThanOrEqual(44)
     expect((await dialog(page).boundingBox())!.width).toBeGreaterThanOrEqual(page.viewportSize()!.width - 1)
   }
+  async function expectSlots(ids: string[]) {
+    await expect(slots.locator('strong')).toHaveText(ids)
+    await expect(dialog(page).locator('button[data-slot-state][aria-pressed="true"]')).toHaveCount(0)
+  }
+  const manualIds = Array.from({ length: 12 }, (_, i) => 'manual-' + String(i + 1).padStart(2, '0'))
+  await expectSlots(manualIds.slice(0, 6))
+  await button(page, 'Trang sau').click()
+  await expectSlots(manualIds.slice(6))
+  await button(page, 'Tự động').click()
+  await expectSlots(['auto-0', 'auto-1', 'auto-2'])
+  await button(page, 'Nhanh').click()
+  await expectSlots(['quick'])
   await page.keyboard.press('Escape')
   await expect(dialog(page)).toBeHidden()
+  await expect(button(page, 'Lưu/Tải')).toBeFocused()
 })
 
 test('S02 Continue restores the choice without writing any save row', async ({ page }) => {

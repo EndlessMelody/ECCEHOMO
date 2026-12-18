@@ -1,0 +1,225 @@
+/* Fractured Faith. The gradient is CSS scenery with no game media. */
+.stage {
+  --reading-ink: #140f11;
+  --reading-ivory: #f6e7d8;
+  --reading-wine: #43171a;
+  --reading-coral: #fa726b;
+  --reading-rule: rgb(246 231 216 / 32%);
+  display: flex;
+  flex-direction: column;
+  color: var(--reading-ivory);
+  background: radial-gradient(ellipse at 60% 15%, #43171a 0%, #21141a 32%, #140f11 69%);
+}
+
+main.stage { padding-block-end: calc(.75rem + env(safe-area-inset-bottom)); }
+
+.dialogueScene,
+.choiceScene {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.dialogueScene { align-items: end; }
+.choiceScene { align-items: center; }
+
+.panel {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--reading-rule);
+  border-radius: 14px;
+  background: #21181b;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 24%);
+}
+
+/* Exactly one bounded filter per screen, with a solid fallback underneath. */
+@supports (backdrop-filter: blur(8px)) {
+  .panel {
+    background: rgb(20 15 17 / 88%);
+    backdrop-filter: blur(8px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .panel {
+    background: #21181b;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+.dialogue {
+  max-width: 62rem;
+  cursor: pointer;
+}
+
+.nameplate {
+  margin: 0;
+  padding-inline-start: .65rem;
+  border-inline-start: 2px solid var(--reading-coral);
+  color: var(--reading-coral);
+  font-size: .875rem;
+  font-weight: 700;
+  letter-spacing: .13em;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.line {
+  display: grid;
+  max-width: 58ch;
+  gap: 0;
+  margin: .75rem 0 0;
+  padding-block-start: .875rem;
+  border-block-start: 1px solid var(--reading-rule);
+  font-size: clamp(1.125rem, 1rem + .8vw, 1.75rem);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.line > span { grid-area: 1 / 1; min-width: 0; }
+.measure { visibility: hidden; user-select: none; }
+
+.advance {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: .75rem;
+}
+
+.advance button { min-inline-size: 5rem; }
+
+.choices {
+  max-width: 42rem;
+  display: grid;
+  gap: .625rem;
+  margin-block-start: clamp(0rem, 14vh, 8rem);
+}
+
+.choice {
+  appearance: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: .75rem;
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid #877577;
+  border-radius: 10px;
+  padding: .85rem 1rem;
+  background: var(--reading-ink);
+  color: var(--reading-ivory);
+  font: inherit;
+  line-height: 1.45;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.number { font-variant-numeric: tabular-nums; font-size: .875em; }
+.choice:active { background: var(--reading-wine); }
+@media (hover: hover) {
+  .choice:hover { background: var(--reading-wine); }
+}
+
+.choice:focus-visible,
+.advance button:focus-visible {
+  outline: 2px solid var(--reading-coral);
+  outline-offset: 3px;
+}
+
+.choice:focus-visible {
+  border-inline-start-color: var(--reading-coral);
+  box-shadow: inset 2px 0 var(--reading-coral);
+}
+
+@media (max-width: 600px), (max-height: 480px) {
+  .choiceScene, .dialogueScene { padding: .875rem; }
+  .choices { margin-block-start: 0; }
+}
+
+@media (forced-colors: active) {
+  .panel, .choice { background: Canvas; color: CanvasText; border-color: ButtonText; }
+  .nameplate { color: CanvasText; border-color: CanvasText; }
+  .choice:focus-visible, .advance button:focus-visible { outline-color: Highlight; }
+}
+
+.readingHud, .restoreHud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem;
+  padding: 0 .875rem .625rem;
+}
+
+.autoToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  border: 1px solid #877577;
+  border-radius: 10px;
+  padding: .5rem .75rem;
+  background: var(--reading-ink);
+  color: var(--reading-ivory);
+  font: inherit;
+  cursor: pointer;
+}
+
+.autoToggle[aria-pressed="true"] {
+  border-color: var(--reading-coral);
+  background: var(--reading-wine);
+}
+
+.autoToggle span { font-size: .8em; color: var(--reading-coral); }
+.autoToggle:focus-visible { outline: 2px solid var(--reading-coral); outline-offset: 3px; }
+
+.readingDialog { color: #f6e7d8; background-color: #21181b; }
+.readingPanel { min-width: 0; }
+.panelHeader, .panelFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.panelHeader h2 { margin: 0; overflow-wrap: anywhere; }
+.panelFooter { margin-block-start: 1rem; }
+.setting {
+  padding-block: .875rem;
+  border-block-end: 1px solid rgb(246 231 216 / 30%);
+}
+.setting p { margin: .5rem 0 0; }
+.setting label { display: flex; align-items: center; min-height: 44px; }
+
+.backlog { list-style: none; margin: .75rem 0 0; padding: 0; }
+.backlog li {
+  display: grid;
+  grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr);
+  gap: .75rem;
+  padding-block: .875rem;
+  border-block-end: 1px solid rgb(246 231 216 / 30%);
+  overflow-wrap: anywhere;
+}
+.backlog strong { color: #fa726b; font-size: .875rem; }
+
+@media (max-width: 600px) {
+  .backlog li { grid-template-columns: 1fr; gap: .25rem; }
+}
+
+@media (max-height: 480px) {
+  .setting { padding-block: .5rem; }
+  .panelFooter { margin-block-start: .75rem; }
+}
+
+@media (forced-colors: active) {
+  .autoToggle, .autoToggle[aria-pressed="true"], .readingDialog { color: CanvasText; background: Canvas; border-color: ButtonText; }
+  .autoToggle span, .backlog strong { color: CanvasText; }
+  .autoToggle:focus-visible { outline-color: Highlight; }
+}
