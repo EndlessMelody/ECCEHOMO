@@ -62,6 +62,17 @@
       }
     },
     {
+      "files": ["src/stage/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [
+            { "group": ["idb", "xstate", "@xstate/*", "node:*", "fastify", "better-sqlite3"], "message": "Stage renders from a view; it never reaches into state or storage (§5, P-005)." },
+            { "group": ["**/engine/**", "**/app/**", "**/ui/**", "**/storage/**", "**/adapters/**", "**/server/**"], "message": "Stage depends on contracts only (§5, P-005)." }
+          ]
+        }]
+      }
+    },
+    {
       "files": ["server/**"],
       "rules": {
         "no-restricted-imports": ["error", {

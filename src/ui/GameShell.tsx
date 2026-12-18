@@ -1,6 +1,6 @@
 // Owns keyboard input, focus and click filtering for all screens (P-001).
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react'
-import type { Intent, SessionView, ViewModel } from '../contracts/view'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type MouseEvent } from 'react'
+import type { EnvironmentFocus, EnvironmentView, Intent, SessionView, ViewModel } from '../contracts/view'
 import { ActionButton } from './kit/ActionButton'
 import { Confirm, VolatileBanner, type Confirmation } from './kit/SaveOverlays'
 import { SaveLoadDialog, type SaveLibraryEntry } from './SaveLoadDialog'
@@ -17,7 +17,10 @@ import { ReadingPanels, type ReadingPanel } from './ReadingPanels'
 import { choiceGesture, followsChoice, ignoresShortcut, isAdvanceKey, isEditable, readingShortcut, type ChoiceGesture } from './readingInput'
 import styles from './reading.module.css'
 
-export function GameShell({ session }: { session: SessionView }) {
+/** The 3D environment is injected by the composition root so the UI never imports `src/stage` (§5, P-005). */
+export type EnvironmentComponent = ComponentType<{ view: EnvironmentView }>
+
+export function GameShell({ session, Environment }: { session: SessionView; Environment?: EnvironmentComponent }) {
   const vm = useSyncExternalStore(session.subscribe, session.getView)
   const shell = useSyncExternalStore(session.subscribe, session.getShell)
   const { dispatch, reading } = session
@@ -30,6 +33,7 @@ export function GameShell({ session }: { session: SessionView }) {
   const [downloadProblem, setDownloadProblem] = useState('')
   // The menu belongs to one run epoch; a load, a new run or the title screen closes it by construction.
   const [menuAt, setMenuAt] = useState<string | null>(null)
+  const [envFocus, setEnvFocus] = useState<EnvironmentFocus>('none')
   const menuRef = useRef<HTMLButtonElement>(null)
   const focusAfterMenuRef = useRef(false)
   const overlay = showSlots || confirmation !== null || readingPanel !== null
@@ -273,6 +277,13 @@ export function GameShell({ session }: { session: SessionView }) {
   }
 
   const reducedMotion = controls.settings.reducedMotion || controls.systemReducedMotion
+  const environment: EnvironmentView = {
+    scene: vm.screen === 'title' ? 'title' : 'reading',
+    // No progression flags exist yet (P-005): every route reads in the baseline mood.
+    mood: 'innocence',
+    focus: vm.screen === 'title' ? envFocus : 'none',
+    reducedMotion,
+  }
 
   return (
     <main className={`stage ${styles.stage}`} data-testid="screen" data-screen={vm.screen} data-key={vm.key}
@@ -290,6 +301,7 @@ export function GameShell({ session }: { session: SessionView }) {
         openReadingPanel('backlog')
       }}>
       <SceneBackdrop />
+      {Environment && <Environment view={environment} />}
       {inRun && <h1 className="visually-hidden">ECCEHOMO</h1>}
       <div className="visually-hidden" aria-live="polite" aria-atomic="true">
         {vm.screen === 'dialogue' && <span key={vm.key}>{speakerName(vm.speaker)}. {vm.text}</span>}
@@ -299,7 +311,7 @@ export function GameShell({ session }: { session: SessionView }) {
           canQuickLoad={quick?.state === 'valid'} onStart={() => dispatch({ type: 'START' })}
           onContinue={() => dispatch({ type: 'CONTINUE' })} onSettings={(opener) => openReadingPanel('settings', opener)}
           onLibrary={(opener) => openSlots('library', opener)} onRecovery={(opener) => openSlots('recovery', opener)}
-          onQuickLoad={quickLoad} feedback={saveFeedback} />
+          onQuickLoad={quickLoad} feedback={saveFeedback} onCue={setEnvFocus} />
       ) : (
         <Screen vm={vm} primaryRef={primaryRef} session={session} consumesChoiceClick={(event) => {
           if (!followsChoice(event, lastChoiceRef.current)) return false

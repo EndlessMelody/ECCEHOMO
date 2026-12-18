@@ -98,3 +98,15 @@ export type SessionView = {
   files: SaveFiles
   reading: ReadingView
 }
+
+/** What the environment layer (P-005) is told. It never sends anything back to the game. */
+export type EnvironmentScene = 'title' | 'reading'
+export type EnvironmentMood = 'innocence' | 'doubt' | 'revelation' | 'betrayal' | 'absolution'
+/** Title menu item under the pointer or keyboard focus. */
+export type EnvironmentFocus = 'none' | 'start' | 'continue' | 'load' | 'library' | 'settings'
+export type EnvironmentView = Readonly<{
+  scene: EnvironmentScene
+  mood: EnvironmentMood
+  focus: EnvironmentFocus
+  reducedMotion: boolean
+}>

@@ -1,0 +1,40 @@
+/* The WebGL layer sits on the backdrop layer, after the SVG, so the SVG shows until it fades in
+   and again whenever it falls back. It never takes input (P-005). */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-bg);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.canvas,
+.layer canvas {
+  pointer-events: none !important;
+  touch-action: auto;
+}
+
+/* Keeps the title menu readable over the brightest architecture. */
+.layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity var(--t-slow, 600ms) var(--ease, ease);
+  background: linear-gradient(90deg, rgb(16 14 27 / 62%) 0%, rgb(16 14 27 / 30%) 30%, transparent 52%);
+}
+
+.layer[data-scene='reading']::after { opacity: 0; }
+
+@media (max-aspect-ratio: 1/1) {
+  .layer::after { background: linear-gradient(0deg, rgb(16 14 27 / 75%) 0%, rgb(16 14 27 / 20%) 45%, transparent 60%); }
+}
+
+.layer[data-quality='low']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(140% 100% at 50% 45%, transparent 55%, rgb(16 14 27 / 60%) 100%);
+}

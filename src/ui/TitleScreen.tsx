@@ -1,4 +1,5 @@
 import { useRef, type ReactNode, type Ref } from 'react'
+import type { EnvironmentFocus } from '../contracts/view'
 import { Diamond, Rosette, Rule } from './kit/Ornaments'
 import styles from './titleScreen.module.css'
 
@@ -14,11 +15,21 @@ type Props = {
   onRecovery: (opener: HTMLButtonElement | null) => void
   onQuickLoad: () => void
   feedback: ReactNode
+  /** Hover and focus hints for the environment layer; purely decorative. */
+  onCue?: (focus: EnvironmentFocus) => void
 }
 
-function MenuItem({ label, onActivate, buttonRef }: { label: string; onActivate: () => void; buttonRef?: Ref<HTMLButtonElement> }) {
+function MenuItem({ label, onActivate, buttonRef, cue, onCue }: {
+  label: string
+  onActivate: () => void
+  buttonRef?: Ref<HTMLButtonElement>
+  cue: EnvironmentFocus
+  onCue?: (focus: EnvironmentFocus) => void
+}) {
   return (
-    <button ref={buttonRef} type="button" className={styles.item} onClick={onActivate}>
+    <button ref={buttonRef} type="button" className={styles.item} onClick={onActivate}
+      onPointerEnter={() => onCue?.(cue)} onPointerLeave={() => onCue?.('none')}
+      onFocus={() => onCue?.(cue)} onBlur={() => onCue?.('none')}>
       <Diamond className={styles.marker} />
       <span>{label}</span>
     </button>
@@ -27,7 +38,7 @@ function MenuItem({ label, onActivate, buttonRef }: { label: string; onActivate:
 
 export function TitleScreen({
   primaryRef, canContinue, showRecovery, canQuickLoad,
-  onStart, onContinue, onSettings, onLibrary, onRecovery, onQuickLoad, feedback,
+  onStart, onContinue, onSettings, onLibrary, onRecovery, onQuickLoad, feedback, onCue,
 }: Props) {
   const settingsRef = useRef<HTMLButtonElement>(null)
   const libraryRef = useRef<HTMLButtonElement>(null)
@@ -48,12 +59,12 @@ export function TitleScreen({
         <div className={styles.ornament} aria-hidden="true"><Rule direction="in" /><Rosette /><Rule /></div>
         <p className={styles.epigraph}>“Hãy nhìn xem người này&nbsp;— rồi nói cho ta biết, ai là kẻ có tội.”</p>
         <nav className={styles.menu} aria-label="Menu chính">
-          <MenuItem buttonRef={primaryRef} label="Bắt đầu" onActivate={onStart} />
-          {canContinue && <MenuItem label="Tiếp tục" onActivate={onContinue} />}
-          {showRecovery && <MenuItem buttonRef={recoveryRef} label="Phục hồi" onActivate={() => onRecovery(recoveryRef.current)} />}
-          <MenuItem buttonRef={settingsRef} label="Cài đặt" onActivate={() => onSettings(settingsRef.current)} />
-          <MenuItem buttonRef={libraryRef} label="Lưu/Tải" onActivate={() => onLibrary(libraryRef.current)} />
-          {canQuickLoad && <MenuItem label="Tải nhanh" onActivate={onQuickLoad} />}
+          <MenuItem buttonRef={primaryRef} label="Bắt đầu" cue="start" onCue={onCue} onActivate={onStart} />
+          {canContinue && <MenuItem label="Tiếp tục" cue="continue" onCue={onCue} onActivate={onContinue} />}
+          {showRecovery && <MenuItem buttonRef={recoveryRef} label="Phục hồi" cue="load" onCue={onCue} onActivate={() => onRecovery(recoveryRef.current)} />}
+          <MenuItem buttonRef={settingsRef} label="Cài đặt" cue="settings" onCue={onCue} onActivate={() => onSettings(settingsRef.current)} />
+          <MenuItem buttonRef={libraryRef} label="Lưu/Tải" cue="library" onCue={onCue} onActivate={() => onLibrary(libraryRef.current)} />
+          {canQuickLoad && <MenuItem label="Tải nhanh" cue="load" onCue={onCue} onActivate={onQuickLoad} />}
         </nav>
         <div className={styles.feedback}>{feedback}</div>
       </div>
