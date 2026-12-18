@@ -55,6 +55,7 @@ export function createReadingController(env: ReadingEnvironment, requestAutoAdva
   const reasons = new Set<PauseReason>()
   const listeners = new Set<() => void>()
   const controlsListeners = new Set<() => void>()
+  const pauseListeners = new Set<() => void>()
   let line: { view: Dialogue; reveal: Reveal } | null = null
   let snapshot = empty
   let controls: ReadingControlsSnapshot = {
@@ -159,6 +160,7 @@ export function createReadingController(env: ReadingEnvironment, requestAutoAdva
 
   function setPaused(reason: PauseReason, paused: boolean) {
     if (disposed || paused === reasons.has(reason)) return
+    const wasPaused = isPaused()
     if (paused) {
       clock.pause(reason)
       reasons.add(reason)
@@ -166,6 +168,7 @@ export function createReadingController(env: ReadingEnvironment, requestAutoAdva
       clock.resume(reason)
       reasons.delete(reason)
     }
+    if (wasPaused !== isPaused()) for (const listener of [...pauseListeners]) listener()
     reschedule()
   }
 
@@ -238,6 +241,11 @@ export function createReadingController(env: ReadingEnvironment, requestAutoAdva
     getSnapshot: () => snapshot,
     getControlsSnapshot: () => controls,
     isPaused,
+    subscribePause(listener: () => void) {
+      if (disposed) return noop
+      pauseListeners.add(listener)
+      return () => { pauseListeners.delete(listener) }
+    },
     /** Active (unpaused) milliseconds since creation: playtime excludes menus and hidden tabs. */
     activeNow: () => clock.now(),
     isRead: (nodeId: string) => history.has(nodeId),
@@ -319,6 +327,7 @@ export function createReadingController(env: ReadingEnvironment, requestAutoAdva
       invalidateAuto()
       listeners.clear()
       controlsListeners.clear()
+      pauseListeners.clear()
       line = null
     },
   }

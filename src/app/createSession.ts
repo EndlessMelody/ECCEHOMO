@@ -9,6 +9,7 @@ import { initialState, reduce } from '../engine/reduce'
 import type { SavePort } from '../ports/save'
 import { sha256Hex } from '../storage/codec'
 import { MemorySaveStore } from '../storage/memory'
+import { createMediaEffects, type MediaEnvironment } from './mediaEffects'
 import { createPersistence, type Meta, type PersistenceDeps } from './persistence'
 import { createReadingController, type ReadingEnvironment } from './readingController'
 import { selectView } from './selectView'
@@ -35,6 +36,7 @@ export type SessionDeps = {
   writer?: Promise<boolean>
   channel?: PersistenceDeps['channel']
   reading?: ReadingEnvironment
+  media?: MediaEnvironment
 }
 
 export function createSession(deps: SessionDeps): Session {
@@ -43,6 +45,16 @@ export function createSession(deps: SessionDeps): Session {
   const graphHash = sha256Hex(text)
   graphHash.catch(() => {}) // reported through persistence when it is awaited
 
+  const readingEnvironment = deps.reading ?? { clock: { now: () => performance.now() } }
+  const reading = createReadingController(readingEnvironment, (at) => dispatch({ type: 'READ_ADVANCE', at }))
+  const media = deps.media && createMediaEffects(graph, {
+    activeNow: reading.activeNow,
+    isPaused: reading.isPaused,
+    subscribePause: reading.subscribePause,
+    scheduleDelay: readingEnvironment.scheduleDelay,
+  }, deps.media)
+  let releaseMedia: (() => void) | undefined
+  let disposed = false
   const machine = setup({
     types: {
       context: {} as { run: RunState; last: Step },
@@ -54,6 +66,7 @@ export function createSession(deps: SessionDeps): Session {
       COMMAND: {
         actions: assign(({ context, event }) => {
           const step = reduce(context.run, event.command, graph)
+          if (step.next !== context.run) releaseMedia = media?.retire(step.next)
           return { run: step.next, last: step }
         }),
       },
@@ -72,10 +85,6 @@ export function createSession(deps: SessionDeps): Session {
     for (const l of [...listeners]) l()
   }
 
-  const reading = createReadingController(
-    deps.reading ?? { clock: { now: () => performance.now() } },
-    (at) => dispatch({ type: 'READ_ADVANCE', at }),
-  )
   let cachedState: RunState | undefined
   let cachedView: ViewModel | undefined
   const getView = (): ViewModel => {
@@ -92,17 +101,26 @@ export function createSession(deps: SessionDeps): Session {
   let playMark = reading.activeNow()
   const playMs = () => playBase + reading.activeNow() - playMark
 
-  const send = (command: Command): Step => {
+  const send = (command: Command, restoredPlayMs?: number): Step => {
     const previous = getState()
     const choice = command.type === 'CHOOSE' ? getView() : null
     actor.send({ type: 'COMMAND', command })
     const step = actor.getSnapshot().context.last
-    if (command.type === 'START' && step.next !== previous) { playBase = 0; playMark = reading.activeNow() }
     if (step.next !== previous) {
+      const enteredAt = reading.activeNow()
+      const release = releaseMedia
+      releaseMedia = undefined
+      release?.()
+      if (command.type === 'START' || restoredPlayMs !== undefined) {
+        playBase = restoredPlayMs ?? 0
+        playMark = enteredAt
+      }
+      if (disposed) return step
       if (command.type === 'CHOOSE' && choice?.screen === 'choice') reading.noteChoice(choice, command.optionId)
       const transition = command.type === 'START' || command.type === 'RESTORE' ? 'reset'
         : command.type === 'ADVANCE' ? 'advance' : undefined
       reading.show(getView(), transition)
+      media?.enter(step, enteredAt)
     }
     return step
   }
@@ -118,12 +136,8 @@ export function createSession(deps: SessionDeps): Session {
     channel: deps.channel,
     getState,
     restore: (run: RestoreRun, activeMs: number) => {
-      const step = send({ type: 'RESTORE', run })
-      const next = step.next
-      if (!step.effects.some((e) => e.type === 'RESTORED') || next.phase === 'title') return null
-      playBase = activeMs
-      playMark = reading.activeNow()
-      return next
+      const step = send({ type: 'RESTORE', run }, activeMs)
+      return step.effects.some((e) => e.type === 'RESTORED') && step.next.phase !== 'title' ? step.next : null
     },
     onChange: emit,
     playMs,
@@ -141,7 +155,24 @@ export function createSession(deps: SessionDeps): Session {
     }
   }
 
+  // Synchronous callbacks can produce input while an accepted transition is publishing.
+  // Drain those intents only after the current transition and its effects are installed.
+  let draining = false
+  const intents: Intent[] = []
   function dispatch(intent: Intent) {
+    if (disposed) return
+    intents.push(intent)
+    if (draining) return
+    draining = true
+    try {
+      for (let i = 0; i < intents.length && !disposed; i++) handleIntent(intents[i])
+    } finally {
+      intents.length = 0
+      draining = false
+    }
+  }
+
+  function handleIntent(intent: Intent) {
     if (intent.type === 'READ_ADVANCE' && !reading.advance(intent.at)) return
     if (intent.type === 'CHOOSE' && reading.isPaused()) return
     batching = true
@@ -179,6 +210,16 @@ export function createSession(deps: SessionDeps): Session {
     },
     flush: () => persistence.flush(),
     idle: () => persistence.idle(),
-    dispose: () => { reading.dispose(); listeners.clear(); actor.stop() },
+    dispose: () => {
+      if (disposed) return
+      disposed = true
+      const release = releaseMedia
+      releaseMedia = undefined
+      release?.()
+      media?.dispose()
+      reading.dispose()
+      listeners.clear()
+      actor.stop()
+    },
   }
 }
