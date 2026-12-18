@@ -10,6 +10,7 @@ import type { SavePort } from '../ports/save'
 import { sha256Hex } from '../storage/codec'
 import { MemorySaveStore } from '../storage/memory'
 import { createPersistence, type Meta, type PersistenceDeps } from './persistence'
+import { createReadingController, type ReadingEnvironment } from './readingController'
 import { selectView } from './selectView'
 
 export type Session = SessionView & {
@@ -33,6 +34,7 @@ export type SessionDeps = {
   now?: () => string
   writer?: Promise<boolean>
   channel?: PersistenceDeps['channel']
+  reading?: ReadingEnvironment
 }
 
 export function createSession(deps: SessionDeps): Session {
@@ -70,9 +72,31 @@ export function createSession(deps: SessionDeps): Session {
     for (const l of [...listeners]) l()
   }
 
+  const reading = createReadingController(
+    deps.reading ?? { clock: { now: () => performance.now() } },
+    (at) => dispatch({ type: 'READ_ADVANCE', at }),
+  )
+  let cachedState: RunState | undefined
+  let cachedView: ViewModel | undefined
+  const getView = (): ViewModel => {
+    const state = getState()
+    if (state !== cachedState) {
+      cachedState = state
+      cachedView = selectView(state, graph)
+    }
+    return cachedView!
+  }
+
   const send = (command: Command): Step => {
+    const previous = getState()
     actor.send({ type: 'COMMAND', command })
-    return actor.getSnapshot().context.last
+    const step = actor.getSnapshot().context.last
+    if (step.next !== previous) {
+      const transition = command.type === 'START' || command.type === 'RESTORE' ? 'reset'
+        : command.type === 'ADVANCE' ? 'advance' : undefined
+      reading.show(getView(), transition)
+    }
+    return step
   }
 
   const persistence = createPersistence({
@@ -92,20 +116,10 @@ export function createSession(deps: SessionDeps): Session {
     onChange: emit,
   })
 
-  let cachedState: RunState | undefined
-  let cachedView: ViewModel | undefined
-  const getView = (): ViewModel => {
-    const state = getState()
-    if (state !== cachedState) {
-      cachedState = state
-      cachedView = selectView(state, graph)
-    }
-    return cachedView!
-  }
-
   const toCommand = (intent: Intent): Command | null => {
     switch (intent.type) {
       case 'START': return { type: 'START', runId: deps.newRunId() }
+      case 'READ_ADVANCE':
       case 'ADVANCE': return { type: 'ADVANCE', ...intent.at }
       case 'CHOOSE': return { type: 'CHOOSE', optionId: intent.optionId, ...intent.at }
       case 'RETURN_TITLE': return { type: 'RETURN_TITLE', epoch: intent.epoch }
@@ -113,7 +127,9 @@ export function createSession(deps: SessionDeps): Session {
     }
   }
 
-  const dispatch = (intent: Intent) => {
+  function dispatch(intent: Intent) {
+    if (intent.type === 'READ_ADVANCE' && !reading.advance(intent.at)) return
+    if (intent.type === 'CHOOSE' && reading.isPaused()) return
     batching = true
     pending = false
     try {
@@ -141,6 +157,7 @@ export function createSession(deps: SessionDeps): Session {
     getView,
     getShell: persistence.getShell,
     files: persistence.files,
+    reading,
     dispatch,
     subscribe: (listener) => {
       listeners.add(listener)
@@ -148,6 +165,6 @@ export function createSession(deps: SessionDeps): Session {
     },
     flush: () => persistence.flush(),
     idle: () => persistence.idle(),
-    dispose: () => { listeners.clear(); actor.stop() },
+    dispose: () => { reading.dispose(); listeners.clear(); actor.stop() },
   }
 }

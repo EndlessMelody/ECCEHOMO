@@ -4,6 +4,7 @@ import type { Stamp } from './runtime'
 export type Intent =
   | { type: 'START' }
   | { type: 'ADVANCE'; at: Stamp }
+  | { type: 'READ_ADVANCE'; at: Stamp }
   | { type: 'CHOOSE'; at: Stamp; optionId: string }
   | { type: 'RETURN_TITLE'; epoch: number }
   | { type: 'CONTINUE' }
@@ -63,6 +64,31 @@ export type SaveFiles = {
   importText(read: () => Promise<string>, bytes: number, slot: string, expectedRevision: number): Promise<string>
 }
 
+export type ReadingSnapshot = Readonly<{ text: string; complete: boolean }>
+export type ReadingOverlay = 'save-dialog' | 'confirmation' | 'settings' | 'backlog'
+export type ReadingSettings = Readonly<{ speed: number; instant: boolean; reducedMotion: boolean }>
+export type BacklogEntry = Readonly<{ key: string; speaker: string; text: string }>
+export type ReadingControlsSnapshot = Readonly<{
+  auto: boolean
+  hudHidden: boolean
+  systemReducedMotion: boolean
+  settings: ReadingSettings
+  backlog: readonly BacklogEntry[]
+}>
+
+export type ReadingView = {
+  connect(): () => void
+  getSnapshot(): ReadingSnapshot
+  subscribe(listener: () => void): () => void
+  getControlsSnapshot(): ReadingControlsSnapshot
+  subscribeControls(listener: () => void): () => void
+  setOverlay(overlay: ReadingOverlay, open: boolean): void
+  setSettings(patch: Partial<ReadingSettings>): void
+  resetSettings(): void
+  toggleAuto(): void
+  setHudHidden(hidden: boolean): void
+}
+
 /** The slice of a session the UI may use. */
 export type SessionView = {
   getView(): ViewModel
@@ -70,4 +96,5 @@ export type SessionView = {
   subscribe(listener: () => void): () => void
   dispatch: Dispatch
   files: SaveFiles
+  reading: ReadingView
 }

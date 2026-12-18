@@ -1,0 +1,137 @@
+.dialog {
+  background-color: #21181b;
+  color: #f6e7d8;
+  border: 1px solid rgb(246 231 216 / 29%);
+  border-radius: 14px;
+}
+
+@supports (backdrop-filter: blur(8px)) {
+  .dialog {
+    background-color: rgb(33 24 27 / 94%);
+    backdrop-filter: blur(8px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .dialog {
+    background-color: #21181b;
+    backdrop-filter: none;
+  }
+}
+
+.library {
+  --save-ink: #140f11;
+  --save-wine: #43171a;
+  --save-text: #f6e7d8;
+  --save-accent: #fa726b;
+  --save-rule: rgb(246 231 216 / 29%);
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.library button { min-height: 44px; min-width: 44px; }
+.library h2, .library p { margin: 0; }
+
+.header, .categories, .pagination, .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .625rem;
+}
+
+.header, .pagination { justify-content: space-between; }
+.header h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
+.categories { border-bottom: 1px solid var(--save-rule); }
+.categories button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: .625rem .875rem;
+  background: transparent;
+  color: var(--save-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.categories button[aria-pressed="true"] {
+  border-bottom-color: var(--save-accent);
+  color: var(--save-accent);
+  font-weight: 700;
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slots li { min-width: 0; display: grid; }
+
+.card {
+  appearance: none;
+  display: grid;
+  align-content: start;
+  gap: .375rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: .85rem;
+  border: 1px solid #877577;
+  border-radius: 10px;
+  background: var(--save-ink);
+  color: var(--save-text);
+  text-align: start;
+  font: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.library .card { min-height: 7rem; }
+.card strong { font-size: .875rem; letter-spacing: .045em; }
+.card time { font-size: .8125rem; }
+.card[data-slot-state="valid"] {
+  background: linear-gradient(130deg, #2c1a1f, var(--save-ink) 75%);
+}
+.card[data-slot-state="invalid"] .detail { color: var(--save-accent); }
+.card[aria-pressed="true"] {
+  border-color: var(--save-accent);
+  box-shadow: inset 0 0 0 1px var(--save-accent);
+  background: var(--save-wine);
+}
+
+.categories button:focus-visible, .card:focus-visible {
+  outline: 2px solid var(--save-text);
+  outline-offset: 2px;
+}
+
+.pagination p { font-variant-numeric: tabular-nums; }
+.actions { border-top: 1px solid var(--save-rule); padding-block-start: .875rem; }
+.feedback { overflow-wrap: anywhere; }
+.library :global(.save-feedback) { margin: 0; padding: 0; }
+.feedback:not(:empty), .library :global(.save-feedback):not(:empty) { margin-block-start: .5rem; }
+
+@media (max-width: 680px) {
+  .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 350px) {
+  .slots { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px), (max-height: 480px) {
+  .dialog { border-radius: 0; }
+}
+
+@media (max-height: 480px) {
+  .library { gap: .75rem; }
+  .library .card { min-height: 4.5rem; }
+}
+
+@media (forced-colors: active) {
+  .dialog, .card, .card[aria-pressed="true"] { background: Canvas; color: CanvasText; border-color: ButtonText; }
+  .categories button, .card[data-slot-state="invalid"] .detail { color: CanvasText; }
+  .card[aria-pressed="true"], .categories button[aria-pressed="true"] { border-color: Highlight; }
+  .categories button:focus-visible, .card:focus-visible { outline-color: Highlight; }
+}
