@@ -1,4 +1,5 @@
 // What the UI sees and sends (P-001). The UI never touches RunState or Command.
+import { z } from 'zod'
 import type { Stamp } from './runtime'
 
 export type Intent =
@@ -66,7 +67,10 @@ export type SaveFiles = {
 
 export type ReadingSnapshot = Readonly<{ text: string; complete: boolean }>
 export type ReadingOverlay = 'save-dialog' | 'confirmation' | 'settings' | 'backlog' | 'system-menu'
-export type ReadingSettings = Readonly<{ speed: number; instant: boolean; reducedMotion: boolean }>
+/** Player's choice for the 3D cathedral (P-005). `auto` lets the device decide; `off` keeps the static backdrop. */
+export const GraphicsQualitySchema = z.enum(['auto', 'high', 'medium', 'low', 'off'])
+export type GraphicsQuality = z.infer<typeof GraphicsQualitySchema>
+export type ReadingSettings = Readonly<{ speed: number; instant: boolean; reducedMotion: boolean; graphics: GraphicsQuality }>
 export type BacklogEntry = Readonly<{ key: string; speaker: string; text: string }>
 export type ReadingControlsSnapshot = Readonly<{
   auto: boolean
@@ -109,4 +113,5 @@ export type EnvironmentView = Readonly<{
   mood: EnvironmentMood
   focus: EnvironmentFocus
   reducedMotion: boolean
+  quality: GraphicsQuality
 }>

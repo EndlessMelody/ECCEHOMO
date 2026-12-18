@@ -283,6 +283,7 @@ export function GameShell({ session, Environment }: { session: SessionView; Envi
     mood: 'innocence',
     focus: vm.screen === 'title' ? envFocus : 'none',
     reducedMotion,
+    quality: controls.settings.graphics,
   }
 
   return (

@@ -1,6 +1,6 @@
 import type { ReadingControlsSnapshot, ReadingView } from '../contracts/view'
 import { ActionButton } from './kit/ActionButton'
-import { ReadingDialog, ReadingSpeed, ReadingSwitch } from './kit/ReadingControls'
+import { ReadingDialog, ReadingQuality, ReadingSpeed, ReadingSwitch } from './kit/ReadingControls'
 import { speakerName } from './speakerName'
 import styles from './reading.module.css'
 
@@ -37,6 +37,10 @@ export function ReadingPanels({ panel, controls, reading, close }: Props) {
               <ReadingSwitch label="Giảm chuyển động" value={controls.settings.reducedMotion}
                 onChange={(reducedMotion) => reading.setSettings({ reducedMotion })} />
               {controls.systemReducedMotion && <p>Thiết bị đang bật giảm chuyển động.</p>}
+            </div>
+            <h3 className={styles.groupTitle}>Đồ họa</h3>
+            <div className={styles.setting}>
+              <ReadingQuality value={controls.settings.graphics} onChange={(graphics) => reading.setSettings({ graphics })} />
             </div>
             <footer className={styles.panelFooter}>
               <ActionButton label="Khôi phục mặc định" onActivate={reading.resetSettings} />

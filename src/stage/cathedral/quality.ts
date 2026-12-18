@@ -1,4 +1,5 @@
 // Quality tier detection for the cathedral layer (P-005). Imported eagerly: keep it free of three.js.
+import type { GraphicsQuality } from '../../contracts/view'
 export type Quality = 'high' | 'medium' | 'low' | 'off'
 
 export const tiers: readonly Quality[] = ['high', 'medium', 'low', 'off']
@@ -76,12 +77,23 @@ export function benchmark(gl: WebGL2RenderingContext): { compile: number; draw: 
 /** Above this many milliseconds for the benchmark, the SVG backdrop serves the player better. */
 export const BENCH_LIMIT_MS = 12
 
-export function detectQuality(): Quality {
+/** An explicit tier: the developer's `?env=` pin first, then the player's choice in Cài đặt. */
+export function explicitTier(choice: GraphicsQuality): Exclude<Quality, 'off'> | null {
+  return pinnedTier() ?? (choice === 'high' || choice === 'medium' || choice === 'low' ? choice : null)
+}
+
+/** Only `auto` without a pin measures the device and steps down on its own. */
+export function isAdaptive(choice: GraphicsQuality) {
+  return explicitTier(choice) === null
+}
+
+export function detectQuality(choice: GraphicsQuality = 'auto'): Quality {
   if (typeof window === 'undefined' || typeof document === 'undefined') return 'off'
   const forced = new URLSearchParams(window.location.search).get('env')
   if (forced === 'off' || import.meta.env.VITE_ENVIRONMENT_3D === 'false') return 'off'
+  if (choice === 'off' && !pinnedTier()) return 'off'
 
-  const pinned = pinnedTier()
+  const pinned = explicitTier(choice)
   // Automated browsers (WebDriver, Playwright) rarely have a dependable GPU: headless WebKit reports
   // "Apple GPU" yet presents frames in software. They get the SVG unless a tier is pinned, which the
   // environment e2e spec does on purpose. Players' browsers never set navigator.webdriver.
@@ -89,7 +101,7 @@ export function detectQuality(): Quality {
   const canvas = document.createElement('canvas')
   let gl: WebGL2RenderingContext | null = null
   try {
-    // A pinned tier (`?env=low`) is a developer request, so it also runs on a software renderer.
+    // An explicit tier (a pin or the player's choice) is honoured even on a slow or software renderer.
     gl = canvas.getContext('webgl2', pinned ? undefined : { failIfMajorPerformanceCaveat: true })
   } catch {
     gl = null

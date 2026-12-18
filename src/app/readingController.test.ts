@@ -246,9 +246,19 @@ describe('reading controls', () => {
     reading.resetSettings()
     reading.show({ ...line, text: 'Next line' })
     expect(reading.getSnapshot().complete).toBe(true)
-    expect(reading.getControlsSnapshot().settings).toEqual({ speed: 40, instant: false, reducedMotion: false })
+    expect(reading.getControlsSnapshot().settings).toEqual({ speed: 40, instant: false, reducedMotion: false, graphics: 'auto' })
     setPreferences({ reducedMotion: false })
     expect(reading.getSnapshot().text).toBe('Next line')
+  })
+
+  it('keeps a valid graphics choice, rejects unknown ones and resets to auto (P-005)', () => {
+    const reading = createReadingController(testEnvironment().env)
+    reading.setSettings({ graphics: 'low' })
+    expect(reading.getControlsSnapshot().settings.graphics).toBe('low')
+    reading.setSettings({ graphics: 'ultra' as never })
+    expect(reading.getControlsSnapshot().settings.graphics).toBe('low')
+    reading.resetSettings()
+    expect(reading.getControlsSnapshot().settings.graphics).toBe('auto')
   })
 
   it('records completed departures and resets mode, HUD and history after an accepted same-node restore', async () => {

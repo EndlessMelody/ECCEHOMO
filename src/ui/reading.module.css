@@ -314,7 +314,15 @@
 }
 
 .panelHeader { padding-block-end: .75rem; border-block-end: 1px solid rgb(185 155 114 / 35%); }
-.panelFooter { margin-block-start: 1rem; }
+.panelFooter {
+  margin-block-start: 1rem;
+  /* Stays reachable while the settings list scrolls on short screens (P-005 added a group). */
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  padding-block: .75rem;
+  background: linear-gradient(180deg, rgb(32 26 50 / 0%), #201a32 .75rem);
+}
 .setting { padding-block: .875rem; border-block-end: 1px solid rgb(185 155 114 / 22%); }
 .setting p { margin: .5rem 0 0; color: rgb(221 214 235 / 65%); }
 .setting label { display: flex; align-items: center; min-height: 44px; }
@@ -418,4 +426,12 @@
   .quickButton { color: ButtonText; }
   .readingDialog { color: CanvasText; background: Canvas; }
   .backlog strong { color: CanvasText; }
+}
+
+/* Graphics quality (P-005): visible label above a full-width segmented control. */
+.quality { display: grid; gap: .5rem; }
+.qualityLabel { font: inherit; color: var(--text, inherit); }
+.qualityHint { margin: 0; font-size: var(--fs-small, .85rem); opacity: .72; }
+@media (max-height: 480px) {
+  .qualityHint { display: none; }
 }

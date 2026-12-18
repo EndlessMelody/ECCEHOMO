@@ -1,5 +1,5 @@
 import type { Stamp } from '../contracts/runtime'
-import type { ReadingControlsSnapshot, ReadingOverlay, ReadingSettings, ReadingSnapshot, ViewModel } from '../contracts/view'
+import { GraphicsQualitySchema, type ReadingControlsSnapshot, type ReadingOverlay, type ReadingSettings, type ReadingSnapshot, type ViewModel } from '../contracts/view'
 import type { MonotonicClock } from '../ports/clock'
 import { appendBacklog } from './readingBacklog'
 import {
@@ -23,7 +23,7 @@ type Transition = 'advance' | 'reset'
 type Dialogue = Extract<ViewModel, { screen: 'dialogue' }>
 const empty: ReadingSnapshot = { text: '', complete: true }
 const defaults: Preferences = { hidden: false, reducedMotion: false }
-const defaultSettings: ReadingSettings = { speed: DEFAULT_REVEAL_SPEED, instant: false, reducedMotion: false }
+const defaultSettings: ReadingSettings = { speed: DEFAULT_REVEAL_SPEED, instant: false, reducedMotion: false, graphics: 'auto' }
 const overlays: readonly ReadingOverlay[] = ['save-dialog', 'confirmation', 'settings', 'backlog', 'system-menu']
 const noop = () => {}
 
@@ -166,8 +166,9 @@ export function createReadingController(env: ReadingEnvironment, requestAutoAdva
     if (disposed) return
     const next = { ...controls.settings, ...patch }
     if (!Number.isInteger(next.speed) || next.speed < MIN_REVEAL_SPEED || next.speed > MAX_REVEAL_SPEED) return
+    if (!GraphicsQualitySchema.safeParse(next.graphics).success) return
     if (next.speed === controls.settings.speed && next.instant === controls.settings.instant &&
-      next.reducedMotion === controls.settings.reducedMotion) return
+      next.reducedMotion === controls.settings.reducedMotion && next.graphics === controls.settings.graphics) return
     applySpeed(next, controls.systemReducedMotion)
     updateControls({ settings: next })
     reschedule()

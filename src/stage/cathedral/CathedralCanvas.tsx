@@ -8,7 +8,7 @@ import { ToneMappingMode } from 'postprocessing'
 import { gsap } from 'gsap'
 import type { EnvironmentMood, EnvironmentView } from '../../contracts/view'
 import { palette } from './palette'
-import { pinnedTier, type Quality } from './quality'
+import type { Quality } from './quality'
 import { cathedralStates, moods, stateKeys, type CathedralState } from './states'
 import { tierSettings, type Tier } from './tiers'
 import { buildWorld, type Cues, type Frame, type World } from './world'
@@ -18,6 +18,8 @@ import styles from './cathedral.module.css'
 type Props = {
   view: EnvironmentView
   quality: Exclude<Quality, 'off'>
+  /** Auto mode: benchmark the first frames and step down when slow. Off for an explicit choice. */
+  adaptive: boolean
   onFail: () => void
   onDegrade: () => void
 }
@@ -31,7 +33,7 @@ function devMood(): EnvironmentMood | null {
   return moods.includes(m as EnvironmentMood) ? (m as EnvironmentMood) : null
 }
 
-export default function CathedralCanvas({ view, quality, onFail, onDegrade }: Props) {
+export default function CathedralCanvas({ view, quality, adaptive, onFail, onDegrade }: Props) {
   const tier = tierSettings[quality]
   const wrapRef = useRef<HTMLDivElement>(null)
   const [hidden, setHidden] = useState(() => document.hidden)
@@ -70,8 +72,8 @@ export default function CathedralCanvas({ view, quality, onFail, onDegrade }: Pr
           gl.domElement.addEventListener('webglcontextlost', (event) => { event.preventDefault(); onFail() }, { once: true })
         }}>
         <color attach="background" args={[palette.night]} />
-        <Director view={view} tier={tier} wrapRef={wrapRef} onSlow={onFail} onCompiled={markCompiled} />
-        {watching && frameloop === 'always' && !pinnedTier() && (
+        <Director view={view} tier={tier} wrapRef={wrapRef} adaptive={adaptive} onSlow={onFail} onCompiled={markCompiled} />
+        {watching && frameloop === 'always' && adaptive && (
           <PerformanceMonitor ms={500} iterations={10} threshold={0.8} bounds={() => [26, 50]} flipflops={2}
             onDecline={onDegrade} onFallback={onFail} />
         )}
@@ -145,10 +147,11 @@ const WARMUP_FRAMES = 3
 const SAMPLE_SECONDS = 0.75
 const MIN_FPS = 22
 
-function Director({ view, tier, wrapRef, onSlow, onCompiled }: {
+function Director({ view, tier, wrapRef, adaptive, onSlow, onCompiled }: {
   view: EnvironmentView
   tier: Tier
   wrapRef: RefObject<HTMLDivElement | null>
+  adaptive: boolean
   /** Called once if the device cannot hold MIN_FPS; the SVG backdrop takes over. */
   onSlow: () => void
   onCompiled: () => void
@@ -242,7 +245,7 @@ function Director({ view, tier, wrapRef, onSlow, onCompiled }: {
     if (!live) return
     // Software renderers (and some phones) report a real-looking GPU name; measure instead of trusting it.
     const bench = live.bench
-    if (!bench.done && !still && !pinnedTier()) {
+    if (!bench.done && !still && adaptive) {
       bench.frames++
       if (bench.frames > WARMUP_FRAMES) bench.time += delta
       if (bench.time >= SAMPLE_SECONDS) {

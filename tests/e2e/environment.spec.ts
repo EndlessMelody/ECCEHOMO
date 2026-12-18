@@ -50,3 +50,41 @@ test('Forcing the environment off keeps the SVG backdrop and a playable game', a
   await expectNode(page, graph.entry)
   await expect(layer(page)).toHaveCount(0)
 })
+
+test('Cài đặt switches the cathedral between a chosen tier, Tắt and Tự động', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  // Automated browsers start on the static backdrop under Tự động.
+  await expect(layer(page)).toHaveCount(0)
+  await button(page, 'Cài đặt').click()
+  const settings = page.getByRole('dialog', { name: 'Cài đặt' })
+  const quality = settings.getByRole('radiogroup', { name: 'Chất lượng đồ họa' })
+  await expect(quality.getByRole('radio')).toHaveText(['Tự động', 'Cao', 'Vừa', 'Thấp', 'Tắt'])
+  await expect(quality.getByRole('radio', { name: 'Tự động' })).toBeChecked()
+
+  // An explicit tier is honoured even here; skip only where the engine has no WebGL2 at all.
+  await quality.getByRole('radio', { name: 'Thấp' }).click()
+  await expect(quality.getByRole('radio', { name: 'Thấp' })).toBeChecked()
+  const rendered = await layer(page).locator('canvas').waitFor({ timeout: 15000 }).then(() => true, () => false)
+  test.skip(!rendered, 'No WebGL2 in this browser: the SVG fallback is expected here.')
+  await expect(layer(page)).toHaveAttribute('data-quality', 'low')
+
+  await quality.getByRole('radio', { name: 'Tắt' }).click()
+  await expect(layer(page)).toHaveCount(0)
+
+  await quality.getByRole('radio', { name: 'Vừa' }).click()
+  await expect(layer(page)).toHaveAttribute('data-quality', 'medium')
+  await settings.getByRole('button', { name: 'Khôi phục mặc định', exact: true }).click()
+  await expect(quality.getByRole('radio', { name: 'Tự động' })).toBeChecked()
+  await expect(layer(page)).toHaveCount(0)
+
+  // The choice carries into the run, and the axe scan stays clean with the new control.
+  await quality.getByRole('radio', { name: 'Thấp' }).click()
+  const scan = await new AxeBuilder({ page }).include('dialog[open]').analyze()
+  expect(scan.violations).toEqual([])
+  await settings.getByRole('button', { name: 'Xong', exact: true }).click()
+  await button(page, 'Bắt đầu').click()
+  await expectNode(page, graph.entry)
+  await expect(layer(page)).toHaveAttribute('data-scene', 'reading')
+})
