@@ -18,7 +18,8 @@ export function createCommands() {
       return def.run()
     },
     shortcut(event,context) {
-      if(event.isComposing||event.keyCode===229||context.modal)return false
+      // A focused code editor that already handled the key (chords such as Ctrl+K Ctrl+0) keeps it.
+      if(event.isComposing||event.keyCode===229||context.modal||event.defaultPrevented)return false
       const key=(event.ctrlKey||event.metaKey?'mod+':'')+(event.shiftKey?'shift+':'')+(event.altKey?'alt+':'')+event.key.toLowerCase()
       const def=keys.get(key)
       if(!def||context.editable&&def.context!=='global'||def.when&&!def.when())return false

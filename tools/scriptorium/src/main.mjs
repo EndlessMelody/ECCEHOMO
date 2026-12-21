@@ -1,5 +1,6 @@
 import {el,button,kinds,shortText,download,safeName} from './ui.mjs'
 import {autoLayout,has,importProject,links,makeProject,newNode,parseUnique,renameNode,runtimeText} from './domain/project.mjs'
+import {applyFix} from './code/language.mjs'
 import {validate} from './domain/validate.mjs'
 import {createDraft} from './domain/draft.mjs'
 import {mountCanvas} from './graph/canvas.mjs'
@@ -250,7 +251,7 @@ function restoreGeometry(next) {
   const positions=Object.entries(data.layout).filter(([id,p])=>has(next.graph.nodes,id)&&Number.isFinite(p?.x)&&Number.isFinite(p?.y))
   return {...next,viewport:{x,y,zoom},layout:{...next.layout,...Object.fromEntries(positions)}}
 }
-const viewNames = {graph:'Graph',script:'Script',preview:'Playtest',editorial:'Editorial',assets:'Assets'}
+const viewNames = {graph:'Graph',script:'Script',json:'JSON',preview:'Playtest',editorial:'Editorial',assets:'Assets'}
 const demoNote = 'At q0, route A leaves the key on the altar and route B keeps it. The current line works on both routes. A line saying the key is still in hand would contradict route A.'
 
 function notice(text) {
@@ -461,6 +462,7 @@ function live(id,token,mutation,control) {
   if(group!==token) {remember();group=token}
   project={...project,graph:{...project.graph,nodes:{...project.graph.nodes,[id]:node}}}
   canvas?.updateNode(id,project.graph.nodes)
+  if(mode==='json')jsonEditor?.syncNode(id,project.graph)
   advanceContent();markDirty()
   clearTimeout(validationTimer)
   validationTimer=setTimeout(()=>{
@@ -757,6 +759,57 @@ function renderScript() {
   if(selected!==undefined&&has(graph.nodes,selected)) stack.append(writingFields({graph,id:selected,update,live}))
   scene.replaceChildren(stack)
 }
+// P-006: VS Code-style JSON editor. Loaded on first use; kept alive between visits so undo history,
+// folds and scroll position survive switching views.
+let jsonEditor, jsonHost, jsonLoading
+function placeNewNodes(p,next) {
+  const fresh=Object.keys(next.nodes).filter(id=>!has(p.layout,id))
+  if(!fresh.length)return
+  const ids=Object.keys(next.nodes), xs=Object.values(p.layout).map(v=>v.x)
+  let x=(xs.length?Math.max(...xs.slice(0,50000)):0)+240, y=0
+  for(const id of fresh){
+    const parent=ids.find(other=>has(p.layout,other)&&links(next.nodes[other]).includes(id))
+    p.layout[id]=parent?{x:p.layout[parent].x+240,y:p.layout[parent].y+(y++%4)*60}:{x,y:(y++)*168}
+  }
+}
+const jsonApi={
+  graph:()=>project.graph,
+  speakers:()=>getComputedStyle(document.documentElement).getPropertyValue('--speakers').split(/\s+/).filter(Boolean),
+  commit:next=>edit(p=>{placeNewNodes(p,next);for(const id of Object.keys(p.layout))if(!has(next.nodes,id))delete p.layout[id];p.graph=next}),
+  applyFix:fix=>{let target=null;return edit(p=>{target=applyFix(p.graph,fix,()=>newNode('line'));placeNewNodes(p,p.graph)})?target:null},
+  rename:(id,next)=>{const ok=edit(p=>renameNode(p,id,next));if(ok){selected=next;selection=new Set([next])};return ok},
+  select:id=>{if(!has(project.graph.nodes,id)||selected===id)return;selected=id;selection=new Set([id]);revealOutline?.(id);renderOutline();renderInspector();renderSplit()},
+  showInGraph:id=>locate(id),
+  play:id=>play(id),
+  save:()=>void save(true),
+  notice:message=>notice(message),
+  savedGraph:()=>current?.previous?.project?.graph??null,
+  originalText:()=>project.original??null,
+  openSettings:()=>openDesk('settings')
+}
+function renderJson() {
+  if(!jsonHost)jsonHost=el('div',{class:'code-host'})
+  if(scene.firstChild!==jsonHost||scene.childNodes.length!==1)scene.replaceChildren(jsonHost)
+  if(jsonEditor){jsonEditor.sync(project.graph);if(selected!==undefined)jsonEditor.reveal(selected);return}
+  if(jsonLoading)return
+  jsonHost.replaceChildren(el('p',{class:'muted code-loading',text:'Opening the JSON editor…'}))
+  const started=performance.now()
+  jsonLoading=import('./code/editor.mjs').then(module=>module.mountJsonEditor(jsonHost,jsonApi)).then(editor=>{
+    jsonEditor=editor
+    window.__scriptoriumJson={editor,api:jsonApi,openedMs:performance.now()-started}
+    if(selected!==undefined)editor.reveal(selected)
+    if(mode!=='json')editor.flush()
+  }).catch(error=>{
+    // P-006 failure case: a read-only view of the selected node (or the start), other views unaffected.
+    const id=selected!==undefined&&has(project.graph.nodes,selected)?selected:project.graph.entry
+    const text=has(project.graph.nodes,id)?JSON.stringify({[id]:project.graph.nodes[id]},null,2):''
+    jsonHost.replaceChildren(el('section',{class:'script-view'},
+      el('p',{class:'problem',text:'The JSON editor could not load ('+error.message+'). Showing node '+id+' read-only.'}),
+      el('pre',{class:'file-preview code-sample',text}),
+      el('div',{class:'button-row'},button('Retry',()=>{jsonHost=undefined;renderJson()}),
+        button('Download runtime graph',()=>download(filename('.graph'),runtimeText(project))))))
+  }).finally(()=>{jsonLoading=undefined})
+}
 function renderAssets() {
   const graph=project.graph, uses=assetUses(graph)
   const ids=new Set([...Object.keys(graph.assets),...uses.keys()])
@@ -843,6 +896,8 @@ function draw() {
   canvas?.close();canvas=undefined
   if(mode==='graph')renderGraph()
   if(mode==='script')renderScript()
+  if(mode==='json')renderJson()
+  else jsonEditor?.flush()
   if(mode==='assets')renderAssets()
   if(mode==='editorial')renderEditorial()
   if(mode==='preview') {
@@ -905,6 +960,7 @@ function wire() {
     ['developer-page','Developer tools',()=>openDesk('developer')],['themes','Appearance',()=>openDesk('settings')],
     ['gallery','Component gallery',()=>openDesk('gallery')],['zen','Zen writing',()=>{switchMode('script');desk.mode('zen')}],
     ['searchGraph','Find nodes',()=>by('search').focus()],['script','Switch to script',()=>switchMode('script')],
+    ['json','Open JSON editor',()=>switchMode('json')],
     ['replaceText','Find and replace dialogue',scriptReplace],
     ['deleteGraph','Delete selected nodes',deleteNodes,'delete','editor',()=>mode==='graph'],
     ['copyGraph','Copy nodes',copyNodes,'mod+c','editor',()=>mode==='graph'&&!window.getSelection().toString()],

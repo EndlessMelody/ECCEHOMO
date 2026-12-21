@@ -19,7 +19,9 @@ const base = process.env.SCRIPTORIUM_URL ?? 'http://127.0.0.1:5187'
 // Budgets in milliseconds. Frame budgets are p95 of rAF-to-rAF intervals during the gesture.
 const budget = {
   open: 4000, fit: 250, frameP95: 50, selectP95: 120, typingP95: 16, structural: 500, undo: 500,
-  search: 400, outlineScroll: 50, heapMB: 600
+  search: 400, outlineScroll: 50, heapMB: 600,
+  // P-006 JSON editor: open the tab, type, scroll, F12, and a full worker check of the 6.7 MB document.
+  jsonOpen: 1500, jsonTypingP95: 16, jsonScrollP95: 20, jsonFlickDroppedPct: 5, jsonDefinition: 50, jsonCheck: 1500, jsonRoundTrip: 2500, jsonParse: 4000
 }
 
 const playwright = await import(pathToFileURL(dependency('playwright')).href)
@@ -205,6 +207,73 @@ check('addNodeMs',Math.round(structural.addMs),budget.structural)
 check('undoMs',Math.round(structural.undoMs),budget.undo)
 assert.notEqual(structural.before,structural.after,'adding a node changes the count')
 assert.equal(structural.restored,structural.before,'undo restores the node count')
+
+// ---------- JSON editor (P-006) ----------
+await page.locator('[data-mode="json"]').click()
+await page.waitForFunction(() => window.__scriptoriumJson?.editor,null,{timeout:15000})
+await page.waitForFunction(() => /checked in \d+ ms/.test(document.querySelector('.code-status')?.textContent ?? ''),null,{timeout:15000})
+const parseStarted = Date.now()
+await page.waitForFunction(() => window.__scriptoriumJson.editor.parsed(),null,{timeout:30000,polling:50})
+check('json.parseMs',Date.now()-parseStarted+(await page.evaluate(() => Math.round(window.__scriptoriumJson.openedMs))),budget.jsonParse)
+const json = await page.evaluate(async () => {
+  const {editor,api,openedMs} = window.__scriptoriumJson, view = editor.view
+  const frame = () => new Promise(r => requestAnimationFrame(() => r()))
+  const lines = view.state.doc.lines
+  const checkMs = Number(/checked in (\d+) ms/.exec(document.querySelector('.code-status').textContent)[1])
+  const fira = document.fonts.check('450 13px "Fira Code"')
+  // Type into a dialogue line in the middle of the document.
+  const text = view.state.doc.toString()
+  const at = text.indexOf('"text": "',Math.floor(text.length/2))+9
+  view.focus(); view.dispatch({selection:{anchor:at},scrollIntoView:true}); await frame()
+  const typing = []
+  for (let i = 0; i < 60; i++) {
+    const t = performance.now()
+    view.dispatch(view.state.replaceSelection('ý'),{userEvent:'input.type'})
+    document.body.offsetHeight
+    typing.push(performance.now()-t)
+    await new Promise(r => setTimeout(r,16))
+  }
+  // Wait for the edit to reach the project through the worker check and commit.
+  const t0 = performance.now()
+  while (!Object.values(api.graph().nodes).some(n => n.text?.includes('ýýýýýýýýýý')) && performance.now()-t0 < 5000) await new Promise(r => setTimeout(r,50))
+  const roundTripMs = performance.now()-t0
+  // Go to definition from a next value.
+  const doc = view.state.doc.toString(), next = doc.indexOf('"next": "',view.state.selection.main.head)+10
+  view.dispatch({selection:{anchor:next}})
+  const target = doc.slice(next-1,doc.indexOf('"',next))
+  let t = performance.now()
+  view.contentDOM.dispatchEvent(new KeyboardEvent('keydown',{key:'F12',bubbles:true,cancelable:true}))
+  const definitionMs = performance.now()-t
+  const landed = view.state.doc.lineAt(view.state.selection.main.head).text.trim().startsWith(JSON.stringify(target)+':')
+  // Smooth scroll through 400 screens.
+  const scroller = view.scrollDOM, frames = []
+  let last = performance.now()
+  // Autosave of the 20k project (IndexedDB, ~200 ms on the main thread) follows the commit above; measure
+  // scrolling after it so the number is the editor's own. Autosave cost is tracked by the save budgets.
+  for (let i = 0; i < 100 && !/^● Saved/.test(document.querySelector('#save-state').textContent); i++) await new Promise(r => setTimeout(r,50))
+  // P-006 target: wheel scrolling (120 px ≈ 5 lines per frame). Also a fast flick (640 px ≈ 30 lines per
+  // frame), budgeted by dropped frames (> 25 ms) because headless frame timing jitters around 16.7 ms.
+  const scroll = async step => {
+    const out = []; let last = performance.now()
+    for (let i = 0; i < 120; i++) {scroller.scrollTop += step; await frame(); const now = performance.now(); out.push(now-last); last = now}
+    return out.slice(2)
+  }
+  frames.push(...await scroll(120))
+  const flick = await scroll(640)
+  return {openedMs:Math.round(openedMs),lines,checkMs,fira,typing,roundTripMs:Math.round(roundTripMs),definitionMs:+definitionMs.toFixed(1),landed,frames,flick,
+    errors:document.querySelectorAll('.cm-lint-marker-error').length}
+})
+results.json = {lines:json.lines,fira:json.fira,landed:json.landed,flick:{p95:p95(json.flick),median:+[...json.flick].sort((a,b) => a-b)[json.flick.length>>1].toFixed(1),dropped:json.flick.filter(f => f > 25).length,frames:json.flick.length}}
+check('json.openMs',json.openedMs,budget.jsonOpen)
+check('json.checkMs',json.checkMs,budget.jsonCheck)
+check('json.typingP95',p95(json.typing),budget.jsonTypingP95)
+check('json.roundTripMs',json.roundTripMs,budget.jsonRoundTrip)
+check('json.definitionMs',json.definitionMs,budget.jsonDefinition)
+check('json.scrollP95',p95(json.frames),budget.jsonScrollP95)
+check('json.flickDroppedPct',+(results.json.flick.dropped/results.json.flick.frames*100).toFixed(1),budget.jsonFlickDroppedPct)
+assert.ok(json.fira,'Fira Code is loaded from assets/fonts')
+assert.ok(json.landed,'F12 jumps to the target node')
+await shot('05-json-editor')
 
 results.heapMB = await page.evaluate(() => Math.round((performance.memory?.usedJSHeapSize ?? 0)/1e6))
 check('heapMB',results.heapMB,budget.heapMB)

@@ -34,7 +34,7 @@ export function validate(graph) {
   const incoming = new Map(ids.map(id => [id, []]))
   const connect = (from, to, port, index, field) => {
     if (!str(to,128) || !outgoing.has(to)) {
-      flag('TARGET_MISSING',from,field,'Choose a valid target node' + (str(to) ? ' thay cho «' + to + '».' : '.'))
+      flag('TARGET_MISSING',from,field,'Choose a valid target node' + (str(to) ? ' instead of «' + to + '».' : '.'))
       return
     }
     edges.push({from,to,port,index})

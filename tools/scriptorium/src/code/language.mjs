@@ -113,47 +113,51 @@ export function nodeAt(index, pos) {
   return null
 }
 
+// `src` is a string or anything with slice(from, to) and length (a CodeMirror Text adapter),
+// so the editor never has to materialise a 6 MB string for a cursor move.
+const sliceOf = (src, from, to) => src.slice(Math.max(0, from), Math.min(src.length, to))
+
 // Breadcrumb path at `pos`, e.g. ['nodes','c12.q','options',1,'next'].
-export function pathAt(text, index, pos) {
+export function pathAt(src, index, pos) {
   const node = nodeAt(index, pos)
   if (!node) {
     if (index.nodesFrom >= 0 && pos > index.nodesFrom && pos < index.nodesTo) return ['nodes']
     // Top-level keys sit at an indent of exactly two spaces.
-    const line = text.lastIndexOf('\n  "', pos)
+    const base = Math.max(0, pos - 20000), chunk = sliceOf(src, base, pos + 300)
+    const line = chunk.lastIndexOf('\n  "', pos - base)
     if (line < 0) return []
-    const end = text.indexOf('"', line + 4)
-    return end > 0 ? [text.slice(line + 4, end)] : []
+    const end = chunk.indexOf('"', line + 4)
+    return end > 0 ? [chunk.slice(line + 4, end)] : []
   }
   const path = ['nodes', node.id]
   let found = path.slice()
-  const valueStart = text.indexOf('{', node.keyTo)
-  if (valueStart < 0 || pos < valueStart) return found
-  const inner = []
-  walk(text, valueStart, node.to, inner, (kind, from, to, p) => {
-    if (from <= pos && pos <= to && (kind === 'key' || kind === 'string' || kind === 'scalar' || kind === 'open')) found = path.concat(p)
+  const base = node.keyFrom, text = sliceOf(src, base, node.to)
+  const valueStart = text.indexOf('{', node.keyTo - base)
+  if (valueStart < 0 || pos < valueStart + base) return found
+  walk(text, valueStart, text.length, [], (kind, from, to, p) => {
+    if (from + base <= pos && pos <= to + base && (kind === 'key' || kind === 'string' || kind === 'scalar' || kind === 'open')) found = path.concat(p)
   })
   return found
 }
 
 // Range of a validator field such as 'options.0.next' or 'speaker' inside node `id`.
-export function fieldRange(text, index, id, field) {
+export function fieldRange(src, index, id, field) {
   const node = index.nodes.get(id)
   if (!node) return null
-  if (!field) return {from:node.keyFrom, to:node.keyTo}
-  if (field === 'id') return {from:node.keyFrom, to:node.keyTo}
+  if (!field || field === 'id') return {from:node.keyFrom, to:node.keyTo}
   const want = field.split('.').map(part => /^\d+$/.test(part) ? Number(part) : part)
-  const valueStart = text.indexOf('{', node.keyTo)
+  const base = node.keyFrom, text = sliceOf(src, base, node.to)
+  const valueStart = text.indexOf('{', node.keyTo - base)
   let range = null, keyRange = null
-  const inner = []
-  walk(text, valueStart, node.to, inner, (kind, from, to, p) => {
+  walk(text, valueStart, text.length, [], (kind, from, to, p) => {
     if (range || p.length !== want.length || !p.every((part, i) => part === want[i])) return
-    if (kind === 'key') keyRange = {from, to}
-    else if (kind !== 'close') range = kind === 'open' ? {from, to:from + 1} : {from, to}
+    if (kind === 'key') keyRange = {from:from + base, to:to + base}
+    else if (kind !== 'close') range = kind === 'open' ? {from:from + base, to:from + base + 1} : {from:from + base, to:to + base}
   })
   if (range) return range
   if (keyRange) return keyRange
   // Missing field: point at the closest existing ancestor.
-  return want.length > 1 ? fieldRange(text, index, id, want.slice(0, -1).join('.')) : {from:node.keyFrom, to:node.keyTo}
+  return want.length > 1 ? fieldRange(src, index, id, want.slice(0, -1).join('.')) : {from:node.keyFrom, to:node.keyTo}
 }
 
 export const refAt = (index, pos) => index.refs.find(ref => pos >= ref.from && pos <= ref.to) ??
@@ -177,14 +181,15 @@ export function completionsAt(text, index, graph, pos) {
   const path = pathAt(text, index, pos)
   const last = path.at(-1)
   // Find the string literal around the cursor.
-  const lineStart = text.lastIndexOf('\n', pos - 1) + 1
-  const before = text.slice(lineStart, pos)
+  const back = sliceOf(text, pos - 2000, pos)
+  const lineStart = pos - back.length + back.lastIndexOf('\n') + 1
+  const before = sliceOf(text, lineStart, pos)
   const quote = before.lastIndexOf('"')
   const colon = before.lastIndexOf(':')
   if (quote < 0 || quote < colon || !before.slice(0, quote).trimEnd().endsWith(':')) return null
   const from = lineStart + quote + 1
-  const close = text.indexOf('"', pos)
-  const to = close >= 0 && !text.slice(pos, close).includes('\n') ? close : pos
+  const ahead = sliceOf(text, pos, pos + 400), close = ahead.indexOf('"')
+  const to = close >= 0 && !ahead.slice(0, close).includes('\n') ? pos + close : pos
   const nodes = isRecord(graph?.nodes) ? graph.nodes : {}
   if (last === 'next' || (path.length === 1 && path[0] === 'entry')) {
     return {from, to, options:Object.keys(nodes).slice(0, 50000).map(id => ({label:id, detail:preview(nodes[id]), type:'node'}))}

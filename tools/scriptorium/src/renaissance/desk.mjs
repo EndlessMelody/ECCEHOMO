@@ -1,6 +1,7 @@
 const editorViews = [
   {id:'graph',label:'Graph',kind:'graph',icon:'◇'},
   {id:'script',label:'Script',kind:'script',icon:'¶'},
+  {id:'json',label:'JSON',kind:'json',icon:'{}'},
   {id:'preview',label:'Playtest',kind:'preview',icon:'▷'},
   {id:'editorial',label:'Editorial',kind:'editorial',icon:'▤'},
   {id:'assets',label:'Assets',kind:'assets',icon:'▧'}

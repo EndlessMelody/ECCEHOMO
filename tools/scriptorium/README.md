@@ -40,6 +40,36 @@ npm run e2e:stress                     # SCRIPTORIUM_STRESS_NODES overrides the 
 
 `e2e:stress` imports the graph through the real Import dialog in headless Chromium. It drives pointer, wheel and keyboard input at the densest zoom of each level and fails if any budget is exceeded. The budgets are open < 4 s, fit < 250 ms, frame p95 < 50 ms, select p95 < 120 ms, typing p95 < 16 ms, add node and undo < 500 ms, and heap < 600 MB. It writes `stress.json` and screenshots to `artifacts/stress-*`. With `SCRIPTORIUM_REFERENCE_REPO` set, `npm test` also parses the 20,000-node graph with the game's pinned runtime parser.
 
+## JSON editor (P-006)
+
+The **JSON** tab is a CodeMirror 6 editor for graph schema 1, set in Fira Code (weight 450, ligatures). It loads only the first time you open the tab.
+
+- Edits reach the graph, outline and inspector after each check (worker, ~250 ms at 20,000 nodes) and share the project's undo history. Edits in the inspector appear in the JSON straight away.
+- If the JSON has a syntax error, the project keeps the last valid graph. The banner offers **Go to error**, **Reload from project** and **Download JSON draft**.
+- Story features:
+  - autocomplete for `next` and `entry` (node IDs), `kind`, `speaker` and asset fields
+  - a hover preview and ghost text after each `next` (`→ Eliora: …`)
+  - a code lens on each node (links in · ▷ play · ◇ graph)
+  - speaker underlines in the graph colours
+  - diagnostics from the validator, with quick fixes (create the missing node, send to an ending, delete an unreachable node, add an option, make an option ID unique)
+- Other tools: a minimap of node kinds and errors, breadcrumbs, bracket pair colours, indent guides, and **Compare…** (a side-by-side diff against the previous save or the imported file, changed nodes only).
+
+| Keys | Action |
+|---|---|
+| `F12` / `Ctrl`+click | Go to the node a `next` points to |
+| `Shift+F12` | All references to the node under the cursor |
+| `F2` | Rename a node and every link to it |
+| `Ctrl+P` / `Ctrl+Shift+O` | Go to node |
+| `Ctrl+F` · `Ctrl+G` | Find and replace · go to line |
+| `Ctrl+D` · `Alt+Click` · `Alt+Shift+drag` | Next match · add cursor · column selection |
+| `Alt+↑/↓` · `Shift+Alt+↑/↓` | Move · copy line |
+| `Ctrl+Shift+[` / `]` · `Ctrl+K Ctrl+0` / `Ctrl+K Ctrl+J` · `Ctrl+K Ctrl+O` | Fold / unfold · all · all but the current node |
+| `Shift+Alt+F` · `Ctrl+.` | Format · quick fixes |
+
+**Appearance › JSON editor** sets font size, line height, weight, ligatures, wrap, minimap, inlay hints, code lens, bracket colours, indent guides, whitespace and the smooth caret.
+
+CodeMirror and Fira Code are devDependencies only. `npm run vendor` copies their browser builds into `src/vendor` and `assets/fonts` with their licences, so the shipped tool still has no runtime dependency and runs under `script-src 'self'`. Vietnamese letters that Fira Code lacks (U+1EA0–1EF1) fall back to Cascadia Mono.
+
 ## Checks
 
 ```powershell

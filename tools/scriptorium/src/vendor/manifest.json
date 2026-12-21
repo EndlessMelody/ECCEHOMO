@@ -1,0 +1,104 @@
+{
+  "generated": "scripts/vendor.mjs",
+  "proposal": "P-006@1",
+  "packages": {
+    "@codemirror/state": {
+      "version": "6.7.6",
+      "license": "MIT",
+      "sha256": "550b56b4e6eb99dd9a4711b6f75fed9f36acd77f893c50e30d539653092719e2"
+    },
+    "@codemirror/view": {
+      "version": "6.44.3",
+      "license": "MIT",
+      "sha256": "83ecff296ab86c83fe7850a0711449161b96772a6dcc941457cbae2ce95e1520"
+    },
+    "@codemirror/language": {
+      "version": "6.13.1",
+      "license": "MIT",
+      "sha256": "8ef8bd28835f87c41a646d55be00f723526a45210952a5a8cc7c93ac353b8b0a"
+    },
+    "@codemirror/commands": {
+      "version": "6.11.2",
+      "license": "MIT",
+      "sha256": "ffd3c8fc9fde1af77009c9d8a91fe82b484e435f7fec715d86ba9170cf23f685"
+    },
+    "@codemirror/search": {
+      "version": "6.7.3",
+      "license": "MIT",
+      "sha256": "901cc029c6df0f4bb3aed4fccd7e2b0555849680dd0ec92dfbf50d2bc0730506"
+    },
+    "@codemirror/autocomplete": {
+      "version": "6.20.4",
+      "license": "MIT",
+      "sha256": "f6c5bd629ce47109f88099fe0bf65da41bb15f6cb1495ccaefe80d9c1f9b9b14"
+    },
+    "@codemirror/lint": {
+      "version": "6.9.8",
+      "license": "MIT",
+      "sha256": "359d213eaa9f7dd50f68711767c3422a9d1602256e50ab3097577966d27b8126"
+    },
+    "@codemirror/lang-json": {
+      "version": "6.0.2",
+      "license": "MIT",
+      "sha256": "5a8d05f3d0185812d88e8aec7b57d9379955c6fe3460c39cffae070a5e647fbf"
+    },
+    "@codemirror/merge": {
+      "version": "6.13.0",
+      "license": "MIT",
+      "sha256": "b275a1686024e1b43585611437fb7f53cc1d4deb4cd2a8e72237877eded9af55"
+    },
+    "@codemirror/streamparser": {
+      "version": "6.0.0",
+      "license": "MIT",
+      "sha256": "03b1109bc091c1f70e34abbd6161cd1675280a10ac5d26fffdede446076e4bb6"
+    },
+    "@lezer/common": {
+      "version": "1.5.7",
+      "license": "MIT",
+      "sha256": "4abb5d4d85574df1b4f8c2e509c5d67fee4aa7b0ff4666b641481e7a5fe0f40f"
+    },
+    "@lezer/highlight": {
+      "version": "1.2.5",
+      "license": "MIT",
+      "sha256": "faac57c9e4a15dc555a09015f6b79cefe2d8b7c2a593ef01c09b61a2a8c63860"
+    },
+    "@lezer/lr": {
+      "version": "1.4.14",
+      "license": "MIT",
+      "sha256": "0043b4e704a0fa67ea9faa2b702a973e41ff1fea8721cd70c6ef23d92dcd2301"
+    },
+    "@lezer/json": {
+      "version": "1.0.3",
+      "license": "MIT",
+      "sha256": "caf02e501a794bd5b3459de5d5dc54acb4f1d6c647339f87852393ed1277275d"
+    },
+    "style-mod": {
+      "version": "4.1.5",
+      "license": "MIT",
+      "sha256": "9ef4f1f242d438a2bb9ba8b7d580cc4aa7ea00734223468fcedecacbd961aa3b"
+    },
+    "w3c-keyname": {
+      "version": "2.2.8",
+      "license": "MIT",
+      "sha256": "b649dec4f01c7c5eb05be4641b5b698c6938231ee50b38e17a2f0f822ca3df2e"
+    },
+    "crelt": {
+      "version": "1.0.7",
+      "license": "MIT",
+      "sha256": "924800defa2bf95a0bfd16dde589ecebbcd9e36b03635274da84968c77a3721e"
+    },
+    "@marijn/find-cluster-break": {
+      "version": "1.0.4",
+      "license": "MIT",
+      "sha256": "4e9e441fac9db54e09e4e3b1cb0b0393da207ebe943f2ff9efc577821fc03751"
+    },
+    "@fontsource-variable/fira-code": {
+      "version": "5.3.1",
+      "license": "OFL-1.1",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ]
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import {el,button} from '../ui.mjs'
 import {details,iconButton,labelField,status} from '../ui-adapter/index.mjs'
+import {readEditorSettings,writeEditorSettings} from '../code/settings.mjs'
 
 const key='eccehomo:scriptorium:renaissance:theme'
 export const themes=Object.freeze({summer:'Summer sky',relief:'Pastel relief',dusk:'Island dusk',vesper:'Vesper',parchment:'Parchment',obsidian:'Obsidian'})
@@ -73,6 +74,7 @@ export function mountSettings(container,{preset,reset,gallery}) {
       range('Interface size',90,125,5,prefs.ui,value=>value+'%',value=>applyAppearance({ui:value})),
       range('Manuscript size',13,22,1,prefs.read,value=>value+' px',value=>applyAppearance({read:value})),
       el('p',{class:'appearance-sample',lang:'vi',text:'Tiếng chuông vọng qua mái vòm. “Nếu ta trả lại chìa khóa, ai sẽ mở cửa cho người?”'})),
+    codeEditorPanel(),
     el('section',{class:'ren-panel'},el('h2',{text:'Layout'}),
       el('div',{class:'button-row'},button('Workspace layout',preset),button('Reset tabs and splits',reset),button('Component gallery',gallery)))))
 }
@@ -93,4 +95,38 @@ export function mountGallery(container,{dialog,notify}) {
         labelField('Show notes',el('input',{type:'checkbox',checked:true}))),
       el('section',{class:'ren-panel'},el('h2',{text:'Structure and diagnostics'}),details('Sample scene tree',list),table,
         el('p',{class:'muted',text:'Nothing is selected.'})))))
+}
+
+// P-006 · JSON editor preferences. Changes apply live to an open editor.
+function codeEditorPanel() {
+  const prefs=readEditorSettings()
+  const toggle=(label,key,hint)=>{
+    const input=el('input',{type:'checkbox','aria-label':label})
+    input.checked=prefs[key]
+    input.addEventListener('change',()=>writeEditorSettings({[key]:input.checked}))
+    return el('label',{class:'appearance-row'},el('span',{},el('span',{text:label}),...(hint?[el('small',{class:'muted code-hint',text:hint})]:[])),input,el('span'))
+  }
+  const weight=el('select',{'aria-label':'Code font weight'},...[[300,'Light'],[400,'Regular'],[450,'Retina'],[500,'Medium'],[600,'SemiBold']].map(([value,name])=>el('option',{value,text:name+' · '+value})))
+  weight.value=String(prefs.weight)
+  weight.addEventListener('change',()=>{writeEditorSettings({weight:Number(weight.value)});sample.style.fontWeight=weight.value})
+  const sample=el('pre',{class:'code-sample',lang:'vi',text:'"c1.q": { "kind": "choice", "options": [ { "label": "Mở cửa → đi tiếp", "next": "c1.a.0" } ] }  != === => <= -> //'})
+  const style=()=>{const p=readEditorSettings();sample.style.fontSize=p.fontSize+'px';sample.style.lineHeight=String(p.lineHeight);sample.style.fontWeight=String(p.weight)
+    sample.style.fontVariantLigatures=p.ligatures?'contextual':'none'}
+  style()
+  window.addEventListener('scriptorium:editor-settings',style)
+  return el('section',{class:'ren-panel'},el('h2',{text:'JSON editor'}),
+    el('p',{class:'muted',text:'Fira Code with ligatures. Vietnamese letters that Fira Code lacks fall back to Cascadia Mono.'}),
+    range('Code font size',10,22,1,prefs.fontSize,value=>value+' px',value=>writeEditorSettings({fontSize:value})),
+    range('Line height',12,22,1,Math.round(prefs.lineHeight*10),value=>(value/10).toFixed(1),value=>writeEditorSettings({lineHeight:value/10})),
+    el('label',{class:'appearance-row'},el('span',{text:'Font weight'}),weight,el('span')),
+    toggle('Ligatures','ligatures','=> != === render as single glyphs'),
+    toggle('Word wrap','wrap'),
+    toggle('Minimap','minimap','Node kinds and errors beside the scrollbar'),
+    toggle('Inlay hints','inlayHints','Target line after each next'),
+    toggle('Code lens','codeLens','Links in, play and graph above each node'),
+    toggle('Bracket pair colours','bracketColors'),
+    toggle('Indent guides','indentGuides'),
+    toggle('Show whitespace','whitespace'),
+    toggle('Smooth caret','smoothCaret'),
+    sample)
 }
