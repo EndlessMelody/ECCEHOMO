@@ -11,7 +11,7 @@ export function validTrail(graph, trail) {
   })
 }
 
-export function mountPreview(host, {graph, start = graph.entry, trail, onLocate, onCheckpoint, onSelect, facts = []}) {
+export function mountPreview(host, {graph, start = graph.entry, trail, onLocate, onCheckpoint, onSelect, onRecord, facts = []}) {
   const nodes = graph.nodes
   const get = id => has(nodes,id) ? nodes[id] : undefined
   const seeded = validTrail(graph,trail) && trail.at(-1).id === start
@@ -58,6 +58,7 @@ export function mountPreview(host, {graph, start = graph.entry, trail, onLocate,
       button('Restart',() => {route = initial.slice();feedback = '';draw(true)}),
       button('Keep as Run A',() => {baseline = route.slice();draw(true)}),
       button('Save playtest checkpoint',() => onCheckpoint?.(route),{disabled:!validTrail(graph,route)}),
+      onRecord ? button('Record trace',() => onRecord(route),{disabled:!validTrail(graph,route),title:'Save this exact route with the graph hash for replay and bug reports'}) : null,
       button('Show node in graph',() => onLocate?.(id),{disabled:!node})))
     const history = route.flatMap((item,index) => item.via === undefined ? [] : [describe(route,index)])
     if (history.length) panel.append(el('ol',{'aria-label':'Choices made'},...history.slice(-30).map(text => el('li',{text}))))

@@ -368,3 +368,15 @@ dialog::backdrop {background:color-mix(in srgb,var(--abyss) 55%,#0000004d)}
 .studio-scene-map .scene-meta {font:11px var(--font,system-ui);fill:var(--muted)}
 .studio-inline input[type=number] {flex:0 0 130px}
 .studio-panel {min-width:0;overflow-x:auto}
+.studio-checks {list-style:none;padding:0;display:grid;gap:6px}
+.studio-checks li {padding:8px 12px;border-radius:10px;border:1px solid var(--border)}
+.studio-checks li.ok strong {color:var(--good)}
+.studio-checks li.fail {border-color:var(--error);background:color-mix(in srgb,var(--error) 7%,transparent)}
+.studio-checks li.fail strong {color:var(--error)}
+.studio-checks button {font:12px "Fira Code","Cascadia Mono",monospace;margin:4px 4px 0 0;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}
+.fit-preview-wrap {margin-top:12px}
+.fit-preview {position:relative;overflow:hidden;padding:14px 0 18px;border-radius:12px;background:linear-gradient(180deg,rgb(32 26 50 / 0%),rgb(32 26 50 / 92%) 30%);
+  border:1px dashed color-mix(in srgb,var(--gold) 60%,transparent)}
+.fit-name {padding:0 0 4px;color:#e9cd99;font-family:var(--font,system-ui);letter-spacing:.06em}
+.fit-line {margin:0;transform-origin:0 0;color:#f4ecdf;line-height:1.62;white-space:pre-wrap;overflow-wrap:break-word;text-shadow:0 1px 2px rgb(0 0 0 / 70%)}
+.studio-table td:first-child {white-space:nowrap;font-family:"Fira Code","Cascadia Mono",monospace;font-size:12px}

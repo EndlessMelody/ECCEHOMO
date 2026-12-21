@@ -22,7 +22,8 @@
     "start": "node scripts/serve.mjs",
     "e2e:stress": "node tests/stress-browser.mjs",
     "stress:graph": "node scripts/stress-graph.mjs",
-    "vendor": "node scripts/vendor.mjs"
+    "vendor": "node scripts/vendor.mjs",
+    "test:routes": "node scripts/route-test.mjs"
   },
   "devDependencies": {
     "@codemirror/autocomplete": "6.20.4",

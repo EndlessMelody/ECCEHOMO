@@ -4,6 +4,7 @@ import {applyFix} from './code/language.mjs'
 import {mountWritingTools,commentSection,renderManuscript,buildSnippet} from './studio/writing-ui.mjs'
 import {snippets as snippetList} from './studio/writing.mjs'
 import {mountStoryTools} from './studio/story-ui.mjs'
+import {mountQa} from './studio/qa-ui.mjs'
 import {speakerColor} from './graph/canvas.mjs'
 import {validate} from './domain/validate.mjs'
 import {createDraft} from './domain/draft.mjs'
@@ -174,6 +175,7 @@ async function showDeskPage(kind) {
       recover:showRecovery,settings:showRecovery,extensions:()=>openDesk('extensions'),docs:()=>openDesk('docs')})
   } else if(kind==='tools') pageCleanup=mountWritingTools(pane,studioCtx)
   else if(kind==='story') mountStoryTools(pane,studioCtx)
+  else if(kind==='qa') mountQa(pane,studioCtx)
   else if(kind==='settings') mountSettings(pane,{preset:workspaceLayout.configure,reset:()=>desk.reset(),gallery:()=>openDesk('gallery')})
   else if(kind==='gallery') mountGallery(pane,{dialog:showDialog,notify:notice})
   else if(kind==='docs') {
@@ -793,6 +795,23 @@ function renderScript() {
   if(selected!==undefined&&has(graph.nodes,selected)) stack.append(writingFields({graph,id:selected,update,live}))
   scene.replaceChildren(stack)
 }
+// QA traces: an exact route plus the SHA-256 of the runtime file, matching the game's graphHash.
+async function graphHash() {
+  const bytes=new TextEncoder().encode(runtimeText(project))
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(b=>b.toString(16).padStart(2,'0')).join('')
+}
+function recordTrace(route) {
+  const name=el('input',{value:'Trace to '+route.at(-1).id,maxlength:200,'aria-label':'Trace name'})
+  const note=el('textarea',{rows:3,maxlength:4000,placeholder:'What went wrong? (optional)','aria-label':'Trace note'})
+  showDialog('Record playtest trace',paragraphs(route.length+' steps from '+route[0].id+' to '+route.at(-1).id+'. Replays exactly, and turns into a bug report.'),name,note,
+    button('Record',async()=>{
+      const hash=await graphHash()
+      const trace={id:crypto.randomUUID(),name:name.value.trim()||'Trace',graphHash:hash,at:new Date().toISOString(),
+        steps:route.map(step=>step.via===undefined?{id:step.id}:{id:step.id,via:step.via}),...(note.value.trim()?{note:note.value.trim()}:{})}
+      dialog.close()
+      if(edit(p=>{p.studio.traces=[...p.studio.traces,trace].slice(-500)},true))notice('Recorded “'+trace.name+'”. See Playtest & QA.')
+    },{class:'primary'}))
+}
 // Studio pages and views talk to the IDE only through this object.
 const manuscriptState={start:undefined,picks:new Map(),limit:300}
 const authorKey='eccehomo:scriptorium:studio:author'
@@ -813,6 +832,9 @@ const studioCtx={
   openManuscript:(start,picks)=>{manuscriptState.start=start;manuscriptState.picks=new Map(picks);manuscriptState.limit=300;switchMode('manuscript')},
   selection:()=>new Set(selection),
   issues:()=>result?.issues??[],
+  graphHash:()=>graphHash(),
+  checkpoints:()=>project.checkpoints,
+  replay:trace=>{if(validTrail(project.graph,trace.steps))play(trace.steps.at(-1).id,trace.steps);else notice('The graph changed: this route no longer exists step by step.')},
   redraw:()=>draw(),
   insertSnippet:kind=>insertSnippet(kind),
   author:()=>{try{return localStorage.getItem(authorKey)||'Writer'}catch{return 'Writer'}},
@@ -974,6 +996,7 @@ function draw() {
     container.append(host);scene.replaceChildren(container)
     mountPreview(host,{graph:project.graph,start:previewStart,trail:previewTrail,facts:project.facts,
       onLocate:id=>locate(id),onSelect:id=>{selected=id;selection=new Set([id]);renderOutline();renderInspector()},
+      onRecord:route=>recordTrace(route),
       onCheckpoint:trail=>{
         remember()
         const last=trail.at(-1).id
