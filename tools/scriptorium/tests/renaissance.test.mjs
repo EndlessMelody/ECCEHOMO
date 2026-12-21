@@ -6,7 +6,7 @@ import {validate} from '../src/domain/validate.mjs'
 import {runtimeText} from '../src/domain/project.mjs'
 
 test('all project templates are playable and keep fixture metadata outside engine export',()=>{
-  assert.equal(templates.length,4)
+  assert.equal(templates.length,6)
   for (const template of templates) {
     const project=fromTemplate(template.id,'Ví dụ')
     assert.equal(project.title,'Ví dụ')

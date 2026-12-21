@@ -6,6 +6,9 @@ import {snippets as snippetList} from './studio/writing.mjs'
 import {mountStoryTools} from './studio/story-ui.mjs'
 import {mountQa} from './studio/qa-ui.mjs'
 import {mountProduction} from './studio/production-ui.mjs'
+import {quickPick,startTour} from './studio/ide.mjs'
+import {outgoing} from './studio/story.mjs'
+import {themes,applyTheme} from './renaissance/appearance.mjs'
 import {speakerColor} from './graph/canvas.mjs'
 import {validate} from './domain/validate.mjs'
 import {createDraft} from './domain/draft.mjs'
@@ -110,12 +113,25 @@ function setSplit(direction,ratio=50) {
   by('desk-splitter').hidden=direction==='none'
   renderSplit()
 }
+let splitContent='fields'
 function renderSplit() {
   const pane=by('split-scene')
-  if(splitDirection==='none'){pane.hidden=true;return}
+  if(splitDirection==='none'){pane.hidden=true;if(jsonHost&&pane.contains(jsonHost))jsonHost.remove();return}
   pane.hidden=false
+  // JSON beside the graph: moving the cursor selects the node on the canvas, selecting on the canvas scrolls the JSON.
+  const toggle=mode!=='json'?el('div',{class:'button-row split-toggle'},
+    button('Fields',()=>{splitContent='fields';renderSplit()},{'aria-pressed':String(splitContent==='fields')}),
+    button('JSON',()=>{splitContent='json';renderSplit()},{'aria-pressed':String(splitContent==='json')})):null
+  if(splitContent==='json'&&mode!=='json'){
+    if(!jsonHost||!pane.contains(jsonHost)){
+      pane.replaceChildren(el('div',{class:'panel-head'},el('h2',{text:'JSON'}),toggle,button('Close secondary editor',()=>desk.setSplit('none'))))
+      mountJsonInto(pane)
+    } else {jsonEditor?.sync(project.graph);if(selected!==undefined)jsonEditor?.reveal(selected)}
+    return
+  }
+  if(jsonHost&&pane.contains(jsonHost))jsonHost.remove()
   const node=selected!==undefined&&has(project?.graph?.nodes??{},selected)?project.graph.nodes[selected]:null
-  const header=el('div',{class:'panel-head'},el('h2',{text:mode==='script'?'Reading pane':'Split editor'}),
+  const header=el('div',{class:'panel-head'},el('h2',{text:mode==='script'?'Reading pane':'Split editor'}),toggle,
     button('Close secondary editor',()=>desk.setSplit('none')))
   pane.replaceChildren(header)
   if(!node){pane.append(paragraphs('Select a node to view its content.'));return}
@@ -182,6 +198,7 @@ async function showDeskPage(kind) {
   else if(kind==='gallery') mountGallery(pane,{dialog:showDialog,notify:notice})
   else if(kind==='docs') {
     pane.replaceChildren(el('section',{class:'ren-page'},el('header',{class:'ren-page-head'},el('h1',{text:'User guide'})),
+      el('section',{class:'ren-panel'},el('h2',{text:'New here?'}),paragraphs('A one-minute tour of the outline, views, graph, inspector and studio pages.'),button('Take the tour',runTour,{class:'primary'})),
       el('section',{class:'ren-panel'},el('h2',{text:'Writing and playtesting'}),
         paragraphs('Select a node in the Outline. Use Writing to edit dialogue or connect nodes in the Graph. Playtest each route before exporting.')),
       el('section',{class:'ren-panel'},el('h2',{text:'Keyboard and workspace'}),
@@ -531,6 +548,7 @@ function choose(id,multi=false,center=false) {
   else if(!deskPage&&mode==='graph'&&!multi)desk.visit({...descriptor('graph'),node:id},{activate:false})
   drawSelection(center?id:undefined)
   window.dispatchEvent(new CustomEvent('scriptorium:selection',{detail:id}))
+  if(splitContent==='json'&&splitDirection!=='none'&&mode!=='json')jsonEditor?.reveal(id)
   if(!outlineFocused)revealOutline(id)
   if (outlineFocused) [...outline.querySelectorAll('[data-outline]')].find(item=>item.dataset.outline===id)?.focus({preventScroll:true})
   if (canvasFocused) [...scene.querySelectorAll('[data-node]')].find(item=>item.dataset.node===id)?.querySelector('.node-pick')?.focus({preventScroll:true})
@@ -814,6 +832,83 @@ function recordTrace(route) {
       if(edit(p=>{p.studio.traces=[...p.studio.traces,trace].slice(-500)},true))notice('Recorded “'+trace.name+'”. See Playtest & QA.')
     },{class:'primary'}))
 }
+function runTour() {
+  if(dialog.open)dialog.close()
+  showEditor();switchMode('graph')
+  startTour([
+    {title:'Welcome to Scriptorium',text:'A narrative studio for ECCEHOMO. This tour takes a minute; press Escape to leave at any time.'},
+    {selector:'#outline',title:'Outline',text:'Every node in the story. Search by ID, speaker or dialogue, and filter by kind.'},
+    {selector:'#modes',title:'Views',text:'Graph for structure, Script and Manuscript for writing, JSON for the raw file, Playtest to play a route.'},
+    {selector:'#scene',title:'Graph',text:'Click to select, double-click to open. Keyboard: A adds a line after the selected node, C a choice, L links it, Alt+arrows walk the story.'},
+    {selector:'#inspector',title:'Inspector',text:'Edit the selected node, its media and links. Review comments live here too.'},
+    {selector:'[aria-label="Writing tools"]',title:'Studio pages',text:'Writing tools, Story structure, Playtest & QA and Production: spelling, routes, endings, coverage, text fit, voice scripts, translation and the Kickstarter demo.'},
+    {selector:'#statusbar',title:'Diagnostics',text:'Errors and warnings from the validator. Click to see and fix them.'},
+    {title:'Command palette',text:'Press Ctrl+K anywhere: commands, views, themes and every node. Type > for commands only, # for nodes only.'}
+  ])
+}
+// Keyboard-first graph editing: add, link and walk the story without the mouse.
+function insertAfter(kind) {
+  const id=selected
+  if(id===undefined||!has(project.graph.nodes,id)){notice('Select a node first.');return}
+  const node=project.graph.nodes[id]
+  if(node.kind==='end'){notice('An ending has nothing after it. Select a line or choice.');return}
+  const fresh=newId(project.graph.nodes,kind)
+  edit(p=>{
+    const source=p.graph.nodes[id]
+    const created=newNode(kind)
+    if(source.kind==='line'){
+      if(kind==='line')created.next=source.next
+      else created.options.forEach(option=>{option.next=source.next;option.label='…'})
+      source.next=fresh
+    } else {
+      // On a choice, A adds an option that leads to the new line.
+      const ids=new Set(source.options.map(option=>option.id))
+      let n=source.options.length,oid
+      do oid=String.fromCharCode(97+(n++%26))+(n>26?n:'');while(ids.has(oid))
+      if(kind==='line')created.next=source.options[0]?.next??''
+      source.options.push({id:oid,label:'New option',next:fresh})
+    }
+    p.graph.nodes[fresh]=created
+    const pos=has(p.layout,id)?p.layout[id]:{x:0,y:0}
+    p.layout[fresh]={x:pos.x+240,y:pos.y+(source.kind==='choice'?(source.options.length-1)*168:0)}
+  })
+  choose(fresh,false,true)
+}
+function linkSelected() {
+  const id=selected,node=id!==undefined?project.graph.nodes[id]:null
+  if(!node||node.kind==='end'){notice('Select a line or choice to link.');return}
+  const pickTarget=(apply)=>quickPick({dialog:(title,...children)=>showDialog(title,...children),close:()=>dialog.close(),title:'Link '+id+' to…',label:'Find a node',
+    placeholder:'Type a node ID, speaker or line',sources:query=>{
+      const q=query.toLocaleLowerCase('vi'),out=[]
+      for(const [target,n] of Object.entries(project.graph.nodes)){
+        if(target===id)continue
+        const text=n.kind==='line'?(n.speaker??'')+': '+(n.text??''):kinds[n.kind]
+        if(!q||target.toLocaleLowerCase('vi').includes(q)||text.toLocaleLowerCase('vi').includes(q))out.push({id:'link:'+target,label:target,detail:text.slice(0,90),group:'Nodes',run:()=>apply(target)})
+        if(out.length>=300)break
+      }
+      return out
+    }})
+  if(node.kind==='line')pickTarget(target=>edit(p=>{p.graph.nodes[id].next=target}))
+  else quickPick({dialog:(title,...children)=>showDialog(title,...children),close:()=>dialog.close(),title:'Which option of '+id+'?',label:'Find an option',placeholder:'Pick the option to relink',
+    sources:()=>node.options.map((option,i)=>({id:'opt:'+i,label:(option.label||option.id),detail:'→ '+option.next,group:'Options',
+      run:()=>setTimeout(()=>pickTarget(target=>edit(p=>{p.graph.nodes[id].options[i].next=target})),0)}))})
+}
+function walk(direction) {
+  const id=selected
+  if(id===undefined||!has(project.graph.nodes,id))return
+  const graph=project.graph
+  if(direction==='next'){const target=outgoing(graph.nodes[id]).map(link=>link.to).find(to=>has(graph.nodes,to));if(target){crumb=id;choose(target,false,true)}}
+  else if(direction==='back'){const from=crumb&&has(graph.nodes,crumb)?crumb:incomingLinks(graph,id)[0]?.from;if(from){crumb=undefined;choose(from,false,true)}}
+  else {
+    // Siblings: the other targets of the choice that leads here.
+    const parent=incomingLinks(graph,id).map(link=>link.from).find(from=>graph.nodes[from]?.kind==='choice')
+    if(!parent)return
+    const targets=graph.nodes[parent].options.map(option=>option.next).filter(to=>has(graph.nodes,to))
+    const at=targets.indexOf(id)
+    const target=targets[(at+(direction==='down'?1:-1)+targets.length)%targets.length]
+    if(target&&target!==id)choose(target,false,true)
+  }
+}
 // Studio pages and views talk to the IDE only through this object.
 const manuscriptState={start:undefined,picks:new Map(),limit:300}
 const authorKey='eccehomo:scriptorium:studio:author'
@@ -865,7 +960,11 @@ const jsonApi={
   commit:next=>edit(p=>{placeNewNodes(p,next);for(const id of Object.keys(p.layout))if(!has(next.nodes,id))delete p.layout[id];p.graph=next}),
   applyFix:fix=>{let target=null;return edit(p=>{target=applyFix(p.graph,fix,()=>newNode('line'));placeNewNodes(p,p.graph)})?target:null},
   rename:(id,next)=>{const ok=edit(p=>renameNode(p,id,next));if(ok){selected=next;selection=new Set([next])};return ok},
-  select:id=>{if(!has(project.graph.nodes,id)||selected===id)return;selected=id;selection=new Set([id]);revealOutline?.(id);renderOutline();renderInspector();renderSplit()},
+  select:id=>{
+    if(!has(project.graph.nodes,id)||selected===id)return
+    selected=id;selection=new Set([id]);revealOutline?.(id);renderOutline();renderInspector()
+    if(mode==='graph'&&canvas){canvas.setSelection(selection);canvas.center(id)}
+  },
   showInGraph:id=>locate(id),
   play:id=>play(id),
   save:()=>void save(true),
@@ -874,10 +973,19 @@ const jsonApi={
   originalText:()=>project.original??null,
   openSettings:()=>openDesk('settings')
 }
+function mountJsonInto(container) {
+  if(!jsonHost)jsonHost=el('div',{class:'code-host'})
+  if(jsonHost.parentNode!==container)container.append(jsonHost)
+  if(jsonEditor){jsonEditor.sync(project.graph);if(selected!==undefined)jsonEditor.reveal(selected);return}
+  loadJsonEditor()
+}
 function renderJson() {
   if(!jsonHost)jsonHost=el('div',{class:'code-host'})
   if(scene.firstChild!==jsonHost||scene.childNodes.length!==1)scene.replaceChildren(jsonHost)
   if(jsonEditor){jsonEditor.sync(project.graph);if(selected!==undefined)jsonEditor.reveal(selected);return}
+  loadJsonEditor()
+}
+function loadJsonEditor() {
   if(jsonLoading)return
   jsonHost.replaceChildren(el('p',{class:'muted code-loading',text:'Opening the JSON editor…'}))
   const started=performance.now()
@@ -885,7 +993,7 @@ function renderJson() {
     jsonEditor=editor
     window.__scriptoriumJson={editor,api:jsonApi,openedMs:performance.now()-started}
     if(selected!==undefined)editor.reveal(selected)
-    if(mode!=='json')editor.flush()
+    if(mode!=='json'&&splitContent!=='json')editor.flush()
   }).catch(error=>{
     // P-006 failure case: a read-only view of the selected node (or the start), other views unaffected.
     const id=selected!==undefined&&has(project.graph.nodes,selected)?selected:project.graph.entry
@@ -985,7 +1093,7 @@ function draw() {
   if(mode==='script')renderScript()
   if(mode==='manuscript')renderManuscript(scene,studioCtx,manuscriptState)
   if(mode==='json')renderJson()
-  else jsonEditor?.flush()
+  else if(splitContent!=='json'||splitDirection==='none')jsonEditor?.flush()
   if(mode==='assets')renderAssets()
   if(mode==='editorial')renderEditorial()
   if(mode==='preview') {
@@ -1018,18 +1126,36 @@ function validateNow() {
   by('diagnostics').hidden=false
   renderDiagnostics()
 }
-function showPalette() {
+function showPalette(initial='') {
   if(!dialog.open)paletteOrigin=document.activeElement
-  const choices=[
-    ...commands.list().filter(command=>command.id!=='core.palette').map(command=>[command.title,()=>commands.execute(command.id),command.enabled]),
-    ...host.commands().filter(command=>command.enabled).map(command=>[command.title,()=>workbench.execute(command.id),true]),
-    ...workbench.views().map(view=>['Open '+view.title,()=>workbench.open(view.id),true])
+  const pageItems=[...activities.map(row=>({id:'page:'+row.kind,label:'Open '+row.label,group:'Go to',run:()=>openDesk(row.kind)})),
+    ...Object.entries(viewNames).map(([key,label])=>({id:'view:'+key,label:'View: '+label,group:'Go to',run:()=>switchMode(key)}))]
+  const fixed=[
+    ...commands.list().filter(command=>command.id!=='core.palette').map(command=>({id:command.id,label:command.title,group:'Commands',disabled:!command.enabled,
+      keys:command.key,run:()=>commands.execute(command.id)})),
+    ...host.commands().filter(command=>command.enabled).map(command=>({id:'ext:'+command.id,label:command.title,group:'Commands',run:()=>workbench.execute(command.id)})),
+    ...workbench.views().map(view=>({id:'wb:'+view.id,label:'Open '+view.title,group:'Commands',run:()=>workbench.open(view.id)})),
+    ...pageItems,
+    ...Object.entries(themes).map(([id,name])=>({id:'theme:'+id,label:'Theme: '+name,group:'Settings',run:()=>applyTheme(id)})),
+    {id:'settings:editor',label:'Settings: JSON editor font and display',group:'Settings',run:()=>openDesk('settings')},
+    {id:'help:tour',label:'Help: Take the tour',group:'Help',run:()=>runTour()},
+    {id:'help:guide',label:'Help: User guide',group:'Help',run:()=>openDesk('docs')}
   ]
-  const search=el('input',{type:'search',placeholder:'Find a command…','aria-label':'Find commands',autofocus:true})
-  const list=el('div',{class:'palette-list'})
-  const filter=()=>list.replaceChildren(...choices.filter(([label])=>label.toLocaleLowerCase('en').includes(search.value.toLocaleLowerCase('en')))
-    .map(([label,run,enabled])=>button(label,()=>{paletteOrigin=null;dialog.close();run()},{disabled:!enabled})))
-  search.addEventListener('input',filter);filter();showDialog('Command palette',search,list);search.focus()
+  const keyOf=new Map(fixed.filter(item=>item.keys).map(item=>[item.id,item.keys.replace('mod','Ctrl').replace(/\+/g,' + ')]))
+  for(const item of fixed)if(keyOf.has(item.id))item.keys=keyOf.get(item.id)
+  const sources=(query,mode)=>{
+    if(mode==='command')return fixed
+    if(!query&&mode!=='node')return fixed
+    const graph=project.graph,ids=Object.keys(graph.nodes),q=query.toLocaleLowerCase('vi'),nodes=[]
+    for(const id of ids){
+      const node=graph.nodes[id]
+      const text=node.kind==='line'?(node.speaker??'')+': '+(node.text??''):kinds[node.kind]
+      if(!q||id.toLocaleLowerCase('vi').includes(q)||text.toLocaleLowerCase('vi').includes(q)||mode==='node'&&ids.length<3000)nodes.push({id:'node:'+id,label:id,detail:text.slice(0,90),group:'Nodes',run:()=>locate(id)})
+      if(nodes.length>=400)break
+    }
+    return mode==='node'?nodes:[...fixed,...nodes]
+  }
+  quickPick({dialog:(title,...children)=>showDialog(title,...children),close:()=>{paletteOrigin=null;dialog.close()},sources,initial})
 }
 
 function wire() {
@@ -1053,7 +1179,17 @@ function wire() {
     ['replaceText','Find and replace dialogue',scriptReplace],
     ['deleteGraph','Delete selected nodes',deleteNodes,'delete','editor',()=>mode==='graph'],
     ['copyGraph','Copy nodes',copyNodes,'mod+c','editor',()=>mode==='graph'&&!window.getSelection().toString()],
-    ['pasteGraph','Paste nodes',()=>pasteNodes(),'mod+v','editor',()=>mode==='graph'&&Boolean(clipboard)]
+    ['pasteGraph','Paste nodes',()=>pasteNodes(),'mod+v','editor',()=>mode==='graph'&&Boolean(clipboard)],
+    ['addLineAfter','Add a line after the selected node',()=>insertAfter('line'),'a','editor',()=>mode==='graph'&&selected!==undefined],
+    ['addChoiceAfter','Add a choice after the selected line',()=>insertAfter('choice'),'c','editor',()=>mode==='graph'&&project.graph.nodes[selected]?.kind==='line'],
+    ['linkSelected','Link the selected node to…',linkSelected,'l','editor',()=>mode==='graph'&&selected!==undefined],
+    ['walkNext','Go to the next node',()=>walk('next'),'alt+arrowright','editor',()=>mode==='graph'&&selected!==undefined],
+    ['walkBack','Go back to the previous node',()=>walk('back'),'alt+arrowleft','editor',()=>mode==='graph'&&selected!==undefined],
+    ['walkSiblingDown','Next branch of the same choice',()=>walk('down'),'alt+arrowdown','editor',()=>mode==='graph'&&selected!==undefined],
+    ['walkSiblingUp','Previous branch of the same choice',()=>walk('up'),'alt+arrowup','editor',()=>mode==='graph'&&selected!==undefined],
+    ['editDialogue','Edit the dialogue of the selected node',()=>locate(selected,'text'),'e','editor',()=>mode==='graph'&&project.graph.nodes[selected]?.kind==='line'],
+    ['goToNode','Go to node…',()=>showPalette('#'),'mod+p','global'],
+    ['tour','Take the tour',runTour]
   ]
   for(const [id,title,run,key,context,when] of defs) {
     commands.register({id:'core.'+id,title,run,key,context,when,owner:'core'})

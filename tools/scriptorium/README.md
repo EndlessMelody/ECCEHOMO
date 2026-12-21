@@ -70,6 +70,35 @@ The **JSON** tab is a CodeMirror 6 editor for graph schema 1, set in Fira Code (
 
 CodeMirror and Fira Code are devDependencies only. `npm run vendor` copies their browser builds into `src/vendor` and `assets/fonts` with their licences, so the shipped tool still has no runtime dependency and runs under `script-src 'self'`. Vietnamese letters that Fira Code lacks (U+1EA0–1EF1) fall back to Cascadia Mono.
 
+## Studio pages
+
+Four pages in the activity bar, built on data in `project.studio` that never reaches the runtime graph.
+
+- **Writing tools** (✎): Vietnamese NFC and typography fixes, spelling against the story's own vocabulary plus a project dictionary, speaker-name variants, voice profiles, scene snippets and review comments. **Manuscript** is a view that reads the story as prose.
+- **Story structure** (⑂): route explorer, pacing timeline, ending heatmap from seeded simulated playthroughs, scenes and chapters with a map, and lint rules you can turn off.
+- **Playtest & QA** (✓): record a trace in Playtest (route + graphHash), replay it or copy a §11 bug report; coverage of what playtesters have seen; text fit against the game's dialogue box on five screens; route tests.
+- **Production** (▦): asset board with statuses (records only, `assets-empty/` stays empty), voice scripts per actor, localisation with CSV and XLIFF 1.2, and the Kickstarter demo slicer that exports a closed, valid runtime file.
+
+Route tests also run in CI:
+
+```
+npm run test:routes -- path/to/graph.json [--max-steps 5000]   # exit 1 when a test fails
+```
+
+### Keyboard
+
+| Key | In the graph |
+|---|---|
+| Ctrl K | Command palette: commands, views, themes, settings and nodes. `>` commands only, `#` nodes only |
+| Ctrl P | Go to node |
+| A / C | Add a line / a choice after the selected node (on a choice, A adds an option) |
+| L | Link the selected node to… |
+| E | Edit the dialogue |
+| Alt ← → | Previous / next node on the route |
+| Alt ↑ ↓ | Other branches of the same choice |
+
+**Split editor → JSON** puts the JSON beside the graph: the cursor selects the node on the canvas and selecting on the canvas moves the cursor. **Help → Take the tour** walks through the workspace, and the hub has a short sample story in Vietnamese and English.
+
 ## Checks
 
 ```powershell
