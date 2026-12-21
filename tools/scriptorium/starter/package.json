@@ -1,0 +1,10 @@
+{
+  "name": "scriptorium-extension-starter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test.mjs",
+    "build": "node --check extension/entry.mjs && node --check extension/manifest.mjs"
+  }
+}

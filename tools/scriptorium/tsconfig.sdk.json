@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "ES2023",
+    "module": "NodeNext",
+    "lib": ["ES2023", "DOM"]
+  },
+  "files": ["src/sdk/index.d.mts", "tests/types.contract.mts"]
+}

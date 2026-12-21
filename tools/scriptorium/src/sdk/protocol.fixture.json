@@ -1,0 +1,30 @@
+{
+  "nonCanon": true,
+  "request": {
+    "v": 1,
+    "id": "fixture:1",
+    "payload": {
+      "seed": 42119
+    }
+  },
+  "progress": {
+    "v": 1,
+    "id": "fixture:1",
+    "type": "progress",
+    "value": 0.5
+  },
+  "result": {
+    "v": 1,
+    "id": "fixture:1",
+    "type": "result",
+    "value": {
+      "status": "fixture"
+    }
+  },
+  "error": {
+    "v": 1,
+    "id": "fixture:1",
+    "type": "error",
+    "value": "Cancellation handled by host."
+  }
+}

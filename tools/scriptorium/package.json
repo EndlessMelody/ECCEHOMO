@@ -1,0 +1,24 @@
+{
+  "name": "scriptorium",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "e2e": "node tests/browser.mjs",
+    "check:types": "node scripts/typecheck-sdk.mjs",
+    "e2e:foundation": "node tests/foundation-browser.mjs",
+    "extension:create": "node scripts/extensions.mjs create",
+    "extension:dev": "node scripts/extensions.mjs dev",
+    "extension:validate": "node scripts/extensions.mjs validate",
+    "extension:test": "node scripts/extensions.mjs test",
+    "extension:package": "node scripts/extensions.mjs package",
+    "extension:starter": "node scripts/extensions.mjs starter",
+    "e2e:renaissance": "node tests/renaissance-browser.mjs",
+    "e2e:engines": "node tests/renaissance-engine.mjs",
+    "start": "node scripts/serve.mjs"
+  }
+}

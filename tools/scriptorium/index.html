@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scriptorium</title>
+<link rel="stylesheet" href="/src/style.css">
+<link rel="stylesheet" href="/src/renaissance.css">
+<script type="module" src="/src/main.mjs"></script>
+</head>
+<body>
+<header id="top">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">✥</span><div><strong>SCRIPTORIUM</strong><small>NARRATIVE STUDIO</small></div></div>
+  <div class="project-label"><button id="project" type="button">Opening project…</button><span id="save-state" role="status"></span></div>
+  <nav aria-label="Files and drafts">
+    <button id="new">New</button><button id="import">Import</button><button id="save">Save</button>
+    <button id="undo" aria-label="Undo" title="Undo">↶</button><button id="redo" aria-label="Redo" title="Redo">↷</button>
+    <button id="validate">Validate</button><button id="play">Playtest</button><button id="export" class="primary">Export</button>
+  </nav>
+</header>
+<div id="notice" role="status" hidden></div>
+<div id="workspace">
+  <nav id="desk-activity" aria-label="Workspace"></nav>
+  <aside id="outline-panel" aria-label="Outline">
+    <div class="panel-head"><h2>Outline</h2><button id="add" aria-label="Add node" title="Add node">+</button></div>
+    <div class="filters"><input id="search" type="search" placeholder="Search IDs, speakers, and dialogue…" aria-label="Find nodes"><select id="filter" aria-label="Filter by node type"><option value="">All node types</option><option value="line">Dialogue</option><option value="choice">Choice</option><option value="end">Ending</option></select></div>
+    <div id="outline"></div>
+    <div id="extension-left" hidden></div><footer id="outline-foot"></footer>
+  </aside>
+  <div class="splitter" data-side="left" role="separator" aria-orientation="vertical" aria-label="Outline width" tabindex="0"></div>
+  <main id="work"><div class="modebar"><button id="toggle-outline" class="pane-toggle" aria-label="Toggle outline">☰</button><nav id="modes" aria-label="Editor mode"></nav><button id="toggle-inspector" class="pane-toggle" aria-label="Toggle inspector">◫</button><button id="workspace-settings" class="key-button">Layout</button><button id="extension-manager" class="key-button">Extensions</button><button id="palette" class="key-button" aria-label="Command palette">Ctrl K</button></div>
+    <div id="desk-tab-row"><div id="desk-tabs"></div><div id="desk-actions"></div></div>
+    <div id="desk-breadcrumb"></div>
+    <div id="editor-desk"><div id="scene"></div><div id="desk-splitter" hidden></div><section id="split-scene" aria-label="Secondary editor" hidden></section></div>
+    <section id="desk-page" aria-label="Workspace page" hidden></section><div id="extension-center" hidden></div>
+  </main>
+  <div class="splitter" data-side="right" role="separator" aria-orientation="vertical" aria-label="Inspector width" tabindex="0"></div>
+  <aside id="inspector" aria-label="Node inspector"><div id="extension-right" hidden></div><div id="inspector-content"></div></aside>
+</div>
+<section id="diagnostics" aria-label="Diagnostics" hidden></section>
+<section id="extension-bottom" aria-label="Extension panel" hidden></section><footer id="statusbar"></footer>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "@scriptorium/extension-sdk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.mts",
+      "import": "./index.mjs"
+    },
+    "./manifest.schema.json": "./manifest.schema.json",
+    "./protocol.fixture.json": "./protocol.fixture.json"
+  }
+}
