@@ -19,6 +19,8 @@
     "extension:starter": "node scripts/extensions.mjs starter",
     "e2e:renaissance": "node tests/renaissance-browser.mjs",
     "e2e:engines": "node tests/renaissance-engine.mjs",
-    "start": "node scripts/serve.mjs"
+    "start": "node scripts/serve.mjs",
+    "e2e:stress": "node tests/stress-browser.mjs",
+    "stress:graph": "node scripts/stress-graph.mjs"
   }
 }

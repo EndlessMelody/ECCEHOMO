@@ -41,25 +41,80 @@ function guardGraph(graph) {
   }
 }
 
+// Story layout: longest-path ranks left to right, barycentric lanes for branches, and long
+// stories wrapped into bands at narrow points (usually a chapter's main line) so that the
+// whole map keeps a readable aspect ratio at 20,000+ nodes. Runs in O(nodes + edges).
+export const COLUMN = 240, ROW = 168, BAND_GAP = 260
 export function autoLayout(graph) {
-  const depths = new Map()
-  const queue = []
-  if (has(graph.nodes, graph.entry)) { depths.set(graph.entry, 0); queue.push(graph.entry) }
-  for (let i = 0; i < queue.length; i++) {
-    const from = queue[i]
-    for (const {to} of links(graph.nodes[from])) {
-      if (!has(graph.nodes, to) || depths.has(to)) continue
-      depths.set(to, depths.get(from) + 1)
-      queue.push(to)
+  const nodes = graph.nodes, ids = Object.keys(nodes)
+  const order = new Map(ids.map((id, i) => [id, i]))
+  const succ = ids.map(id => links(nodes[id]).map(link => order.get(link.to)).filter(i => i !== undefined))
+  // Iterative DFS from the entry, then from any node it cannot reach, to find back edges.
+  const state = new Uint8Array(ids.length), post = [], back = new Set()
+  const roots = has(nodes, graph.entry) ? [order.get(graph.entry), ...ids.keys()] : [...ids.keys()]
+  for (const root of roots) {
+    if (state[root]) continue
+    const stack = [[root, 0]]
+    state[root] = 1
+    while (stack.length) {
+      const frame = stack.at(-1), [v, i] = frame
+      if (i === succ[v].length) { state[v] = 2; post.push(v); stack.pop(); continue }
+      frame[1]++
+      const w = succ[v][i]
+      if (state[w] === 1) back.add(v * 4294967296 + i)
+      else if (!state[w]) { state[w] = 1; stack.push([w, 0]) }
     }
   }
-  const rows = new Map()
-  return Object.fromEntries(Object.keys(graph.nodes).map((id, index) => {
-    const depth = depths.get(id) ?? index % 5
-    const row = rows.get(depth) ?? 0
-    rows.set(depth, row + 1)
-    return [id, { x: 46 + depth * 240, y: 78 + row * 168 }]
-  }))
+  const rank = new Int32Array(ids.length)
+  const preds = ids.map(() => [])
+  for (let k = post.length - 1; k >= 0; k--) {
+    const v = post[k]
+    succ[v].forEach((w, i) => {
+      if (back.has(v * 4294967296 + i)) return
+      if (rank[v] + 1 > rank[w]) rank[w] = rank[v] + 1
+      preds[w].push(v * 8 + Math.min(i, 7))
+    })
+  }
+  let ranks = 0
+  for (const r of rank) ranks = Math.max(ranks, r + 1)
+  const byRank = Array.from({length: ranks}, () => [])
+  for (let k = post.length - 1; k >= 0; k--) byRank[rank[post[k]]].push(post[k])
+  // Lanes: order each rank by the mean lane of its parents, keeping choice options in order.
+  const lane = new Float64Array(ids.length)
+  for (const column of byRank) {
+    const key = new Map(column.map(v => {
+      const from = preds[v]
+      if (!from.length) return [v, [Infinity, order.get(ids[v])]]
+      let sum = 0
+      for (const p of from) sum += lane[Math.floor(p / 8)] + (p % 8) * .01
+      return [v, [sum / from.length, 0]]
+    }))
+    column.sort((a, b) => key.get(a)[0] - key.get(b)[0] || key.get(a)[1] - key.get(b)[1] || a - b)
+    column.forEach((v, i) => { lane[v] = i })
+  }
+  // Band width: aim for roughly 16:10 over the whole map, then snap each break to a narrow rank.
+  const mean = ids.length / Math.max(1, ranks)
+  const bandHeight = (mean * 1.4 + 1) * ROW + BAND_GAP
+  const target = ranks <= 48 ? ranks : Math.max(24, Math.round(Math.sqrt(1.6 * bandHeight * ranks / COLUMN)))
+  const breaks = [0]
+  while (breaks.at(-1) + target < ranks) {
+    const from = breaks.at(-1), lo = from + Math.round(target * .8), hi = Math.min(ranks - 1, from + Math.round(target * 1.2))
+    let best = from + target
+    for (let r = lo; r <= hi; r++) if (byRank[r].length < byRank[best].length) best = r
+    breaks.push(best)
+  }
+  breaks.push(ranks)
+  const result = {}
+  let top = 78
+  for (let b = 0; b + 1 < breaks.length; b++) {
+    let tallest = 1
+    for (let r = breaks[b]; r < breaks[b + 1]; r++) {
+      tallest = Math.max(tallest, byRank[r].length)
+      for (const v of byRank[r]) result[ids[v]] = { x: 46 + (r - breaks[b]) * COLUMN, y: top + lane[v] * ROW }
+    }
+    top += tallest * ROW + BAND_GAP
+  }
+  return Object.fromEntries(ids.map(id => [id, result[id]]))
 }
 
 export function makeProject(graph, title, original = null, demo = false) {
@@ -89,7 +144,7 @@ export function importProject(text, name) {
   guardGraph(input.graph)
   if (typeof input.title !== 'string' || !isRecord(input.layout) || !isRecord(input.notes) ||
       !isRecord(input.viewport) || !Array.isArray(input.editorial) || !Array.isArray(input.checkpoints)) throw Error('The project is missing layout or notes data.')
-  if (![input.viewport.x, input.viewport.y, input.viewport.zoom].every(Number.isFinite) || input.viewport.zoom < 0.08 || input.viewport.zoom > 2) throw Error('Invalid viewport.')
+  if (![input.viewport.x, input.viewport.y, input.viewport.zoom].every(Number.isFinite) || input.viewport.zoom < 0.01 || input.viewport.zoom > 2) throw Error('Invalid viewport.')
   for (const position of Object.values(input.layout)) {
     if (!isRecord(position) || ![position.x, position.y].every(Number.isFinite)) throw Error('Invalid node position.')
   }

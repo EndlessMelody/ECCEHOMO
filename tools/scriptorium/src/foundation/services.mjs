@@ -76,17 +76,42 @@ export function createPreferences(storage=globalThis.localStorage) {
   } catch {
     try {if(raw)storage?.setItem(key+':backup',raw)} catch { /* Draft storage is independent. */ }
   }
+  const written=new Map()
   function persist(){try {storage?.setItem(key,JSON.stringify(state));return true}catch{return false}}
   return {
     disabled:()=>state.disabled.slice(),
     setDisabled(ids){state.disabled=[...new Set(ids)];return persist()},
     lowEffects:()=>state.lowEffects,
     setLowEffects(value){state.lowEffects=Boolean(value);return persist()},
-    geometry(id){return own(state.projects,id)?state.projects[id]:null},
+    // Geometry lives in its own keys so a 20,000-node layout is not re-serialised with every
+    // preference, and a pan writes only the small viewport record.
+    geometry(id){
+      try {
+        const view=storage?.getItem(key+':view:'+id), layout=storage?.getItem(key+':layout:'+id)
+        if(view&&layout)return {viewport:JSON.parse(view),layout:JSON.parse(layout)}
+      } catch { /* Fall back to the legacy record. */ }
+      return own(state.projects,id)?state.projects[id]:null
+    },
     setGeometry(id,geometry){
-      if(Object.keys(state.projects).length>=10&&!own(state.projects,id))delete state.projects[Object.keys(state.projects)[0]]
-      state.projects[id]=geometry
-      return persist()
+      if(!storage)return false
+      try {
+        if(written.get(id)!==geometry.layout) {
+          storage.setItem(key+':layout:'+id,JSON.stringify(geometry.layout))
+          written.set(id,geometry.layout)
+        }
+        storage.setItem(key+':view:'+id,JSON.stringify(geometry.viewport))
+      } catch {return false}
+      const recent=(Array.isArray(state.geometry)?state.geometry:[]).filter(item=>item!==id)
+      recent.push(id)
+      while(recent.length>10) {
+        const old=recent.shift()
+        try {storage.removeItem(key+':layout:'+old);storage.removeItem(key+':view:'+old)} catch { /* Best effort. */ }
+        written.delete(old)
+      }
+      const changed=own(state.projects,id)||String(state.geometry)!==String(recent)
+      if(own(state.projects,id))delete state.projects[id]
+      state.geometry=recent
+      return changed?persist():true
     },
     get(owner,name){return own(state.modules,owner)&&own(state.modules[owner],name)?checkedJSON(state.modules[owner][name]):null},
     set(owner,name,value){

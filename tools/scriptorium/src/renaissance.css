@@ -124,3 +124,23 @@ button[aria-pressed=true],.modebar nav button[aria-pressed=true] {background:var
   #desk-breadcrumb {display:none}
   #desk-tab-row button {padding-block:3px}
 }
+
+/* Large-graph surface (canvas levels of detail, virtual outline). */
+.graph-layer {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.canvas-surface[data-level=overview],.canvas-surface[data-level=scene] {background-image:none}
+.canvas-surface[data-level=detail] .graph-layer {display:none}
+.minimap-wrap {position:absolute;bottom:14px;right:14px;width:196px;height:124px;padding:6px;background:var(--panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow)}
+.minimap-wrap .minimap,.minimap-wrap .minimap-layer {position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);padding:0;border:0;background:transparent;border-radius:0}
+.minimap-wrap .minimap {cursor:crosshair}
+.minimap-wrap .minimap-layer {pointer-events:none}
+.minimap-wrap .minimap rect.mini-selected {fill:var(--rose)}
+.minimap-wrap .minimap .mini-view {fill:color-mix(in srgb,var(--focus) 14%,transparent);stroke:var(--focus);stroke-width:1.5}
+.canvas-hud {position:absolute;left:12px;bottom:12px;padding:4px 9px;border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--muted);font:11px ui-monospace,Consolas,monospace;pointer-events:none;box-shadow:var(--shadow)}
+.lod-switch {display:inline-flex;margin-left:4px;padding-left:6px;border-left:1px solid var(--border);gap:2px}
+.lod-switch button[aria-pressed=true] {background:var(--rose-bg);border-color:var(--rose);color:var(--ink)}
+.arrow-head {fill:var(--graph-line)}
+.wire.wrapped {stroke-dasharray:4 4}
+.node-card.has-error {border-color:var(--error);box-shadow:0 0 0 1px var(--error),var(--shadow)}
+.outline-virtual {position:relative;min-height:0}
+.outline-virtual .outline-item {position:absolute;left:0;right:0;width:auto;height:48px;min-height:0}
+@media (max-width:760px) {.minimap-wrap {width:130px;height:84px}.canvas-hud {display:none}.lod-switch {display:none}}

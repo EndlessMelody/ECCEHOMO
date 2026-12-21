@@ -1,6 +1,7 @@
 import {el,button,kinds,shortText,download,safeName} from './ui.mjs'
 import {autoLayout,has,importProject,links,makeProject,newNode,parseUnique,renameNode,runtimeText} from './domain/project.mjs'
 import {validate} from './domain/validate.mjs'
+import {createDraft} from './domain/draft.mjs'
 import {mountCanvas} from './graph/canvas.mjs'
 import {writingFields,incomingLinks,assetUses} from './writing/fields.mjs'
 import {mountPreview,validTrail} from './preview/index.mjs'
@@ -26,6 +27,8 @@ let library, current, revision = 0, busy = false, dirty = false, conflict = fals
 let savePending
 let timer, validationTimer, dirtySince, group, retainedDraft, outlineCache
 let undo = [], redo = []
+const OUTLINE_ROW=52
+let outlineRows=[], outlineWindow, outlineFrame
 let contentVersion=0, workspaceId, layoutTimer, workbench, paletteOrigin
 const searchableNodes=new WeakMap()
 let deskPage, pageCleanup, pageSequence=0, switching=false, splitDirection='none'
@@ -243,7 +246,7 @@ function restoreGeometry(next) {
   const data=preferences.geometry(next.studioId)
   if(!data || !data.layout || !data.viewport)return next
   const {x,y,zoom}=data.viewport
-  if(![x,y,zoom].every(Number.isFinite)||zoom<.08||zoom>2)return next
+  if(![x,y,zoom].every(Number.isFinite)||zoom<.01||zoom>2)return next
   const positions=Object.entries(data.layout).filter(([id,p])=>has(next.graph.nodes,id)&&Number.isFinite(p?.x)&&Number.isFinite(p?.y))
   return {...next,viewport:{x,y,zoom},layout:{...next.layout,...Object.fromEntries(positions)}}
 }
@@ -430,10 +433,10 @@ function showRecovery(focusField) {
 function remember(content=true) {undo.push({project,content});if(undo.length>80)undo.shift();redo=[]}
 function edit(action,content=true) {
   if(switching)return false
-  const draft=structuredClone(project)
-  try {action(draft)} catch(error) {notice(error.message);return false}
+  const cow=createDraft(project)
+  try {action(cow.draft)} catch(error) {notice(error.message);return false}
   remember(content)
-  project=draft
+  project=cow.finish()
   group=null
   if(content)changed()
   else {saveGeometry();draw()}
@@ -509,6 +512,7 @@ function choose(id,multi=false,center=false) {
   if(!deskPage&&mode==='script')recordDesk('script',id,true)
   else if(!deskPage&&mode==='graph'&&!multi)desk.visit({...descriptor('graph'),node:id},{activate:false})
   drawSelection(center?id:undefined)
+  if(!outlineFocused)revealOutline(id)
   if (outlineFocused) [...outline.querySelectorAll('[data-outline]')].find(item=>item.dataset.outline===id)?.focus({preventScroll:true})
   if (canvasFocused) [...scene.querySelectorAll('[data-node]')].find(item=>item.dataset.node===id)?.querySelector('.node-pick')?.focus({preventScroll:true})
 }
@@ -629,6 +633,36 @@ function searchableNode(id,node) {
   }
   return entry.text
 }
+function paintOutlineWindow(force=false) {
+  const list=outline.querySelector('.outline-virtual')
+  if(!list)return
+  const top=Math.max(0,Math.floor((outline.scrollTop-list.offsetTop)/OUTLINE_ROW)-6)
+  const end=Math.min(outlineRows.length,top+Math.ceil((outline.clientHeight||600)/OUTLINE_ROW)+12)
+  if(!force&&outlineWindow?.top===top&&outlineWindow.end===end)return
+  outlineWindow={top,end}
+  const entry=project.graph.entry, focused=document.activeElement?.dataset.outline
+  const items=[]
+  for(let i=top;i<end;i++) {
+    const [id,n]=outlineRows[i], active=selection.has(id)
+    const item=button('',event=>choose(id,event.shiftKey,mode==='graph'),{class:'outline-item'+(active?' selected':''),'aria-current':active?'true':null,
+      'data-outline':id,role:'listitem','aria-posinset':i+1,'aria-setsize':outlineRows.length})
+    item.style.top=i*OUTLINE_ROW+'px'
+    item.append(el('span',{class:'kind-icon '+n.kind,text:id===entry?'◆':n.kind==='choice'?'⋔':n.kind==='end'?'◇':'≡'}),
+      el('span',{},el('strong',{text:n.kind==='line'?(n.speaker||kinds.line):kinds[n.kind]}),el('small',{text:id})))
+    items.push(item)
+  }
+  list.replaceChildren(...items)
+  if(focused)items.find(item=>item.dataset.outline===focused)?.focus({preventScroll:true})
+}
+// Bring a node's outline row into view without moving the canvas.
+function revealOutline(id) {
+  const index=outlineRows.findIndex(([key])=>key===id), list=outline.querySelector('.outline-virtual')
+  if(index<0||!list)return
+  const y=list.offsetTop+index*OUTLINE_ROW
+  if(y<outline.scrollTop||y+OUTLINE_ROW>outline.scrollTop+outline.clientHeight)outline.scrollTop=y-outline.clientHeight/2
+  paintOutlineWindow()
+}
+outline.addEventListener('scroll',()=>{if(!outlineFrame)outlineFrame=requestAnimationFrame(()=>{outlineFrame=0;paintOutlineWindow()})},{passive:true})
 function renderOutline() {
   const q=by('search').value.toLocaleLowerCase('en').normalize('NFC'), type=by('filter').value
   const graph=project.graph
@@ -644,20 +678,17 @@ function renderOutline() {
   outlineCache={nodes:graph.nodes,q,type,demo:project.demo,project}
   const all=Object.entries(graph.nodes), visible=all.filter(([id,n])=>(!type||n.kind===type)&&(!q||searchableNode(id,n).includes(q)))
   const previousTop=outline.scrollTop
-  outline.replaceChildren(el('div',{class:'outline-group',text:project.demo?'Sample · Non-canon':'Project scenes'}),
-    ...visible.slice(0,300).map(([id,n])=>button('',event=>choose(id,event.shiftKey,mode==='graph'),{class:'outline-item '+(selection.has(id)?'selected':''),'aria-current':selection.has(id)?'true':null,
-      'data-outline':id})))
-  for (let i=0;i<Math.min(300,visible.length);i++) {
-    const [id,n]=visible[i], item=outline.children[i+1]
-    item.append(el('span',{class:'kind-icon '+n.kind,text:id===graph.entry?'◆':n.kind==='choice'?'⋔':n.kind==='end'?'◇':'≡'}),
-      el('span',{},el('strong',{text:n.kind==='line'?(n.speaker||kinds.line):kinds[n.kind]}),el('small',{text:id})))
-  }
+  // Every matching node is listed. Only the rows in view exist in the DOM.
+  outlineRows=visible;outlineWindow=undefined
+  const list=el('div',{class:'outline-virtual',role:'list','aria-label':visible.length+' nodes'})
+  list.style.height=visible.length*OUTLINE_ROW+'px'
+  outline.replaceChildren(el('div',{class:'outline-group',text:project.demo?'Sample · Non-canon':'Project scenes'}),list)
   if(q)for(const hit of searchSidecars(project,q)){
     outline.append(button(hit.label+' · '+(hit.detail??'').slice(0,64),()=>locate(hit.node),{class:'outline-item sidecar-hit',disabled:!has(project.graph.nodes,hit.node)}))
   }
-  if(visible.length>300)outline.append(paragraphs('Showing the first 300 nodes. Search to find other nodes.'))
   if(!visible.length)outline.append(paragraphs('No matching nodes.'))
   outline.scrollTop=previousTop
+  paintOutlineWindow(true)
   by('outline-foot').textContent=visible.length+' / '+all.length+' nodes'
 }
 function renderInspector() {
@@ -699,7 +730,7 @@ function renderInspector() {
 function renderDiagnostics() {
   const errors=errorCount(), warnings=result.issues.length-errors
   const box=by('diagnostics')
-  const count=result.count===null?(result.cyclic&&errors===0?'Unlimited':'Unknown'):result.count.toLocaleString('en-US')
+  const count=result.count===null?(result.cyclic&&errors===0?'Unlimited':'Unknown'):formatCount(result.count)
   if (!box.hidden) {
     box.replaceChildren(el('div',{class:'panel-head'},el('h2',{text:'Graph diagnostics',tabindex:'-1'}),
       button('Close',()=>{box.hidden=true;renderDiagnostics();by('statusbar').querySelector('button')?.focus()})),
@@ -766,6 +797,13 @@ function renderEditorial() {
   }
   stack.append(renderFacts(project,edit,selected))
   scene.replaceChildren(stack)
+}
+// Route counts grow exponentially with choices. Keep the status bar to one readable line.
+function formatCount(value) {
+  const digits=value.toString()
+  if(digits.length<=15)return value.toLocaleString('en-US')
+  const superscript=String(digits.length-1).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d])
+  return digits[0]+'.'+digits.slice(1,3)+' × 10'+superscript
 }
 function graphErrors() {
   return new Set(result.issues.filter(issue=>issue.severity==='error').map(issue=>issue.node))

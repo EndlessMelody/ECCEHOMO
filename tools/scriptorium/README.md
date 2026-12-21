@@ -20,6 +20,26 @@ Open [http://127.0.0.1:5187](http://127.0.0.1:5187). The server exits if the sel
 - **Save** commits the draft to IndexedDB. Edits autosave after a bounded debounce. Click the project name for the previous version, storage recovery and project settings. On a conflict, save a portable copy of the local changes before loading the other tab's committed draft if both versions are needed.
 - **Export** offers the full portable project and the engine graph. The full project preserves notes, layout, camera, checkpoints and editorial rules. Runtime export requires zero errors. An unchanged imported graph can be downloaded with its original UTF-8 byte stream, including its BOM.
 
+## Large stories (20,000+ nodes)
+
+The graph has three levels of detail, switched by zoom or by **Overview · Scenes · Cards** in the graph toolbar:
+
+- **Overview** draws the whole story on one screen. A click selects a node, a double-click opens it as a card, and dragging always pans.
+- **Scenes** draws cards with kind, speaker and a speaker-coloured stripe. You can drag cards to move them.
+- **Cards** shows the editable cards with ports for connecting.
+
+All levels share a spatial index, so only what is on screen is drawn. **Auto layout** reads the story left to right and wraps long stories into bands at a chapter's main line. Dashed stubs mark the links that continue on the next band. The outline lists every node with a virtual list. Edits use copy-on-write drafts, so undo stores only the nodes that an edit touched.
+
+Keyboard on the graph: arrows pan, `+`/`-` zoom, `0` fits the story, `F` fits the selection. Wheel zooms around the pointer and Shift+wheel pans sideways.
+
+```powershell
+npm run stress:graph -- 20000          # writes artifacts/stress-20000.graph.json (game schema 1)
+$env:SCRIPTORIUM_REFERENCE_DEPS = '<folder whose node_modules has playwright>'
+npm run e2e:stress                     # SCRIPTORIUM_STRESS_NODES overrides the size
+```
+
+`e2e:stress` imports the graph through the real Import dialog in headless Chromium. It drives pointer, wheel and keyboard input at the densest zoom of each level and fails if any budget is exceeded. The budgets are open < 4 s, fit < 250 ms, frame p95 < 50 ms, select p95 < 120 ms, typing p95 < 16 ms, add node and undo < 500 ms, and heap < 600 MB. It writes `stress.json` and screenshots to `artifacts/stress-*`. With `SCRIPTORIUM_REFERENCE_REPO` set, `npm test` also parses the 20,000-node graph with the game's pinned runtime parser.
+
 ## Checks
 
 ```powershell
