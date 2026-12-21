@@ -119,7 +119,47 @@ export function autoLayout(graph) {
 
 export function makeProject(graph, title, original = null, demo = false) {
   return { project: 'scriptorium', version: 1, title, graph, layout: autoLayout(graph),
-    viewport: { x: 0, y: 0, zoom: 1 }, notes: {}, editorial: [], checkpoints: [], facts: [], original, demo }
+    viewport: { x: 0, y: 0, zoom: 1 }, notes: {}, editorial: [], checkpoints: [], facts: [], original, demo, studio: studioDefaults() }
+}
+
+// Studio data: review, production and QA records that belong to the Scriptorium project only.
+// None of it reaches the runtime graph. Older projects without it get the defaults.
+export const studioDefaults = () => ({comments: [], dictionary: [], scenes: [], lint: {disabled: [], maxChars: 220},
+  assets: {}, translations: {}, demoCut: null, traces: [], fit: {maxLines: 3}})
+const text = (value, max) => typeof value === 'string' && value.length <= max
+export function sanitizeStudio(input) {
+  const out = studioDefaults()
+  if (!isRecord(input)) return out
+  if (Array.isArray(input.comments)) out.comments = input.comments.filter(c => isRecord(c) && text(c.id, 80) && text(c.node, 128) &&
+    text(c.body, 4000) && text(c.author ?? '', 80) && text(c.at ?? '', 40) && (c.parent === undefined || text(c.parent, 80)))
+    .slice(0, 5000).map(c => ({id: c.id, node: c.node, body: c.body, author: c.author ?? '', at: c.at ?? '', resolved: c.resolved === true,
+      ...(c.parent ? {parent: c.parent} : {}), ...(text(c.suggestion ?? null, 4000) ? {suggestion: c.suggestion} : {})}))
+  if (Array.isArray(input.dictionary)) out.dictionary = [...new Set(input.dictionary.filter(w => text(w, 80) && w.trim()))].slice(0, 5000)
+  if (Array.isArray(input.scenes)) out.scenes = input.scenes.filter(s => isRecord(s) && text(s.id, 80) && text(s.name, 120) &&
+    ['draft', 'revised', 'locked'].includes(s.status) && Array.isArray(s.nodes) && s.nodes.every(n => text(n, 128)))
+    .slice(0, 2000).map(s => ({id: s.id, name: s.name, status: s.status, nodes: s.nodes.slice(0, 50000)}))
+  if (isRecord(input.lint)) {
+    if (Array.isArray(input.lint.disabled)) out.lint.disabled = input.lint.disabled.filter(id => text(id, 60)).slice(0, 100)
+    if (Number.isInteger(input.lint.maxChars) && input.lint.maxChars >= 40 && input.lint.maxChars <= 2000) out.lint.maxChars = input.lint.maxChars
+  }
+  if (isRecord(input.assets)) for (const [id, row] of Object.entries(input.assets).slice(0, 20000))
+    if (text(id, 256) && isRecord(row) && ['missing', 'brief', 'commissioned', 'delivered'].includes(row.status))
+      Object.defineProperty(out.assets, id, {value: {status: row.status, note: text(row.note ?? '', 2000) ? row.note ?? '' : ''}, enumerable: true, writable: true, configurable: true})
+  if (isRecord(input.translations)) for (const [lang, table] of Object.entries(input.translations).slice(0, 20)) {
+    if (!/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/.test(lang) || !isRecord(table)) continue
+    const clean = {}
+    for (const [key, value] of Object.entries(table).slice(0, 200000)) if (text(key, 300) && text(value, 4000))
+      Object.defineProperty(clean, key, {value, enumerable: true, writable: true, configurable: true})
+    out.translations[lang] = clean
+  }
+  if (Array.isArray(input.demoCut) && input.demoCut.every(n => text(n, 128))) out.demoCut = input.demoCut.slice(0, 200000)
+  if (Array.isArray(input.traces)) out.traces = input.traces.filter(t => isRecord(t) && text(t.id, 80) && text(t.name, 200) &&
+    text(t.graphHash, 128) && text(t.at, 40) && Array.isArray(t.steps) && t.steps.length <= 20000 &&
+    t.steps.every(step => isRecord(step) && text(step.id, 128) && (step.via === undefined || text(step.via, 128))))
+    .slice(0, 500).map(t => ({id: t.id, name: t.name, graphHash: t.graphHash, at: t.at, steps: t.steps.map(s => s.via === undefined ? {id: s.id} : {id: s.id, via: s.via}),
+      ...(text(t.note ?? null, 4000) ? {note: t.note} : {})}))
+  if (isRecord(input.fit) && Number.isInteger(input.fit.maxLines) && input.fit.maxLines >= 1 && input.fit.maxLines <= 8) out.fit.maxLines = input.fit.maxLines
+  return out
 }
 
 // Only translate known legacy enum values. Names, dialogue, notes and IDs are project content.
@@ -167,6 +207,7 @@ export function importProject(text, name) {
     !['Inventory','Knowledge'].includes(rule.kind) || !['Set present','Set absent','Require present','Require absent'].includes(rule.action) ||
     rule.subject.length>120 || rule.fact.length>120))) throw Error('Invalid project condition rules.')
   if (input.original !== null && typeof input.original !== 'string') throw Error('The original file in this project is invalid.')
+  input.studio = sanitizeStudio(input.studio)
   return input
 }
 
@@ -186,6 +227,12 @@ export function renameNode(project, from, to) {
   }
   for (const item of [...project.editorial,...(project.facts??[])]) if (item.node === from) item.node = to
   for (const checkpoint of project.checkpoints) for (const step of checkpoint.trail) if (step.id === from) step.id = to
+  const studio = project.studio
+  if (studio) {
+    for (const comment of studio.comments) if (comment.node === from) comment.node = to
+    for (const scene of studio.scenes) scene.nodes = scene.nodes.map(id => id === from ? to : id)
+    if (studio.demoCut) studio.demoCut = studio.demoCut.map(id => id === from ? to : id)
+  }
 }
 
 export function newNode(kind) {

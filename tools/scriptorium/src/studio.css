@@ -265,3 +265,67 @@ dialog::backdrop {background:color-mix(in srgb,var(--abyss) 55%,#0000004d)}
   font-family:"Fira Code","Cascadia Mono",Consolas,ui-monospace,monospace;color:var(--ink)}
 .appearance-row input[type=checkbox] {justify-self:start;width:18px;height:18px;accent-color:var(--rose)}
 .code-hint {display:block;font-size:12px;margin-top:1px}
+
+/* ---------- Studio pages (Writing tools, Story structure, Playtest & QA, Production) ---------- */
+.studio-page {max-width:1180px}
+.studio-contents {position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:6px;padding:8px 0;background:var(--base)}
+.studio-contents button {font:inherit;font-size:12.5px;padding:4px 12px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--ink);cursor:pointer}
+.studio-contents button:hover {border-color:var(--rose)}
+.studio-panel {scroll-margin-top:56px}
+.studio-panel h3 {margin:16px 0 6px;font-size:14px}
+.studio-stats {display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}
+.studio-stat {display:grid;min-width:120px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--rose) 7%,var(--panel));border:1px solid var(--border)}
+.studio-stat strong {font-size:22px;line-height:1.1;color:var(--ink)}
+.studio-stat span {font-size:12.5px;color:var(--muted)}
+.studio-stat small {font-size:11.5px}
+.studio-table-wrap {overflow:auto;max-height:520px;border:1px solid var(--border);border-radius:10px}
+.studio-table {width:100%;border-collapse:collapse;font-size:13px}
+.studio-table th {position:sticky;top:0;background:var(--panel);text-align:left;font-weight:600;padding:6px 10px;border-bottom:1px solid var(--border);z-index:1}
+.studio-table td {padding:5px 10px;border-bottom:1px solid color-mix(in srgb,var(--border) 55%,transparent);vertical-align:top}
+.studio-table td button {font:inherit;font-size:12px;padding:2px 8px;margin:1px 4px 1px 0;border-radius:6px;border:1px solid var(--border);background:var(--panel);color:var(--ink);cursor:pointer}
+.studio-table td button:hover {border-color:var(--rose)}
+.studio-table tr:hover td {background:color-mix(in srgb,var(--rose) 5%,transparent)}
+.studio-chips {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.studio-chip {display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12.5px;background:color-mix(in srgb,var(--gold) 14%,var(--panel));border:1px solid var(--border);color:var(--ink)}
+.studio-chip.toggle {cursor:pointer}
+.studio-chip.good {background:color-mix(in srgb,var(--good) 16%,var(--panel))}
+.studio-chip.bad {background:color-mix(in srgb,var(--error) 16%,var(--panel))}
+.studio-chip.warn {background:color-mix(in srgb,var(--gold) 24%,var(--panel))}
+.studio-chip button {border:0;background:none;color:var(--muted);cursor:pointer;padding:0 0 0 2px}
+.studio-inline {display:flex;gap:6px;align-items:center;margin:6px 0}
+.studio-inline input:not([type=checkbox]), .studio-inline select {flex:1;min-width:0}
+.studio-cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.studio-card {padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--panel)}
+.studio-card h3 {margin:0 0 4px}
+.studio-card details button {display:block;margin:4px 0;font:inherit;font-size:12px;text-align:left;border:0;background:none;color:var(--rose);cursor:pointer}
+.studio-empty {padding:10px 0}
+.studio-working::after {content:"";display:inline-block;width:10px;height:10px;margin-left:8px;border-radius:50%;border:2px solid var(--rose);border-right-color:transparent;animation:studio-spin .8s linear infinite}
+@keyframes studio-spin {to {transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce) {.studio-working::after {animation:none}}
+
+.studio-review .studio-comment {margin:6px 0;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:color-mix(in srgb,var(--gold) 6%,var(--panel))}
+.studio-review .studio-comment.resolved {opacity:.6}
+.studio-review .studio-comment header {display:flex;justify-content:space-between;gap:8px}
+.studio-review .studio-comment p {margin:4px 0}
+.studio-suggestion {margin:6px 0;padding:6px 10px;border-left:3px solid var(--good);background:color-mix(in srgb,var(--good) 8%,transparent);font-style:italic}
+.studio-reply {font-size:13px;margin:4px 0 0 10px}
+.studio-review > textarea {width:100%;margin-top:6px}
+
+.manuscript-view {max-width:860px;margin:0 auto}
+.manuscript {font-family:var(--read-font,Georgia,"Times New Roman",serif);font-size:var(--read-size,17px);line-height:1.7;padding:8px 0 80px}
+.ms-line {display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:6px 10px;border-radius:10px;margin:2px 0}
+.ms-line.current {background:color-mix(in srgb,var(--rose) 9%,transparent)}
+.ms-line:hover .ms-id {opacity:1}
+.ms-speaker {grid-column:1;justify-self:start;font:600 12.5px/1.4 var(--font,system-ui);letter-spacing:.08em;text-transform:uppercase;border:0;background:none;color:var(--ink);
+  padding:0;cursor:pointer;border-bottom:2px solid var(--speaker,var(--rose))}
+.ms-text {grid-column:1;width:100%;resize:none;overflow:hidden;border:0;background:transparent;color:var(--ink);font:inherit;padding:2px 0;outline:none}
+.ms-text:focus {box-shadow:inset 0 -1px 0 var(--rose)}
+.narration .ms-text {font-style:italic;color:color-mix(in srgb,var(--ink) 80%,var(--muted))}
+.ms-id {grid-column:2;grid-row:1 / span 2;align-self:start;opacity:0;font:11px "Fira Code","Cascadia Mono",monospace;color:var(--muted);border:0;background:none;cursor:pointer}
+.ms-choice {margin:14px 0;padding:10px 14px;border-left:3px solid var(--edge-choice);background:color-mix(in srgb,var(--edge-choice) 7%,transparent);border-radius:0 10px 10px 0}
+.ms-choice h3 {margin:0 0 4px;font:600 12.5px var(--font,system-ui);color:var(--muted)}
+.ms-choice ol {margin:0;padding-left:22px}
+.ms-choice button {font:inherit;border:0;background:none;color:var(--ink);cursor:pointer;padding:2px 0;text-align:left}
+.ms-choice li.chosen button {font-weight:600;color:var(--rose)}
+.ms-end {margin:18px 0;text-align:center;color:var(--edge-end)}
+.ms-note {color:var(--muted);font-style:italic}

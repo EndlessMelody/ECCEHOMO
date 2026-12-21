@@ -2,13 +2,16 @@ const editorViews = [
   {id:'graph',label:'Graph',kind:'graph',icon:'◇'},
   {id:'script',label:'Script',kind:'script',icon:'¶'},
   {id:'json',label:'JSON',kind:'json',icon:'{}'},
+  {id:'manuscript',label:'Manuscript',kind:'manuscript',icon:'❡'},
   {id:'preview',label:'Playtest',kind:'preview',icon:'▷'},
   {id:'editorial',label:'Editorial',kind:'editorial',icon:'▤'},
   {id:'assets',label:'Assets',kind:'assets',icon:'▧'}
 ]
-const kinds = new Set([...editorViews.map(view=>view.kind),'hub','extensions','developer','settings','gallery','docs'])
-const pageTitles = {hub:'Project Hub',extensions:'Extension Manager',developer:'Developer tools',settings:'Appearance',gallery:'Component gallery',docs:'User guide'}
-const pages = new Set(['hub','extensions','developer','settings','gallery','docs'])
+const studioPages = ['tools','story','qa','production']
+const kinds = new Set([...editorViews.map(view=>view.kind),'hub','extensions','developer','settings','gallery','docs',...studioPages])
+const pageTitles = {hub:'Project Hub',extensions:'Extension Manager',developer:'Developer tools',settings:'Appearance',gallery:'Component gallery',docs:'User guide',
+  tools:'Writing tools',story:'Story structure',qa:'Playtest & QA',production:'Production'}
+const pages = new Set(['hub','extensions','developer','settings','gallery','docs',...studioPages])
 const limits = {tabs:24,history:80,recent:16}
 const storagePrefix = 'eccehomo:scriptorium:v1:desk:'
 const bounded = (value,max) => typeof value==='string' && value.trim() && value.length<=max

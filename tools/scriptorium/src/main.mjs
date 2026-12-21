@@ -1,6 +1,9 @@
 import {el,button,kinds,shortText,download,safeName} from './ui.mjs'
-import {autoLayout,has,importProject,links,makeProject,newNode,parseUnique,renameNode,runtimeText} from './domain/project.mjs'
+import {autoLayout,has,importProject,links,makeProject,newNode,parseUnique,renameNode,runtimeText,sanitizeStudio} from './domain/project.mjs'
 import {applyFix} from './code/language.mjs'
+import {mountWritingTools,commentSection,renderManuscript,buildSnippet} from './studio/writing-ui.mjs'
+import {snippets as snippetList} from './studio/writing.mjs'
+import {speakerColor} from './graph/canvas.mjs'
 import {validate} from './domain/validate.mjs'
 import {createDraft} from './domain/draft.mjs'
 import {mountCanvas} from './graph/canvas.mjs'
@@ -85,12 +88,16 @@ const activities=[
   {id:'graph',kind:'graph',label:'Project graph',icon:'◇'},
   {id:'script',kind:'script',label:'Writing',icon:'≡'},
   {id:'editorial',kind:'editorial',label:'Characters',icon:'♙'},
+  {id:'tools',kind:'tools',label:'Writing tools',icon:'✎'},
+  {id:'story',kind:'story',label:'Story structure',icon:'⑂'},
+  {id:'qa',kind:'qa',label:'Playtest & QA',icon:'✓'},
+  {id:'production',kind:'production',label:'Production',icon:'▦'},
   {id:'extensions',kind:'extensions',label:'Extension Manager',icon:'⊞'},
   {id:'developer',kind:'developer',label:'Developer tools',icon:'>_'},
   {id:'settings',kind:'settings',label:'Appearance',icon:'⚙'}
 ]
 const desk=createDesk({by,el,button,activities,select:selectDesk,split:setSplit,reset:()=>workspaceLayout.configure(),notify:notice})
-const pageKinds=new Set(['hub','extensions','developer','settings','gallery','docs'])
+const pageKinds=new Set(['hub','extensions','developer','settings','gallery','docs','tools','story','qa','production'])
 
 function setSplit(direction,ratio=50) {
   splitDirection=direction
@@ -164,7 +171,8 @@ async function showDeskPage(kind) {
       recent:()=>library?.listProjects()??[],open:id=>id?switchProject(id):switchMode('graph'),
       create:(id,title)=>switchProject(null,fromTemplate(id,title)),importFile:()=>by('file').click(),
       recover:showRecovery,settings:showRecovery,extensions:()=>openDesk('extensions'),docs:()=>openDesk('docs')})
-  } else if(kind==='settings') mountSettings(pane,{preset:workspaceLayout.configure,reset:()=>desk.reset(),gallery:()=>openDesk('gallery')})
+  } else if(kind==='tools') pageCleanup=mountWritingTools(pane,studioCtx)
+  else if(kind==='settings') mountSettings(pane,{preset:workspaceLayout.configure,reset:()=>desk.reset(),gallery:()=>openDesk('gallery')})
   else if(kind==='gallery') mountGallery(pane,{dialog:showDialog,notify:notice})
   else if(kind==='docs') {
     pane.replaceChildren(el('section',{class:'ren-page'},el('header',{class:'ren-page-head'},el('h1',{text:'User guide'})),
@@ -221,6 +229,8 @@ async function switchProject(id,template) {
 }
 
 function identify(next,create=false) {
+  // Projects saved before studio data existed (or restored from storage) get sanitized defaults.
+  if(!next.studio||next.studio.fit===undefined)next={...next,studio:sanitizeStudio(next.studio)}
   if(typeof next.studioId==='string'&&/^[a-zA-Z0-9:_-]{1,100}$/.test(next.studioId))return next
   const id=create?crypto.randomUUID():next.demo?'sample-v1':'legacy-'+fingerprint({title:next.title,seed:next.graph.seed??null})
   return {...next,studioId:id}
@@ -251,7 +261,7 @@ function restoreGeometry(next) {
   const positions=Object.entries(data.layout).filter(([id,p])=>has(next.graph.nodes,id)&&Number.isFinite(p?.x)&&Number.isFinite(p?.y))
   return {...next,viewport:{x,y,zoom},layout:{...next.layout,...Object.fromEntries(positions)}}
 }
-const viewNames = {graph:'Graph',script:'Script',json:'JSON',preview:'Playtest',editorial:'Editorial',assets:'Assets'}
+const viewNames = {graph:'Graph',script:'Script',manuscript:'Manuscript',json:'JSON',preview:'Playtest',editorial:'Editorial',assets:'Assets'}
 const demoNote = 'At q0, route A leaves the key on the altar and route B keeps it. The current line works on both routes. A line saying the key is still in hand would contradict route A.'
 
 function notice(text) {
@@ -514,6 +524,7 @@ function choose(id,multi=false,center=false) {
   if(!deskPage&&mode==='script')recordDesk('script',id,true)
   else if(!deskPage&&mode==='graph'&&!multi)desk.visit({...descriptor('graph'),node:id},{activate:false})
   drawSelection(center?id:undefined)
+  window.dispatchEvent(new CustomEvent('scriptorium:selection',{detail:id}))
   if(!outlineFocused)revealOutline(id)
   if (outlineFocused) [...outline.querySelectorAll('[data-outline]')].find(item=>item.dataset.outline===id)?.focus({preventScroll:true})
   if (canvasFocused) [...scene.querySelectorAll('[data-node]')].find(item=>item.dataset.node===id)?.querySelector('.node-pick')?.focus({preventScroll:true})
@@ -545,7 +556,28 @@ function addNode(kind) {
   canvas?.center(id)
 }
 function showAdd() {
-  showDialog('Add node',el('div',{class:'button-row'},...Object.entries(kinds).map(([kind,label])=>button(label,()=>{dialog.close();addNode(kind)}))))
+  const line=selected!==undefined&&project.graph.nodes[selected]?.kind==='line'
+  showDialog('Add node',el('div',{class:'button-row'},...Object.entries(kinds).map(([kind,label])=>button(label,()=>{dialog.close();addNode(kind)}))),
+    el('h3',{text:'Snippets'}),el('p',{class:'muted',text:line?'Inserted after '+selected+'.':'Select a dialogue node to insert a snippet after it.'}),
+    el('div',{class:'button-row'},...snippetList.map(s=>button(s.label,()=>{dialog.close();insertSnippet(s.id)},{disabled:!line}))))
+}
+// Inserts a snippet after the selected dialogue node and reconnects its old target to the snippet's end.
+function insertSnippet(kind) {
+  const anchor=selected
+  if(anchor===undefined||project.graph.nodes[anchor]?.kind!=='line')return
+  const counts=new Map()
+  for(const node of Object.values(project.graph.nodes))if(node.kind==='line'&&node.speaker)counts.set(node.speaker,(counts.get(node.speaker)??0)+1)
+  const speakers=[...counts].sort((a,b)=>b[1]-a[1]).map(([name])=>name)
+  const narrator=speakers.find(name=>/^NAR$/i.test(name))??'NAR'
+  const cast=[narrator,...speakers.filter(name=>name!==narrator)]
+  const base=anchor.replace(/\.[^.]*$/,'')||anchor
+  const snippet=buildSnippet(kind,base,Object.keys(project.graph.nodes),{speakers:cast,next:project.graph.nodes[anchor].next})
+  if(edit(p=>{
+    Object.assign(p.graph.nodes,snippet.nodes)
+    p.graph.nodes[anchor].next=snippet.first
+    const origin=has(p.layout,anchor)?p.layout[anchor]:{x:0,y:0}
+    Object.keys(snippet.nodes).forEach((id,i)=>{p.layout[id]={x:origin.x+240*(1+Math.floor(i/4)),y:origin.y+(i%4)*168}})
+  })){choose(snippet.first,false,true);notice('Inserted '+Object.keys(snippet.nodes).length+' nodes after '+anchor+'.')}
 }
 function deleteNodes() {
   if (!selection.size) return
@@ -718,7 +750,7 @@ function renderInspector() {
   panel.replaceChildren(header,el('div',{class:'inspector-title'},el('div',{},el('small',{class:'node-kind',text:(entry?'◆ Start · ':'')+kinds[node.kind]}),el('h3',{text:id})),
       button('Rename',rename,{'data-field':'id'})),
     el('section',{class:'inspector-section'},writingFields({graph,id,update,live,showMedia:true})),
-    linkList,el('section',{class:'inspector-section'},el('h3',{text:'Editorial notes'}),note,
+    linkList,commentSection(studioCtx,id),el('section',{class:'inspector-section'},el('h3',{text:'Editorial notes'}),note,
       project.demo&&id==='m1.0'?el('p',{class:'continuity',text:demoNote}):null),
     el('section',{class:'inspector-section button-row'},
       button('Set as start',()=>confirmAction('Change start node','The playtest will start at '+id+'.','Set start node',()=>edit(p=>p.graph.entry=id)),{disabled:entry}),
@@ -758,6 +790,31 @@ function renderScript() {
     el('div',{class:'view-heading'},el('div',{},el('small',{text:'SCRIPT'}),el('h2',{text:selected??'Script'})),button('Find and replace',scriptReplace)))
   if(selected!==undefined&&has(graph.nodes,selected)) stack.append(writingFields({graph,id:selected,update,live}))
   scene.replaceChildren(stack)
+}
+// Studio pages and views talk to the IDE only through this object.
+const manuscriptState={start:undefined,picks:new Map(),limit:300}
+const authorKey='eccehomo:scriptorium:studio:author'
+const studioCtx={
+  project:()=>project,
+  edit:(action,content=true)=>edit(action,content),
+  live:(id,token,mutation,control)=>live(id,token,mutation,control),
+  locate:(id,field)=>locate(id,field),
+  select:id=>choose(id,false,true),
+  selected:()=>selected,
+  notice:text=>notice(text),
+  confirm:(title,text,label,action)=>confirmAction(title,text,label,action),
+  dialog:(title,...children)=>showDialog(title,...children),
+  closeDialog:()=>dialog.close(),
+  play:(start,trail)=>play(start,trail),
+  playRoute:start=>play(start),
+  redraw:()=>draw(),
+  insertSnippet:kind=>insertSnippet(kind),
+  author:()=>{try{return localStorage.getItem(authorKey)||'Writer'}catch{return 'Writer'}},
+  setAuthor:name=>{try{localStorage.setItem(authorKey,name)}catch{}},
+  speakerColor:name=>speakerColor(name,getComputedStyle(document.documentElement).getPropertyValue('--speakers').split(/\s+/).filter(Boolean)),
+  open:kind=>Object.hasOwn(viewNames,kind)?switchMode(kind):openDesk(kind),
+  runtimeText:()=>runtimeText(project),
+  filename:suffix=>filename(suffix)
 }
 // P-006: VS Code-style JSON editor. Loaded on first use; kept alive between visits so undo history,
 // folds and scroll position survive switching views.
@@ -896,6 +953,7 @@ function draw() {
   canvas?.close();canvas=undefined
   if(mode==='graph')renderGraph()
   if(mode==='script')renderScript()
+  if(mode==='manuscript')renderManuscript(scene,studioCtx,manuscriptState)
   if(mode==='json')renderJson()
   else jsonEditor?.flush()
   if(mode==='assets')renderAssets()
