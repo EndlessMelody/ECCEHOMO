@@ -2,26 +2,77 @@ import {el,button} from '../ui.mjs'
 import {details,iconButton,labelField,status} from '../ui-adapter/index.mjs'
 
 const key='eccehomo:scriptorium:renaissance:theme'
-export const themes=Object.freeze({vesper:'Vesper',parchment:'Parchment',obsidian:'Obsidian'})
+export const themes=Object.freeze({summer:'Summer sky',relief:'Pastel relief',dusk:'Island dusk',vesper:'Vesper',parchment:'Parchment',obsidian:'Obsidian'})
 export function applyTheme(value) {
-  const theme=Object.hasOwn(themes,value)?value:'vesper'
+  const theme=Object.hasOwn(themes,value)?value:'summer'
   document.documentElement.dataset.theme=theme
   try {localStorage.setItem(key,theme)} catch { /* This session still has a theme. */ }
   return theme
 }
+const prefsKey='eccehomo:scriptorium:studio:appearance'
+const defaults={density:'cozy',ui:100,read:16}
+export const densities=Object.freeze({compact:'Compact',cozy:'Cozy',comfortable:'Comfortable'})
+const swatches={
+  summer:['#fbfdff','#8fd3f4','#1b6fae','#e3a51a','#15324a'],relief:['#fffdf8','#bfeadf','#7cc8d8','#f6c9d5','#b4463f'],
+  dusk:['#101d31','#1b2e48','#4fb3bf','#f4a261','#e78fa8'],vesper:['#191722','#322a3c','#aa94b3','#e0aebe','#e4c58f'],
+  parchment:['#f8f2e8','#fff8ed','#775a7d','#803854','#684314'],obsidian:['#111319','#222732','#94a5bc','#d5a4be','#e1c38f']
+}
+const blurbs={summer:'Open sky, sea and sunflower. Light.',relief:'Mint, aqua, blush and lilac. Soft light.',dusk:'Sunset over the sea. Dark.',
+  vesper:'Original plum workspace. Dark.',parchment:'Warm paper. Light.',obsidian:'Cool neutral. Dark.'}
+function readPrefs() {
+  try {
+    const value=JSON.parse(localStorage.getItem(prefsKey)??'{}')
+    return {
+      density:Object.hasOwn(densities,value.density)?value.density:defaults.density,
+      ui:Number.isFinite(value.ui)?Math.min(125,Math.max(90,Math.round(value.ui))):defaults.ui,
+      read:Number.isFinite(value.read)?Math.min(22,Math.max(13,Math.round(value.read))):defaults.read
+    }
+  } catch {return {...defaults}}
+}
+export function applyAppearance(next={}) {
+  const prefs={...readPrefs(),...next}
+  const root=document.documentElement
+  root.dataset.density=prefs.density
+  root.style.setProperty('--ui-zoom',String(prefs.ui/100))
+  root.style.setProperty('--read-size',prefs.read+'px')
+  try {localStorage.setItem(prefsKey,JSON.stringify(prefs))} catch { /* This session keeps the values. */ }
+  return prefs
+}
 export function restoreTheme() {
   let selected
-  try {selected=localStorage.getItem(key)} catch { /* Use Vesper. */ }
+  try {selected=localStorage.getItem(key)} catch { /* Use Summer sky. */ }
+  applyAppearance()
   return applyTheme(selected)
 }
+function range(label,min,max,step,value,format,change) {
+  const input=el('input',{type:'range',min,max,step,value,'aria-label':label})
+  const out=el('output',{text:format(value)})
+  input.addEventListener('input',()=>{out.value=format(input.value);change(Number(input.value))})
+  return el('label',{class:'appearance-row'},el('span',{text:label}),input,out)
+}
 export function mountSettings(container,{preset,reset,gallery}) {
-  const select=el('select',{'aria-label':'Theme'},...Object.entries(themes).map(([id,name])=>el('option',{value:id,text:name})))
-  select.value=document.documentElement.dataset.theme
-  select.addEventListener('change',()=>applyTheme(select.value))
+  const prefs=readPrefs()
+  const cards=Object.entries(themes).map(([id,name])=>button('',()=>{
+    applyTheme(id)
+    for(const card of cards)card.setAttribute('aria-pressed',String(card.dataset.theme===id))
+  },{class:'theme-card','data-theme':id,'aria-pressed':String(document.documentElement.dataset.theme===id),'aria-label':name+' theme'}))
+  cards.forEach(card=>{
+    const id=card.dataset.theme
+    card.append(el('span',{class:'theme-swatches','aria-hidden':'true'},...swatches[id].map(color=>{const swatch=el('span');swatch.style.background=color;return swatch})),
+      el('strong',{text:themes[id]}),el('small',{class:'muted',text:blurbs[id]}))
+  })
+  const density=el('select',{'aria-label':'Density'},...Object.entries(densities).map(([id,name])=>el('option',{value:id,text:name})))
+  density.value=prefs.density
+  density.addEventListener('change',()=>applyAppearance({density:density.value}))
   container.replaceChildren(el('section',{class:'ren-page'},
     el('header',{class:'ren-page-head'},el('div',{},el('h1',{text:'Appearance'}),el('p',{class:'muted',text:'Customize the workspace on this device.'}))),
-    el('section',{class:'ren-panel'},el('h2',{text:'Theme and motion'}),
-      labelField('Theme',select),el('p',{class:'muted',text:'Motion follows your operating system accessibility settings.'})),
+    el('section',{class:'ren-panel'},el('h2',{text:'Theme'}),el('div',{class:'theme-grid',role:'group','aria-label':'Theme'},...cards),
+      el('p',{class:'muted',text:'Motion follows your operating system accessibility settings.'})),
+    el('section',{class:'ren-panel'},el('h2',{text:'Text and density'}),
+      el('label',{class:'appearance-row'},el('span',{text:'Density'}),density,el('span')),
+      range('Interface size',90,125,5,prefs.ui,value=>value+'%',value=>applyAppearance({ui:value})),
+      range('Manuscript size',13,22,1,prefs.read,value=>value+' px',value=>applyAppearance({read:value})),
+      el('p',{class:'appearance-sample',lang:'vi',text:'Tiếng chuông vọng qua mái vòm. “Nếu ta trả lại chìa khóa, ai sẽ mở cửa cho người?”'})),
     el('section',{class:'ren-panel'},el('h2',{text:'Layout'}),
       el('div',{class:'button-row'},button('Workspace layout',preset),button('Reset tabs and splits',reset),button('Component gallery',gallery)))))
 }

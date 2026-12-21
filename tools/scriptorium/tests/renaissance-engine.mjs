@@ -35,7 +35,7 @@ for(const type of ['webkit','firefox']){
     await script.evaluate(control=>control.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true,data:control.value})))
     assert.equal(await page.locator('#inspector textarea[data-field=text]').inputValue(),'Sương phủ trên bậc cửa.')
     await page.locator('[data-desk-control=rail-settings]').click()
-    await page.getByRole('combobox',{name:'Theme'}).selectOption('parchment')
+    await page.getByRole('button',{name:'Parchment theme',exact:true}).click()
     assert.equal(await page.locator('html').getAttribute('data-theme'),'parchment')
     await page.locator('[data-desk-control=rail-hub]').click()
     await page.getByRole('heading',{name:'Project Hub'}).waitFor()

@@ -22,6 +22,38 @@
   --graph-dot:#394253;--graph-line:#94a5bc;--graph-active:#e1adc5;
   --node-background:#222732;--node-choice:#302738;--node-end:#2c2b2a
 }
+/* Studio themes. Summer sky (default), Pastel relief and Island dusk take their colour mood
+   from summer visual novels: open sky, sea, sunflower and sand; mint and blush pastels; sunset over the sea.
+   Only colour and shape are borrowed: no artwork, logos or typefaces. */
+:root[data-theme=summer] {
+  color-scheme:light;
+  --abyss:#e3f1fb;--base:#f4f9fd;--panel:#fbfdff;--layer:#ffffff;--sub:#e7f3fb;--border:#b6d5ea;
+  --ink:#15324a;--muted:#46667f;--rose:#1b6fae;--rose-bg:#d6ebfa;--gold:#875800;
+  --error:#b0213b;--good:#1f6f46;--focus:#1b6fae;--accent-ink:#ffffff;--hover:#e8f4fc;
+  --graph-dot:#cde2f1;--graph-line:#6c9cc2;--graph-active:#d97a1e;
+  --node-background:#ffffff;--node-choice:#fff4d2;--node-end:#f7ecd6;--shadow:0 6px 18px #1d5a8a1c;
+  --edge-line:#2f8fd0;--edge-choice:#e3a51a;--edge-end:#b98a4e;--horizon:#8fd3f4;--top-bg:#ffffff;
+  --speakers:#2f8fd0 #e3a51a #4fa872 #e0708c #8a6fd1 #22a5a0 #d97a1e #6b8fb3
+}
+:root[data-theme=relief] {
+  color-scheme:light;
+  --abyss:#e6f5f0;--base:#fafdfc;--panel:#fffdf8;--layer:#ffffff;--sub:#edf8f4;--border:#bcded3;
+  --ink:#283444;--muted:#4f6669;--rose:#b4463f;--rose-bg:#fbe2e7;--gold:#55449a;
+  --error:#a8233a;--good:#24705a;--focus:#2f8ea3;--accent-ink:#ffffff;--hover:#eef8f4;
+  --graph-dot:#d5ebe4;--graph-line:#7ab3c0;--graph-active:#e2706a;
+  --node-background:#ffffff;--node-choice:#f3effc;--node-end:#fdedf1;--shadow:0 6px 18px #2b5a5018;
+  --edge-line:#5fbccd;--edge-choice:#a495e4;--edge-end:#ee9fb4;--horizon:#bfeadf;--top-bg:#fffdf8;
+  --speakers:#5fbccd #ee8fa8 #9d8fe0 #6cc4a1 #f0a35e #7c9fd9 #d989c9 #a7b85a
+}
+:root[data-theme=dusk] {
+  --abyss:#0b1525;--base:#101d31;--panel:#15253b;--layer:#1b2e48;--sub:#213757;--border:#2f4a6e;
+  --ink:#eef4fa;--muted:#a7bfd8;--rose:#f4a261;--rose-bg:#4a3428;--gold:#f6e7a8;
+  --error:#ffa3ac;--good:#8fd6b5;--focus:#7fd3dc;--accent-ink:#2b1404;--hover:#22385a;
+  --graph-dot:#1f3352;--graph-line:#6d92b8;--graph-active:#f4a261;
+  --node-background:#1b2e48;--node-choice:#32283d;--node-end:#2e2a2b;--shadow:0 10px 24px #02060c66;
+  --edge-line:#4fb3bf;--edge-choice:#e78fa8;--edge-end:#f6e7a8;--horizon:#f4a261;--top-bg:#15253b;
+  --speakers:#4fb3bf #f4a261 #e78fa8 #9ad08a #b7a2f0 #f6e7a8 #6fb7f0 #f08a7a
+}
 #top,.modebar,#statusbar,dialog,#diagnostics,.extension-view-host,.extension-heading {background:var(--panel);color:var(--ink)}
 #save-state,.node-kind,.player-speaker,.fields label,input::placeholder,textarea::placeholder {color:var(--muted)}
 #save-state.problem {color:var(--error)}

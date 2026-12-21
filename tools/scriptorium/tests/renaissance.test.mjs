@@ -20,7 +20,7 @@ test('all project templates are playable and keep fixture metadata outside engin
 })
 
 
-test('Vesper, Parchment and Obsidian meet 4.5:1 for representative text surfaces',async()=>{
+test('every theme meets 4.5:1 for representative text surfaces',async()=>{
   const css=await readFile(new URL('../src/renaissance.css',import.meta.url),'utf8')
   const map=body=>Object.fromEntries([...body.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6})(?![0-9a-f])/gi)].map(([,key,value])=>[key,value]))
   const base=map(css.match(/:root\s*\{([^}]+)/)[1])
@@ -29,12 +29,13 @@ test('Vesper, Parchment and Obsidian meet 4.5:1 for representative text surfaces
     return channels.map(value=>value<=.04045?value/12.92:((value+.055)/1.055)**2.4)
       .reduce((total,value,index)=>total+value*[.2126,.7152,.0722][index],0)
   }
-  for(const theme of ['vesper','parchment','obsidian']){
+  for(const theme of ['vesper','parchment','obsidian','summer','relief','dusk']){
     const variant=theme==='vesper'?{}:map(css.match(new RegExp('data-theme='+theme+'\\]\\s*\\{([^}]+)'))[1])
     const token={...base,...variant}
-    for(const [fg,bg] of [['ink','base'],['muted','panel'],['accent-ink','rose'],['ink','node-background'],['gold','panel']]){
+    for(const [fg,bg] of [['ink','base'],['muted','panel'],['accent-ink','rose'],['ink','node-background'],['gold','panel'],
+      ['ink','node-choice'],['ink','node-end'],['ink','rose-bg'],['muted','base'],['error','panel'],['ink','layer'],['muted','layer'],['gold','node-choice'],['error','layer']]){
       const pair=[luminance(token[fg]),luminance(token[bg])].sort((a,b)=>b-a)
-      assert.ok((pair[0]+.05)/(pair[1]+.05)>=4.5,theme+': '+fg+'/'+bg)
+      assert.ok((pair[0]+.05)/(pair[1]+.05)>=4.5,theme+': '+fg+'/'+bg+' '+((pair[0]+.05)/(pair[1]+.05)).toFixed(2))
     }
   }
 })

@@ -85,4 +85,6 @@ Set the reference environment variables above for these two checks. Set `SCRIPTO
 
 Use the activity rail for the project hub, graph, writing workspace, character fixture, extension manager, developer tools and appearance settings. The top mode controls retain their original editor destinations. Tabs, history, layout, focus and Zen mode are per-project preferences. Both editor surfaces share the active document.
 
+Use **Appearance** to choose a theme (Summer sky is the default, alongside Pastel relief, Island dusk, Vesper, Parchment and Obsidian), the density, and the interface and manuscript text sizes. See [Studio themes and type](docs/studio-design.md).
+
 [Design and accessibility](docs/renaissance-design.md) · [Extension author guide](docs/renaissance-author-guide.md) · [Compatibility and recovery](docs/renaissance-compatibility.md)

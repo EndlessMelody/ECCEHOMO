@@ -179,10 +179,10 @@ try {
   await cut('12-zen')
   await page.keyboard.press('Escape')
   assert.equal(await page.locator('#workspace').getAttribute('data-desk-mode'),'normal')
-  const theme=page.getByRole('combobox',{name:'Theme',exact:true})
-  for(const [key,file] of [['parchment','13-parchment'],['obsidian','14-obsidian'],['vesper','15-vesper']]){
+  const themeNames={parchment:'Parchment',obsidian:'Obsidian',vesper:'Vesper',summer:'Summer sky',relief:'Pastel relief',dusk:'Island dusk'}
+  for(const [key,file] of [['parchment','13-parchment'],['obsidian','14-obsidian'],['vesper','15-vesper'],['relief','16-relief'],['dusk','17-dusk'],['summer','18-summer']]){
     await open('settings')
-    await theme.selectOption(key)
+    await page.getByRole('button',{name:themeNames[key]+' theme',exact:true}).click()
     assert.equal(await page.locator('html').getAttribute('data-theme'),key)
     await open('graph')
     await btn('Fit graph').click()

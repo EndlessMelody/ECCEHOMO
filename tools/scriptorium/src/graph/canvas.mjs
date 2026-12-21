@@ -24,7 +24,12 @@ const CELL = 1600
 const LONG_EDGE = 2600
 
 const hues = new Map()
-export function speakerColor(name = '') {
+export function speakerColor(name = '',palette) {
+  if (palette?.length) {
+    let hash = 2166136261
+    for (let i = 0; i < name.length; i++) hash = Math.imul(hash ^ name.charCodeAt(i),16777619)
+    return palette[(hash >>> 0) % palette.length]
+  }
   let hue = hues.get(name)
   if (hue === undefined) {
     let hash = 2166136261
@@ -102,7 +107,10 @@ function palette(surface) {
     line:read('--node-background','#322a3c'), choice:read('--node-choice','#402d3c'), end:read('--node-end','#372f33'),
     border:read('--border','#484152'), wire:read('--graph-line','#aa94b3'), active:read('--graph-active','#e3a8bf'),
     ink:read('--ink','#efe8dc'), muted:read('--muted','#b7adbf'), gold:read('--gold','#e4c58f'), error:read('--error','#f3a0a9'),
-    rose:read('--rose','#e0aebe'), panel:read('--panel','#211e2a')
+    rose:read('--rose','#e0aebe'), panel:read('--panel','#211e2a'),
+    edgeLine:read('--edge-line','#aa94b3'), edgeChoice:read('--edge-choice','#e0aebe'), edgeEnd:read('--edge-end','#e4c58f'),
+    speakers:read('--speakers','').split(/\s+/).filter(Boolean),
+    font:read('--font-ui','"Segoe UI",system-ui,sans-serif'), mono:read('--font-mono','ui-monospace,Consolas,monospace')
   }
 }
 
@@ -207,7 +215,7 @@ export function mountCanvas(host, {project, selection:initialSelection, errors:i
     const ctx = off.getContext('2d')
     ctx.scale(dpr,dpr)
     for (const kind of ['line','choice','end']) {
-      ctx.fillStyle = kind === 'line' ? colors.wire : kind === 'choice' ? colors.rose : colors.gold
+      ctx.fillStyle = kind === 'line' ? colors.edgeLine : kind === 'choice' ? colors.edgeChoice : colors.edgeEnd
       ctx.globalAlpha = kind === 'line' ? .55 : .95
       for (const [id,r] of index.rects) {
         if (nodes[id]?.kind !== kind) continue
@@ -351,7 +359,7 @@ export function mountCanvas(host, {project, selection:initialSelection, errors:i
       else fills[node.kind].rect(s.x,s.y,Math.max(rw,1.5),Math.max(rh,1.5))
     }
     for (const kind of ['line','choice','end']) {
-      c.fillStyle = level === 'overview' ? (kind === 'line' ? colors.wire : kind === 'choice' ? colors.rose : colors.gold) : colors[kind]
+      c.fillStyle = level === 'overview' ? (kind === 'line' ? colors.edgeLine : kind === 'choice' ? colors.edgeChoice : colors.edgeEnd) : colors[kind]
       c.globalAlpha = level === 'overview' && kind === 'line' ? .75 : 1
       c.fill(fills[kind])
     }
@@ -360,14 +368,14 @@ export function mountCanvas(host, {project, selection:initialSelection, errors:i
     if (level === 'scene') {
       for (const r of rects) {
         if (r.node.kind !== 'line') continue
-        c.fillStyle = speakerColor(r.node.speaker)
+        c.fillStyle = speakerColor(r.node.speaker,colors.speakers)
         c.fillRect(r.x,r.y+3*z,Math.max(2,5*z),r.h-6*z)
       }
       c.lineWidth = 1
       for (const r of rects) {
         c.beginPath()
         if (c.roundRect) c.roundRect(r.x,r.y,r.w,r.h,Math.min(10*z,4)); else c.rect(r.x,r.y,r.w,r.h)
-        c.strokeStyle = r.node.kind === 'choice' ? colors.rose : r.node.kind === 'end' || graph.entry === r.id ? colors.gold : colors.border
+        c.strokeStyle = r.node.kind === 'choice' ? colors.edgeChoice : r.node.kind === 'end' ? colors.edgeEnd : graph.entry === r.id ? colors.gold : colors.border
         c.stroke()
       }
       if (z >= .2 && rects.length < 2500) {
@@ -375,14 +383,14 @@ export function mountCanvas(host, {project, selection:initialSelection, errors:i
         for (const r of rects) {
           const pad = 10*z
           c.fillStyle = r.node.kind === 'line' ? colors.muted : colors.gold
-          c.font = Math.round(11*z*1.6)+'px "Segoe UI",system-ui,sans-serif'
+          c.font = Math.round(11*z*1.6)+'px '+colors.font
           c.fillText(fitText(c,(graph.entry===r.id?'◆ ':'')+kinds[r.node.kind],r.w-pad*2),r.x+pad,r.y+pad)
           c.fillStyle = colors.ink
-          c.font = '600 '+Math.round(17*z*1.5)+'px "Segoe UI",system-ui,sans-serif'
+          c.font = '600 '+Math.round(17*z*1.5)+'px '+colors.font
           c.fillText(fitText(c,title(r.node),r.w-pad*2),r.x+pad,r.y+pad+22*z)
           if (z >= .28) {
             c.fillStyle = colors.muted
-            c.font = Math.round(11*z*1.5)+'px ui-monospace,Consolas,monospace'
+            c.font = Math.round(11*z*1.5)+'px '+colors.mono
             c.fillText(fitText(c,r.id,r.w-pad*2),r.x+pad,r.y+pad+52*z)
           }
         }
