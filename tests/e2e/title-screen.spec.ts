@@ -6,6 +6,9 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Menu chính' })
 const title = (page: Page) => page.getByRole('heading', { name: 'ECCEHOMO', level: 1 })
 const status = (page: Page) => page.getByRole('status', { name: 'Trạng thái lưu' })
+/** Utilities are icon-only, so the order is checked by accessible name, not visible text. */
+const labels = (page: Page) => menu(page).getByRole('button').evaluateAll((buttons) =>
+  buttons.map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim()))
 
 async function returnToTitle(page: Page) {
   await openMenu(page)
@@ -20,7 +23,7 @@ test('Title keeps Start first and Settings applies to the next run', async ({ pa
   await expect(title(page)).toBeVisible()
   await expect(button(page, 'Tải trò chơi')).toBeEnabled()
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
-  await expect(menu(page).getByRole('button')).toHaveText(['Bắt đầu', 'Tải trò chơi', 'Thư viện', 'Cài đặt', 'Thông tin'])
+  await expect.poll(() => labels(page)).toEqual(['Bắt đầu', 'Tải trò chơi', 'Thư viện', 'Cài đặt', 'Thông tin'])
   const startButton = button(page, 'Bắt đầu')
   const settings = button(page, 'Cài đặt')
   const library = button(page, 'Tải trò chơi')
@@ -79,7 +82,7 @@ test('Title Continue and Quick Load restore their own saved nodes', async ({ pag
   await expect(status(page)).toHaveText('Đã lưu nhanh')
   await readTo(page, continueNode)
   await returnToTitle(page)
-  await expect(menu(page).getByRole('button')).toHaveText(['Tiếp tục', 'Bắt đầu', 'Tải trò chơi', 'Thư viện', 'Cài đặt', 'Thông tin'])
+  await expect.poll(() => labels(page)).toEqual(['Tiếp tục', 'Bắt đầu', 'Tải trò chơi', 'Thư viện', 'Cài đặt', 'Thông tin'])
   const saved = await readSaves(page)
   await expect(button(page, 'Tiếp tục')).toBeFocused()
   await page.keyboard.press('Enter')
@@ -119,7 +122,7 @@ test('Title offers Recovery in keyboard order when every save is damaged', async
   }))
   await page.reload()
   const orderedNames = ['Bắt đầu', 'Tải trò chơi', 'Thư viện', 'Cài đặt', 'Thông tin']
-  await expect(menu(page).getByRole('button')).toHaveText(orderedNames)
+  await expect.poll(() => labels(page)).toEqual(orderedNames)
   for (const name of orderedNames) {
     await page.keyboard.press('Tab')
     await expect(button(page, name)).toBeFocused()

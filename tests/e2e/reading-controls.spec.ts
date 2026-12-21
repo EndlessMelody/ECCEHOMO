@@ -57,6 +57,9 @@ test('Settings changes speed and Instant, and resets its own defaults', async ({
   await expectNode(page, nextId)
   await openMenu(page)
   await page.getByRole('button', { name: 'Cài đặt' }).click()
+  // Cài đặt reopens on the tab the player left (Glass UI §6).
+  await expect(dialog.getByRole('tab', { name: 'Trợ năng' })).toHaveAttribute('aria-selected', 'true')
+  await dialog.getByRole('tab', { name: 'Văn bản' }).click()
   await expect(speed).toHaveAttribute('aria-valuenow', '100')
   await dialog.getByRole('button', { name: 'Khôi phục mặc định' }).click()
   await dialog.getByRole('button', { name: 'Khôi phục tất cả' }).click()
@@ -98,8 +101,8 @@ test('Backlog includes only departed lines and clears when a save restores the c
 
 test('Hide and Restore consume pointer, Enter and Escape and reset at a choice', async ({ page }, info) => {
   await start(page)
-  const hide = page.getByRole('button', { name: 'Ẩn menu' })
-  const restore = page.getByRole('button', { name: 'Hiện menu' })
+  const hide = page.getByRole('button', { name: 'Ẩn giao diện' })
+  const restore = page.getByRole('button', { name: 'Hiện giao diện' })
   await hide.click()
   await expect(restore).toBeFocused()
   expect((await restore.boundingBox())!.height).toBeGreaterThanOrEqual(44)
@@ -145,11 +148,11 @@ test('reading panels and Restore fit at short, narrow, and landscape viewports',
     await page.screenshot({ path: info.outputPath(`settings-${viewport.width}.png`) })
     await dialog.getByRole('button', { name: 'Xong' }).click()
     await closeMenu(page)
-    await page.getByRole('button', { name: 'Ẩn menu' }).click()
-    await expect(page.getByRole('button', { name: 'Hiện menu' })).toBeFocused()
+    await page.getByRole('button', { name: 'Ẩn giao diện' }).click()
+    await expect(page.getByRole('button', { name: 'Hiện giao diện' })).toBeFocused()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width)
     await page.screenshot({ path: info.outputPath(`hidden-hud-${viewport.width}.png`) })
-    await page.getByRole('button', { name: 'Hiện menu' }).click()
+    await page.getByRole('button', { name: 'Hiện giao diện' }).click()
   }
 })
 
@@ -170,7 +173,7 @@ test('Skip survives reload and stops at the first unread line', async ({ page })
   await expect(skip).toHaveAttribute('aria-pressed', 'false')
 })
 
-test('Rebinding and quick-menu modes persist across visits', async ({ page }) => {
+test('Rebinding and quick-menu modes persist across visits', async ({ page }, info) => {
   await start(page)
   await openMenu(page)
   await page.getByRole('button', { name: 'Cài đặt', exact: true }).click()
@@ -188,14 +191,22 @@ test('Rebinding and quick-menu modes persist across visits', async ({ page }) =>
   await dialog.getByRole('button', { name: 'Xong' }).click()
   await closeMenu(page)
   const quick = page.getByRole('navigation', { name: 'Điều khiển đọc' })
-  await expect(quick.getByRole('button', { name: 'Lưu nhanh' })).toBeVisible()
-  await quick.getByRole('button', { name: 'Cài đặt' }).click()
+  if (info.project.name === 'mobile') {
+    // Narrow screens keep Progress and Cài đặt in the system menu even in expanded mode.
+    await expect(quick.getByRole('button', { name: 'Lưu nhanh' })).toHaveCount(0)
+    await openMenu(page)
+    await page.getByRole('button', { name: 'Cài đặt', exact: true }).click()
+  } else {
+    await expect(quick.getByRole('button', { name: 'Lưu nhanh' })).toBeVisible()
+    await quick.getByRole('button', { name: 'Cài đặt' }).click()
+  }
   await dialog.getByRole('tab', { name: 'Trò chơi' }).click()
   await dialog.getByRole('radio', { name: 'Tối giản' }).click()
   await dialog.getByRole('button', { name: 'Xong' }).click()
   await page.reload()
   await page.getByRole('button', { name: 'Bắt đầu' }).click()
-  await expect(quick.getByRole('button')).toHaveText(['Menu'])
+  await expect(quick.getByRole('button')).toHaveCount(1)
+  await expect(quick.getByRole('button', { name: 'Menu', exact: true })).toBeVisible()
   await page.keyboard.press('l')
   const backlog = page.getByRole('dialog', { name: 'Nhật ký' })
   await expect(backlog).toHaveCount(0)

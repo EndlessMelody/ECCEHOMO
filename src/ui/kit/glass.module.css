@@ -1,0 +1,40 @@
+/* Shared Liquid Glass surfaces (see theme/tokens.css). Compose with `composes:` or apply directly. */
+.pane {
+  position: relative;
+  isolation: isolate;
+  color: var(--glass-text);
+  background: var(--glass-highlight), var(--glass-tint);
+  border: 1px solid var(--glass-rim-soft);
+  border-radius: var(--radius-glass);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* The gold rim is a second, inner hairline so the pane reads as set in metal. */
+.pane::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border: 1px solid var(--glass-rim);
+  border-radius: inherit;
+  opacity: .55;
+  pointer-events: none;
+}
+
+.capsule {
+  composes: pane;
+  border-radius: var(--radius-capsule);
+}
+
+@media (forced-colors: active) {
+  .pane, .capsule {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .pane::after { display: none; }
+}

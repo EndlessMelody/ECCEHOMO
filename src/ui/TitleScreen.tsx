@@ -1,5 +1,7 @@
-import { useId, useRef, type ReactNode } from 'react'
+import { useId, type FocusEvent, type PointerEvent, type ReactNode } from 'react'
 import type { EnvironmentFocus, SlotView } from '../contracts/view'
+import { useCaption } from './kit/caption'
+import { Caption, IconButton } from './kit/IconButton'
 import { Diamond, Rosette, Rule } from './kit/Ornaments'
 import { describeSlotTime } from './slotText'
 import styles from './titleScreen.module.css'
@@ -7,9 +9,9 @@ import styles from './titleScreen.module.css'
 export type TitleAction = 'continue' | 'start' | 'load' | 'library' | 'settings' | 'info' | 'exit'
 
 type Props = {
-  /** The save Tiếp tục resumes; null hides the entry. */
+  /** The save Tiếp tục resumes: the newest save that passed validation. Null means Bắt đầu leads. */
   continueSlot: SlotView | null
-  /** Saves are still being read: Tiếp tục is shown disabled rather than popping in later. */
+  /** Saves are still being read: the primary capsule stays blank so the wrong CTA never flashes. */
   loading: boolean
   /** Why Thư viện cannot open, or null when it has content. */
   libraryUnavailable: string | null
@@ -21,42 +23,27 @@ type Props = {
   onCue?: (focus: EnvironmentFocus) => void
 }
 
-type ItemProps = {
-  label: string
-  action: TitleAction
-  cue: EnvironmentFocus
-  onSelect: Props['onSelect']
-  onCue?: (focus: EnvironmentFocus) => void
-  /** Shown as a tooltip and read as the description; a disabled item explains why. */
-  hint?: string
-  disabled?: boolean
-  waiting?: boolean
+const READING = 'Đang đọc dữ liệu lưu…'
+
+function cueOf(target: EventTarget | null): EnvironmentFocus {
+  const cue = target instanceof Element ? target.closest<HTMLElement>('[data-cue]')?.dataset.cue : undefined
+  return (cue as EnvironmentFocus | undefined) ?? 'none'
 }
 
-function MenuItem({ label, action, cue, onSelect, onCue, hint, disabled, waiting }: ItemProps) {
-  const own = useRef<HTMLButtonElement | null>(null)
-  const hintId = useId()
-  return (
-    <span className={styles.slot}>
-      <button ref={(node) => {
-        own.current = node
-      }} type="button" className={styles.item} data-action={action}
-        tabIndex={waiting ? -1 : undefined} aria-disabled={disabled || undefined} aria-describedby={hint ? hintId : undefined}
-        onClick={() => { if (!disabled) onSelect(action, own.current) }}
-        onPointerEnter={() => onCue?.(cue)} onPointerLeave={() => onCue?.('none')}
-        onFocus={() => onCue?.(cue)} onBlur={() => onCue?.('none')}>
-        <Diamond className={styles.marker} />
-        <span className={styles.label}>{label}</span>
-        <span className={styles.line} aria-hidden="true" />
-      </button>
-      {hint && <span id={hintId} role="tooltip" className={styles.hint}>{hint}</span>}
-    </span>
-  )
-}
-
+/**
+ * The lobby at rest (Glass UI §1): one primary capsule, a quieter secondary band, then an engraved
+ * divider and icon-only utilities. Hierarchy uses size, shape, order and an ornament, not colour alone.
+ */
 export function TitleScreen({ continueSlot, loading, libraryUnavailable, canExit, onSelect, feedback, onCue }: Props) {
-  const resume = continueSlot !== null
-  const common = { onSelect, onCue }
+  const resume = !loading && continueSlot !== null
+  const metaId = useId()
+  const { caption, show } = useCaption()
+  const cue = {
+    onPointerOver: (event: PointerEvent) => onCue?.(cueOf(event.target)),
+    onPointerLeave: () => onCue?.('none'),
+    onFocus: (event: FocusEvent) => onCue?.(cueOf(event.target)),
+    onBlur: () => onCue?.('none'),
+  }
   return (
     <section className={styles.title} aria-label="Màn hình đầu">
       {/* The rose-window zone of the scene; the wordmark never covers it. */}
@@ -71,25 +58,52 @@ export function TitleScreen({ continueSlot, loading, libraryUnavailable, canExit
         </h1>
         <div className={styles.ornament} aria-hidden="true"><Rule direction="in" /><Rosette /><Rule /></div>
         <p className={styles.epigraph}>“Hãy nhìn xem người này&nbsp;— rồi nói cho ta biết, ai là kẻ có tội.”</p>
-        <nav className={styles.menu} aria-label="Menu chính">
-          {(resume || loading) && (
-            <MenuItem {...common} label="Tiếp tục" action="continue" cue="continue"
-              disabled={!resume} waiting={!resume} hint={resume ? describeContinue(continueSlot) : 'Đang đọc dữ liệu lưu…'} />
-          )}
-          <MenuItem {...common} label="Bắt đầu" action="start" cue="start" />
-          <MenuItem {...common} label="Tải trò chơi" action="load" cue="load" disabled={loading} waiting={loading}
-            hint={loading ? 'Đang đọc dữ liệu lưu…' : undefined} />
-          <MenuItem {...common} label="Thư viện" action="library" cue="library"
-            disabled={libraryUnavailable !== null} hint={libraryUnavailable ?? undefined} />
-          <MenuItem {...common} label="Cài đặt" action="settings" cue="settings" />
-          <MenuItem {...common} label="Thông tin" action="info" cue="none" />
-          {canExit && <MenuItem {...common} label="Thoát" action="exit" cue="none" />}
+        <nav className={styles.menu} aria-label="Menu chính" {...cue}>
+          <div className={styles.primaryRow} data-testid="title-primary" data-state={loading ? 'loading' : resume ? 'continue' : 'start'}>
+            {loading ? (
+              <span className={`${styles.primary} ${styles.pending}`} aria-hidden="true"><Diamond hollow className={styles.primaryMark} /></span>
+            ) : (
+              <button type="button" className={styles.primary} data-cta="primary" data-action={resume ? 'continue' : 'start'}
+                data-cue={resume ? 'continue' : 'start'} aria-describedby={resume ? metaId : undefined}
+                onClick={(event) => onSelect(resume ? 'continue' : 'start', event.currentTarget)}>
+                <Diamond className={styles.primaryMark} />
+                <span>{resume ? 'Tiếp tục' : 'Bắt đầu'}</span>
+              </button>
+            )}
+            {loading && <span className="visually-hidden" role="status">{READING}</span>}
+            {resume && <p id={metaId} className={styles.resumeMeta}>{describeContinue(continueSlot)}</p>}
+          </div>
+          <div className={styles.secondary} role="group" aria-label="Lựa chọn khác">
+            {resume && <button type="button" className={styles.secondaryItem} data-action="start" data-cue="start"
+              onClick={(event) => onSelect('start', event.currentTarget)}>Bắt đầu</button>}
+            {resume && <span className={styles.secondaryDot} aria-hidden="true" />}
+            <SecondaryLoad loading={loading} onSelect={onSelect} />
+          </div>
+          <div className={styles.divider} aria-hidden="true"><Rule direction="in" /><Diamond hollow /><Rule /></div>
+          <div className={styles.utility} role="group" aria-label="Tiện ích">
+            <span data-cue="library"><IconButton label="Thư viện" icon="library" onCaption={show} testId="title-library"
+              disabledReason={libraryUnavailable ?? undefined} onActivate={(button) => onSelect('library', button)} /></span>
+            <span data-cue="settings"><IconButton label="Cài đặt" icon="settings" onCaption={show}
+              onActivate={(button) => onSelect('settings', button)} /></span>
+            <span><IconButton label="Thông tin" icon="info" onCaption={show} onActivate={(button) => onSelect('info', button)} /></span>
+            {canExit && <span><IconButton label="Thoát" icon="exit" onCaption={show} onActivate={(button) => onSelect('exit', button)} /></span>}
+          </div>
+          <Caption caption={caption} className={styles.caption} />
         </nav>
         <div className={styles.feedback}>{feedback}</div>
       </div>
-      <p className={styles.edition} aria-hidden="true">Bản demo · Kickstarter</p>
     </section>
   )
+}
+
+function SecondaryLoad({ loading, onSelect }: { loading: boolean; onSelect: Props['onSelect'] }) {
+  const reasonId = useId()
+  return <>
+    <button type="button" className={styles.secondaryItem} data-action="load" data-cue="load"
+      aria-disabled={loading || undefined} aria-describedby={loading ? reasonId : undefined}
+      onClick={(event) => { if (!loading) onSelect('load', event.currentTarget) }}>Tải trò chơi</button>
+    {loading && <span id={reasonId} hidden>{READING}</span>}
+  </>
 }
 
 function describeContinue(slot: SlotView) {

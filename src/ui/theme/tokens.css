@@ -89,6 +89,72 @@ html [data-astryx-theme] {
   --radius-element: 2px;
 }
 
+/* ── Liquid Glass, Gothic edition ───────────────────────────────────────────────────────────
+   One material for every floating control: a violet tint, a gold rim, a soft top highlight and a
+   lifted shadow. Blur is applied only to small panes (never full screen). Every fallback below
+   swaps the same variables, so components never branch on the environment themselves.
+   Tints are dark enough that ivory text keeps ≥ 4.5:1 over the brightest part of the scene
+   (the rose window, ~#f3bed1): worst-case composites give ivory 6.9:1 on the tint, 5.1:1 on the
+   amethyst body and 5.1:1 on the rose nameplate (scripted check in the Glass UI report). */
+:root {
+  --glass-alpha: 66%;
+  --glass-tint: rgb(30 23 48 / var(--glass-alpha));
+  --glass-tint-strong: rgb(26 20 42 / 84%);
+  --glass-amethyst: linear-gradient(180deg, rgb(62 44 92 / 64%), rgb(34 25 56 / 78%));
+  --glass-rose: linear-gradient(180deg, rgb(128 56 86 / 80%), rgb(96 40 64 / 86%));
+  --glass-rim: rgb(233 205 153 / 46%);
+  --glass-rim-soft: rgb(255 249 237 / 16%);
+  --glass-rim-active: var(--antique-gold);
+  --glass-highlight: linear-gradient(180deg, rgb(255 255 255 / 13%) 0%, rgb(255 255 255 / 3%) 42%, rgb(255 255 255 / 0%) 60%);
+  --glass-shadow: 0 12px 32px rgb(6 4 14 / 46%), 0 2px 6px rgb(6 4 14 / 30%);
+  --glass-inset: inset 0 1px 0 rgb(255 255 255 / 12%), inset 0 -1px 0 rgb(0 0 0 / 22%);
+  --glass-blur: blur(14px) saturate(135%);
+  --glass-text: var(--sacred-ivory);
+  --glass-text-quiet: #e4dcef;
+  --radius-capsule: 999px;
+  --radius-glass: 18px;
+  --radius-glass-sm: 12px;
+  --focus-ring: 0 0 0 2px rgb(21 19 34 / 90%), 0 0 0 4px var(--antique-gold);
+  --gold-stem: linear-gradient(180deg, var(--antique-gold), rgb(185 155 114 / 70%));
+}
+
+/* Without backdrop-filter the tint has to carry legibility on its own. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass-alpha: 90%; --glass-blur: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-alpha: 100%;
+    --glass-tint: rgb(30 23 48);
+    --glass-tint-strong: rgb(26 20 42);
+    --glass-blur: none;
+    --glass-amethyst: linear-gradient(180deg, #33264b, #221a38);
+    --glass-rose: linear-gradient(180deg, #7a3550, #63283f);
+    --glass-highlight: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root { --glass-alpha: 100%; --glass-tint-strong: rgb(26 20 42); --glass-blur: none; --glass-rim: var(--antique-gold); --glass-rim-soft: var(--antique-gold); --glass-text-quiet: #fff9ed; }
+}
+
+/* The in-game "Tăng độ tương phản" switch gives the same result as the system preference. */
+/* Set on the stage, below :root, so the tints are restated here: a var() resolved on :root cannot
+   see an alpha changed on a descendant. */
+[data-high-contrast='true'] {
+  --glass-alpha: 100%;
+  --glass-tint: rgb(30 23 48);
+  --glass-tint-strong: rgb(26 20 42);
+  --glass-blur: none;
+  --glass-rim: var(--antique-gold);
+  --glass-rim-soft: var(--antique-gold);
+  --glass-text-quiet: #fff9ed;
+  --glass-amethyst: linear-gradient(180deg, #2a2040, #151322);
+  --glass-rose: linear-gradient(180deg, #6d2c46, #4f1f33);
+  --glass-highlight: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root { --t-hover: 0ms; --t-dialogue: 0ms; --t-speaker: 0ms; --t-menu: 0ms; --t-choice: 0ms; --t-scene: 0ms; }
 }

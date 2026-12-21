@@ -1,6 +1,6 @@
 // Owns keyboard input, focus and click filtering for all screens (P-001).
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type MouseEvent } from 'react'
-import type { EnvironmentFocus, EnvironmentView, Intent, SessionView, ViewModel } from '../contracts/view'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties, type MouseEvent } from 'react'
+import type { EnvironmentFocus, EnvironmentView, Intent, PsycheView, SessionView, ViewModel } from '../contracts/view'
 import { ActionButton } from './kit/ActionButton'
 import { Confirm, VolatileBanner, type Confirmation } from './kit/SaveOverlays'
 import { SaveLoadDialog, type SaveLibraryEntry } from './SaveLoadDialog'
@@ -11,9 +11,10 @@ import { speakerName } from './speakerName'
 import { SystemMenu, type SystemMenuItem } from './SystemMenu'
 
 import { ReadingChoice } from './ReadingChoice'
-import { ReadingLine } from './ReadingLine'
+import { ReadingLine, type DialogueAnchor } from './ReadingLine'
 import { ReadingHud } from './ReadingHud'
 import { ReadingPanels, type ReadingPanel } from './ReadingPanels'
+import type { PsycheTab } from './CharacterRail'
 import { choiceGesture, followsChoice, isEditable, type ChoiceGesture } from './readingInput'
 import { actionFor, chordLabel, chordOf, ownsKeys } from './input/bindings'
 import { describeSlotTime, newestSlot } from './slotText'
@@ -28,6 +29,13 @@ export function GameShell({ session, Environment }: { session: SessionView; Envi
   const shell = useSyncExternalStore(session.subscribe, session.getShell)
   const { dispatch, reading } = session
   const controls = useSyncExternalStore(reading.subscribeControls, reading.getControlsSnapshot)
+  const psyche = useSyncExternalStore(session.subscribe, session.getPsyche)
+  const [psycheTab, setPsycheTab] = useState<PsycheTab>('stats')
+  // Where the top of the dialogue body is (px above the viewport bottom); the quick menu sits there.
+  const [hudAnchor, setHudAnchor] = useState<DialogueAnchor>()
+  const updateAnchor = useCallback((next: DialogueAnchor | undefined) => {
+    setHudAnchor((now) => (now === next || (now && next && now.body === next.body && now.plate === next.plate) ? now : next))
+  }, [])
   const [readingPanel, setReadingPanel] = useState<ReadingPanel | null>(null)
   const [slotEntry, setSlotEntry] = useState<SaveLibraryEntry | null>(null)
   const showSlots = slotEntry !== null
@@ -164,7 +172,7 @@ export function GameShell({ session, Environment }: { session: SessionView; Envi
   useEffect(() => {
     function focusPrimary() {
       const target = vm.screen === 'title'
-        ? stageRef.current?.querySelector<HTMLButtonElement>('[data-action="continue"]:not([aria-disabled]), [data-action="start"]')
+        ? stageRef.current?.querySelector<HTMLButtonElement>('[data-cta="primary"]')
         : primaryRef.current
       target?.focus()
     }
@@ -175,7 +183,8 @@ export function GameShell({ session, Environment }: { session: SessionView; Envi
     }
     if (overlay) return
     if (focusedKey.current !== vm.key) {
-      if (vm.screen === 'title' && shell.titleSavePending) return
+      // Wait for the validated save list so focus lands on the right primary CTA.
+      if (vm.screen === 'title' && (shell.titleSavePending || !shell.ready)) return
       focusedKey.current = vm.key
       focusAfterPanelRef.current = false
       focusAfterHudRef.current = false
@@ -202,7 +211,7 @@ export function GameShell({ session, Environment }: { session: SessionView; Envi
       if (target) target.focus()
       else focusPrimary()
     }
-  }, [vm.key, vm.screen, overlay, hudHidden, confirmation, menuOpen, shell.titleSavePending])
+  }, [vm.key, vm.screen, overlay, hudHidden, confirmation, menuOpen, shell.titleSavePending, shell.ready])
 
   const inRun = vm.screen !== 'title'
   const quick = shell.slots.find((slot) => slot.kind === 'quick')
@@ -305,7 +314,7 @@ export function GameShell({ session, Environment }: { session: SessionView; Envi
       { id: 'quick-load', label: 'Tải nhanh', disabled: quick?.state !== 'valid' },
     ],
     [
-      ...(playing ? [{ id: 'backlog', label: 'Nhật ký' }] : []),
+      ...(playing ? [{ id: 'backlog', label: 'Nhật ký' }, { id: 'psyche', label: `Hồ sơ ${psyche.character}` }] : []),
       { id: 'settings', label: 'Cài đặt' },
       ...(vm.screen === 'dialogue' ? [
         { id: 'hide', label: 'Ẩn giao diện', hint: controls.settings.controls.bindings.hideUi.map(chordLabel).join(' / ') },
@@ -333,6 +342,9 @@ export function GameShell({ session, Environment }: { session: SessionView; Envi
         showMenu(false)
         return id === 'auto' ? reading.toggleAuto() : reading.toggleSkip()
       case 'backlog': return openReadingPanel('backlog', opener)
+      case 'psyche':
+        setPsycheTab('stats')
+        return openReadingPanel('psyche', opener)
       case 'settings': return openReadingPanel('settings', opener)
       case 'hide':
         reading.setOverlay('system-menu', false)
@@ -364,6 +376,7 @@ export function GameShell({ session, Environment }: { session: SessionView; Envi
     reducedMotion,
     quality: accessibility.staticBackground ? 'off' : graphics.preset === 'custom' ? 'medium' : graphics.preset,
     renderer: graphics.preset === 'custom' ? graphics : undefined,
+    occluded: overlay || menuOpen,
   }
 
   return (
@@ -371,7 +384,8 @@ export function GameShell({ session, Environment }: { session: SessionView; Envi
       data-theme="twilight" data-reduced-motion={reducedMotion} data-hud-hidden={hudHidden}
       data-quick-menu={controls.settings.gameplay.quickMenu}
       data-reveal={text.instant ? 'instant' : text.reveal} data-high-contrast={accessibility.highContrast}
-      data-strong-focus={accessibility.strongFocus} style={stageStyle(controls.settings)}
+      data-strong-focus={accessibility.strongFocus}
+      style={{ ...stageStyle(controls.settings), ...(hudAnchor ? { '--hud-anchor': hudAnchor.body + 'px', '--hud-anchor-plate': hudAnchor.plate + 'px' } : {}) } as CSSProperties}
       data-node-id={'at' in vm ? vm.at.nodeId : undefined}
       data-save-state={shell.saveState} data-save-seq={shell.savedSeq ?? undefined}
       onContextMenu={(event) => {
@@ -392,11 +406,12 @@ export function GameShell({ session, Environment }: { session: SessionView; Envi
       </div>
       <div inert={menuOpen || overlay}>
       {vm.screen === 'title' ? (
-        <TitleScreen continueSlot={shell.continueSlot} loading={!shell.ready}
+        <TitleScreen continueSlot={shell.continueSlot} loading={!shell.ready || shell.titleSavePending}
           libraryUnavailable="Bản này chưa có tư liệu trong thư viện." canExit={false}
           onSelect={selectTitle} feedback={saveFeedback} onCue={setEnvFocus} />
       ) : (
-        <Screen vm={vm} primaryRef={primaryRef} session={session} consumesChoiceClick={(event) => {
+        <Screen vm={vm} primaryRef={primaryRef} session={session} psyche={psyche} onAnchor={updateAnchor}
+          onPsyche={(tab, opener) => { setPsycheTab(tab); openReadingPanel('psyche', opener) }} consumesChoiceClick={(event) => {
           if (!followsChoice(event, lastChoiceRef.current)) return false
           lastChoiceRef.current = null
           return true
@@ -412,7 +427,9 @@ export function GameShell({ session, Environment }: { session: SessionView; Envi
       )}
       {inRun && <ReadingHud dialogue={vm.screen === 'dialogue'} navigation={playing} controls={controls} menuOpen={menuOpen}
         hideRef={hideRef} restoreRef={restoreHudRef} menuRef={menuRef} onToggleAuto={reading.toggleAuto}
-        blocked={menuOpen || overlay || hudHidden} onToggleSkip={reading.toggleSkip} onQuickSave={quickSave} canQuickSave={shell.ready && !shell.readOnly && shell.saveState !== 'saving'}
+        blocked={menuOpen || overlay || hudHidden} onToggleSkip={reading.toggleSkip} onQuickSave={quickSave}
+        quickSaveReason={!shell.ready ? 'Đang đọc dữ liệu lưu…' : shell.readOnly ? 'Tab này chỉ đọc' : shell.saveState === 'saving' ? 'Đang lưu…' : undefined}
+        onQuickLoad={quickLoad} quickLoadReason={quick?.state === 'valid' ? undefined : 'Chưa có bản lưu nhanh'}
         onHide={changeHud} onOpen={openReadingPanel} onToggleMenu={() => showMenu(!menuOpen)} />}
       </div>
       {inRun && <div className={styles.feedback}>{saveFeedback}</div>}
@@ -422,7 +439,8 @@ export function GameShell({ session, Environment }: { session: SessionView; Envi
         <SaveLoadDialog entry={slotEntry} accessibility={accessibility} shell={shell} session={session} inRun={inRun} close={closeSlots} confirm={changeConfirmation} status={status}
           load={(slot, opener) => leaveProgress({ type: 'LOAD', slot }, 'Tải bản lưu?', 'Tải bản lưu', opener)} />
       )}
-      {readingPanel && <ReadingPanels panel={readingPanel} controls={controls} reading={reading} close={closeReadingPanel} />}
+      {readingPanel && <ReadingPanels panel={readingPanel} controls={controls} reading={reading} close={closeReadingPanel}
+        psyche={psyche} psycheTab={psycheTab} />}
       {confirmation && <Confirm request={confirmation} close={() => changeConfirmation(null)} />}
     </main>
   )
@@ -431,20 +449,24 @@ export function GameShell({ session, Environment }: { session: SessionView; Envi
 type ScreenProps = {
   vm: Exclude<ViewModel, { screen: 'title' }>
   session: SessionView
+  psyche: PsycheView
+  onPsyche: (tab: PsycheTab, opener: HTMLButtonElement) => void
+  onAnchor: (anchor: DialogueAnchor | undefined) => void
   primaryRef: React.RefObject<HTMLButtonElement | null>
   consumesChoiceClick: (event: MouseEvent) => boolean
   choose: (optionId: string, event?: MouseEvent) => void
   advance: () => void
 }
 
-function Screen({ vm, session, primaryRef, consumesChoiceClick, choose, advance, returnTitle }: ScreenProps & {
+function Screen({ vm, session, psyche, onPsyche, onAnchor, primaryRef, consumesChoiceClick, choose, advance, returnTitle }: ScreenProps & {
   returnTitle: (epoch: number) => void
 }) {
   switch (vm.screen) {
     case 'dialogue':
-      return <ReadingLine key={vm.key} vm={vm} primaryRef={primaryRef} consumesChoiceClick={consumesChoiceClick} advance={advance} reading={session.reading} />
+      return <ReadingLine key={vm.key} vm={vm} primaryRef={primaryRef} consumesChoiceClick={consumesChoiceClick} advance={advance}
+        reading={session.reading} psyche={psyche} onPsyche={onPsyche} onAnchor={onAnchor} />
     case 'choice':
-      return <ReadingChoice key={vm.key} vm={vm} primaryRef={primaryRef} choose={choose} />
+      return <ReadingChoice key={vm.key} vm={vm} primaryRef={primaryRef} choose={choose} offers={psyche.offers} />
     case 'end':
       return (
         <section className="panel" aria-label="Kết thúc">

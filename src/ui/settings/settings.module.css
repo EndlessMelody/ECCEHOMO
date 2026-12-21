@@ -68,3 +68,45 @@
   .textLayout { grid-template-columns: minmax(0, 1fr); }
   .previewPane { grid-row: 1; position: static; }
 }
+
+/* Glass UI §6: grouped sections, glass tabs, quiet secondary resets. */
+.tabs button { border-radius: var(--radius-capsule); background: rgb(255 249 237 / 4%); padding-inline: 1rem; }
+.tabs button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.section {
+  margin-block: 0 1rem;
+  padding: .35rem 1rem .5rem;
+  border: 1px solid var(--glass-rim-soft);
+  border-radius: var(--radius-glass-sm);
+  background: rgb(255 249 237 / 3%);
+}
+.section > :last-child { border-block-end: 0; }
+.sectionTitle {
+  margin: .6rem 0 .1rem;
+  color: var(--muted-gold);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.15rem;
+  letter-spacing: .03em;
+}
+.resets { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; margin-inline-end: auto; }
+.quiet {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: 0 .6rem;
+  border: 0;
+  background: none;
+  color: var(--glass-text-quiet);
+  font: inherit;
+  text-decoration: underline 1px rgb(233 205 153 / 45%);
+  text-underline-offset: .3em;
+  cursor: pointer;
+}
+.quiet:hover { color: var(--sacred-ivory); text-decoration-color: var(--antique-gold); }
+.quiet:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 6px; }
+.quiet[data-tone='warn'] { color: var(--dusty-rose); }
+.preview { border-radius: var(--radius-glass-sm); overflow: hidden; background: radial-gradient(120% 90% at 70% 0%, #3a2c55, #151322 70%); }
+@media (forced-colors: active) {
+  .quiet { color: LinkText; }
+  .section { border-color: CanvasText; }
+}

@@ -124,3 +124,22 @@ test('The graphics choice in Cài đặt survives a reload, and so does Khôi ph
   await expect(quality.getByRole('radio', { name: 'Tự động' })).toBeChecked()
   await expect(layer(page)).toHaveCount(0)
 })
+
+test('The cathedral paces redraws: full when active, held behind overlays, idle after 12 s', async ({ page }) => {
+  // Glass UI §7. Reads the pacing state, not frame rates: headless WebGL rates say nothing about devices.
+  test.setTimeout(60_000)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/?env=low')
+  const rendered = await layer(page).locator('canvas').waitFor({ timeout: 15000 }).then(() => true, () => false)
+  test.skip(!rendered, 'No WebGL2 in this browser: the SVG fallback is expected here.')
+  await page.mouse.move(200, 200)
+  await expect(layer(page)).toHaveAttribute('data-pace', 'full')
+  await button(page, 'Cài đặt').click()
+  await expect(layer(page)).toHaveAttribute('data-pace', 'held')
+  await page.keyboard.press('Escape')
+  await expect(layer(page)).toHaveAttribute('data-pace', 'full')
+  await expect(layer(page)).toHaveAttribute('data-pace', 'idle', { timeout: 16000 })
+  // Any input wakes it; a key works on every engine (emulated mouse moves are not pointer events on WebKit touch).
+  await page.keyboard.press('Shift')
+  await expect(layer(page)).toHaveAttribute('data-pace', 'full')
+})

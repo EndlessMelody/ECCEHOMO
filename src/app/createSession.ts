@@ -4,13 +4,15 @@
 import { assign, createActor, setup } from 'xstate'
 import { parseGraph } from '../contracts/graph'
 import type { Command, RestoreRun, RunState, Step } from '../contracts/runtime'
-import type { Intent, SessionView, ViewModel } from '../contracts/view'
+import type { Intent, PsycheView, SessionView, ViewModel } from '../contracts/view'
+import { psycheRules } from '../content/psyche'
 import { initialState, reduce } from '../engine/reduce'
 import type { SavePort } from '../ports/save'
 import { sha256Hex } from '../storage/codec'
 import { MemorySaveStore } from '../storage/memory'
 import { createMediaEffects, type MediaEnvironment } from './mediaEffects'
 import { createPersistence, type Meta, type PersistenceDeps } from './persistence'
+import { checkPsycheRules, derivePsyche } from './psyche'
 import { createReadingController, type ReadingEnvironment } from './readingController'
 import { selectView } from './selectView'
 
@@ -37,6 +39,8 @@ export type SessionDeps = {
   channel?: PersistenceDeps['channel']
   reading?: ReadingEnvironment
   media?: MediaEnvironment
+  /** Psyche content mapping; defaults to src/content/psyche.ts. */
+  psyche?: typeof psycheRules
 }
 
 export function createSession(deps: SessionDeps): Session {
@@ -44,6 +48,9 @@ export function createSession(deps: SessionDeps): Session {
   const graph = parseGraph(deps.graphText !== undefined ? JSON.parse(deps.graphText) : deps.graph)
   const graphHash = sha256Hex(text)
   graphHash.catch(() => {}) // reported through persistence when it is awaited
+  // Psyche rules are checked against this graph once; an unknown node or option is dropped, never guessed.
+  const psyche = checkPsycheRules(deps.psyche ?? psycheRules, graph)
+  if (psyche.dropped.length) console.warn('Psyche rules without a matching choice:', psyche.dropped.join(', '))
 
   const readingEnvironment = deps.reading ?? { clock: { now: () => performance.now() } }
   const reading = createReadingController(readingEnvironment, (at) => dispatch({ type: 'READ_ADVANCE', at }))
@@ -94,6 +101,19 @@ export function createSession(deps: SessionDeps): Session {
       cachedView = selectView(state, graph)
     }
     return cachedView!
+  }
+
+  let psycheState: RunState | undefined
+  let psycheView: PsycheView | undefined
+  const getPsyche = (): PsycheView => {
+    const state = getState()
+    if (state !== psycheState || !psycheView) {
+      psycheState = state
+      const view = getView()
+      psycheView = derivePsyche(psyche.rules, state.phase === 'title' ? [] : state.decisions,
+        view.screen === 'choice' ? { nodeId: view.at.nodeId, options: view.options } : undefined)
+    }
+    return psycheView
   }
 
   // Playtime: active (unpaused) reading time since the run began, continued from a loaded save.
@@ -200,6 +220,7 @@ export function createSession(deps: SessionDeps): Session {
   return {
     getState,
     getView,
+    getPsyche,
     getShell: persistence.getShell,
     files: persistence.files,
     reading,
