@@ -380,3 +380,18 @@ dialog::backdrop {background:color-mix(in srgb,var(--abyss) 55%,#0000004d)}
 .fit-name {padding:0 0 4px;color:#e9cd99;font-family:var(--font,system-ui);letter-spacing:.06em}
 .fit-line {margin:0;transform-origin:0 0;color:#f4ecdf;line-height:1.62;white-space:pre-wrap;overflow-wrap:break-word;text-shadow:0 1px 2px rgb(0 0 0 / 70%)}
 .studio-table td:first-child {white-space:nowrap;font-family:"Fira Code","Cascadia Mono",monospace;font-size:12px}
+.asset-board {display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:10px;overflow-x:auto}
+.asset-column {display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--muted) 7%,transparent);min-height:120px;max-height:640px;overflow:auto}
+.asset-column h3 {margin:0 0 4px;font-size:13px}
+.asset-column.s-delivered h3 {color:var(--good)}
+.asset-column.s-missing h3 {color:var(--error)}
+.asset-card {display:grid;gap:6px;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--panel)}
+.asset-card header {display:flex;justify-content:space-between;gap:6px;align-items:center;font:600 12.5px "Fira Code","Cascadia Mono",monospace;word-break:break-all}
+.asset-card textarea {font:inherit;font-size:12.5px}
+.asset-uses {display:flex;flex-wrap:wrap;gap:4px}
+.asset-uses button {font:11px "Fira Code","Cascadia Mono",monospace;border:0;background:none;color:var(--rose);cursor:pointer;padding:0}
+.voice-match {margin:10px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:color-mix(in srgb,var(--good) 6%,var(--panel))}
+.studio-lang-input {max-width:260px}
+.studio-table textarea {width:100%;min-width:220px;font:inherit;font-size:13px}
+.studio-inline select {flex:0 1 280px}
+.studio-inline button {flex:none}

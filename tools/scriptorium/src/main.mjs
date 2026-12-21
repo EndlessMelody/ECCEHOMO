@@ -5,6 +5,7 @@ import {mountWritingTools,commentSection,renderManuscript,buildSnippet} from './
 import {snippets as snippetList} from './studio/writing.mjs'
 import {mountStoryTools} from './studio/story-ui.mjs'
 import {mountQa} from './studio/qa-ui.mjs'
+import {mountProduction} from './studio/production-ui.mjs'
 import {speakerColor} from './graph/canvas.mjs'
 import {validate} from './domain/validate.mjs'
 import {createDraft} from './domain/draft.mjs'
@@ -176,6 +177,7 @@ async function showDeskPage(kind) {
   } else if(kind==='tools') pageCleanup=mountWritingTools(pane,studioCtx)
   else if(kind==='story') mountStoryTools(pane,studioCtx)
   else if(kind==='qa') mountQa(pane,studioCtx)
+  else if(kind==='production') mountProduction(pane,studioCtx)
   else if(kind==='settings') mountSettings(pane,{preset:workspaceLayout.configure,reset:()=>desk.reset(),gallery:()=>openDesk('gallery')})
   else if(kind==='gallery') mountGallery(pane,{dialog:showDialog,notify:notice})
   else if(kind==='docs') {

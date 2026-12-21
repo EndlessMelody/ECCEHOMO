@@ -13,7 +13,7 @@ export function validate(graph) {
   }
   const ref = (value, node, field) => {
     check(value === null || str(value,128), node, field, 'Use an asset ID of up to 128 characters, or leave it blank.')
-    if (str(value,128) && isRecord(graph.assets) && !has(graph.assets,value)) flag('ASSET_MISSING', node, field, 'Undefined asset “' + value + '».', 'warning')
+    if (str(value,128) && isRecord(graph.assets) && !has(graph.assets,value)) flag('ASSET_MISSING', node, field, 'Undefined asset “' + value + '”.', 'warning')
   }
   if (!isRecord(graph)) {
     flag('INVALID_GRAPH', null, '', 'The file must contain a graph object.')

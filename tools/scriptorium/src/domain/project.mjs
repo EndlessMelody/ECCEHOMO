@@ -125,7 +125,7 @@ export function makeProject(graph, title, original = null, demo = false) {
 // Studio data: review, production and QA records that belong to the Scriptorium project only.
 // None of it reaches the runtime graph. Older projects without it get the defaults.
 export const studioDefaults = () => ({comments: [], dictionary: [], scenes: [], lint: {disabled: [], maxChars: 220},
-  assets: {}, translations: {}, demoCut: null, traces: [], fit: {maxLines: 3}})
+  assets: {}, translations: {}, demoCut: null, demoStops: [], demoThanks: '', traces: [], fit: {maxLines: 3}})
 const text = (value, max) => typeof value === 'string' && value.length <= max
 export function sanitizeStudio(input) {
   const out = studioDefaults()
@@ -153,6 +153,8 @@ export function sanitizeStudio(input) {
     out.translations[lang] = clean
   }
   if (Array.isArray(input.demoCut) && input.demoCut.every(n => text(n, 128))) out.demoCut = input.demoCut.slice(0, 200000)
+  if (Array.isArray(input.demoStops)) out.demoStops = input.demoStops.filter(n => text(n, 128)).slice(0, 2000)
+  if (text(input.demoThanks ?? null, 2000)) out.demoThanks = input.demoThanks
   if (Array.isArray(input.traces)) out.traces = input.traces.filter(t => isRecord(t) && text(t.id, 80) && text(t.name, 200) &&
     text(t.graphHash, 128) && text(t.at, 40) && Array.isArray(t.steps) && t.steps.length <= 20000 &&
     t.steps.every(step => isRecord(step) && text(step.id, 128) && (step.via === undefined || text(step.via, 128))))
@@ -232,6 +234,7 @@ export function renameNode(project, from, to) {
     for (const comment of studio.comments) if (comment.node === from) comment.node = to
     for (const scene of studio.scenes) scene.nodes = scene.nodes.map(id => id === from ? to : id)
     if (studio.demoCut) studio.demoCut = studio.demoCut.map(id => id === from ? to : id)
+    studio.demoStops = (studio.demoStops ?? []).map(id => id === from ? to : id)
   }
 }
 
