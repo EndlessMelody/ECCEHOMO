@@ -1,0 +1,68 @@
+{
+  "status": "non-canon contract tests only",
+  "schema": 1,
+  "oraculum": {
+    "kind": "immutable snapshot",
+    "seed": 42119,
+    "results": [
+      "reachableStructure",
+      "conditionSatisfiability",
+      "policyFrequency"
+    ],
+    "acceptance": [
+      "progress bound to run",
+      "late results discarded",
+      "aborted run cannot publish"
+    ]
+  },
+  "personaMundus": {
+    "kind": "opaque sidecars",
+    "absent": {},
+    "newer": {
+      "persona.characterIndex": {
+        "version": 99,
+        "records": [
+          {
+            "id": "eli-test",
+            "node": "m0.0"
+          }
+        ]
+      }
+    },
+    "allowed": [
+      "read stable references",
+      "review a proposal"
+    ]
+  },
+  "nexusVeritas": {
+    "kind": "finding",
+    "location": {
+      "node": "m1.0",
+      "field": "text"
+    },
+    "writesAllowed": false
+  },
+  "consilium": {
+    "kind": "explicitly selected catalog snapshot",
+    "catalog": {
+      "schema": 1,
+      "revision": "fixture",
+      "skills": [
+        {
+          "id": "fixture.revise",
+          "title": "Review dialogue"
+        }
+      ]
+    },
+    "startupReads": 0
+  },
+  "scaenaArsSonus": {
+    "kind": "opaque asset reference",
+    "asset": {
+      "id": "test-media",
+      "url": "https://invalid.example.test/never-fetch"
+    },
+    "networkRequests": 0,
+    "disposeOnClose": true
+  }
+}

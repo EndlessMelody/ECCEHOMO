@@ -38,3 +38,17 @@ Recorded at scaffold, 2026-12-17, on Windows 11. Exact pins live in `package.jso
 - Template dev deps (vite, typescript, oxlint, plugin-react) had `^`/`~` ranges; pinned to the installed versions for consistency with `save-exact`.
 - Current Node LTS on winget is 26.x; Node 24 was installed explicitly via `OpenJS.NodeJS.24` to match §7.
 - Added `src/contracts/graph.ts` (§7.3 schema + reachability checks) and its test so `check:server` and `vitest` have inputs.
+
+## Scriptorium editor (P-006, devDependencies of `tools/scriptorium`, vendored into `src/vendor` and `assets/fonts`)
+
+Installed 2026-12-21 with `npm install --save-dev --save-exact` in `tools/scriptorium`. Run `npm run vendor` there after any change. The shipped package has no runtime dependency.
+
+| Package | Version | License |
+|---|---|---|
+| @codemirror/state / view / language | 6.7.6 / 6.44.3 / 6.13.1 | MIT |
+| @codemirror/commands / search / autocomplete / lint | 6.11.2 / 6.7.3 / 6.20.4 / 6.9.8 | MIT |
+| @codemirror/lang-json / merge | 6.0.2 / 6.13.0 | MIT |
+| @codemirror/streamparser | 6.0.0 | MIT. Transitive (imported by @codemirror/language 6.13.1); not listed in P-006@1 |
+| @lezer/common / highlight / lr / json | 1.5.7 / 1.2.5 / 1.4.14 / 1.0.3 | MIT |
+| style-mod / w3c-keyname / crelt / @marijn/find-cluster-break | 4.1.5 / 2.2.8 / 1.0.7 / 1.0.4 | MIT |
+| @fontsource-variable/fira-code | 5.3.1 | OFL-1.1. Latin and Latin-ext subsets only; Vietnamese U+1EA0–1EF1 falls back to Cascadia Mono |

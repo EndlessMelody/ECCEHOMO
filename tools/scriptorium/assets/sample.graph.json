@@ -1,0 +1,11 @@
+{
+ "schema":1,"seed":42119,"entry":"m0.0","assets":{},
+ "nodes":{
+  "m0.0":{"kind":"line","speaker":"Eliora","text":"If I return the key, who will open the door for you?","next":"q0","background":null,"actor":null,"bgm":null,"voice":null,"video":null,"cues":[]},
+  "q0":{"kind":"choice","options":[{"id":"a","label":"Leave the key on the altar.","next":"a0.0"},{"id":"b","label":"Keep the key.","next":"b0.0"}]},
+  "a0.0":{"kind":"line","speaker":"NAR","text":"The metal made a faint sound against the stone.","next":"m1.0","background":null,"actor":null,"bgm":null,"voice":null,"video":null,"cues":[]},
+  "b0.0":{"kind":"line","speaker":"NAR","text":"Eliora tightened her grip on the key.","next":"m1.0","background":null,"actor":null,"bgm":null,"voice":null,"video":null,"cues":[]},
+  "m1.0":{"kind":"line","speaker":"Eliora","text":"Do you hear that? Someone is knocking.","next":"end","background":null,"actor":null,"bgm":null,"voice":null,"video":null,"cues":[]},
+  "end":{"kind":"end"}
+ }
+}

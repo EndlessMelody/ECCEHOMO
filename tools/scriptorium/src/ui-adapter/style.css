@@ -1,0 +1,8 @@
+:root {--ren-foreground:#efe8dc;--ren-background:#211e2a;--ren-border:#6c5f76;--ren-focus:#efbdcf;--ren-ok:#a2c9b2;--ren-warning:#e4c58f;--ren-error:#f3a0a9}
+.ren-field {display:grid;gap:.38rem;color:var(--ren-foreground)}
+.ren-icon,.ren-chip {background:var(--ren-background);color:var(--ren-foreground);border:1px solid var(--ren-border);border-radius:.35rem;padding:.3rem .5rem}
+.ren-icon {cursor:pointer;min-width:2rem;min-height:2rem}
+.ren-icon:focus-visible,.ren-field :focus-visible {outline:2px solid var(--ren-focus);outline-offset:2px}
+.ren-chip[data-level=ok] {color:var(--ren-ok)}
+.ren-chip[data-level=warning] {color:var(--ren-warning)}
+.ren-chip[data-level=error] {color:var(--ren-error)}
