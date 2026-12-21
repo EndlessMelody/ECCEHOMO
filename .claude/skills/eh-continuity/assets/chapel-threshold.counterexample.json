@@ -1,0 +1,28 @@
+{
+  "schema": "eh-continuity-ledger/1",
+  "label": "PROTOTYPE · R02 review of R01 scene-brief.prototype-example.md AS WRITTEN; must exit 1",
+  "graph": "scene placed after q0 (shared block m1.x) with an inner choice c (a Tu mo cua / b Dua chia khoa) merging at M1, then q1",
+  "initial": { "item:brass-key": "absent", "world:door-closed": true, "world:key-holder": "altar" },
+  "transitions": { "item:brass-key": { "absent": ["held", "left"], "held": ["spent"], "left": [], "spent": [] } },
+  "events": [
+    { "id": "E01", "at": "q0:a", "set": { "item:brass-key": "held", "world:key-holder": "Eliora" } },
+    { "id": "E02", "at": "q0:b", "set": { "item:brass-key": "left" } },
+    { "id": "Ca", "at": "c:a Tu mo cua (B-a1)", "requires": { "item:brass-key": "held" }, "set": {} },
+    { "id": "Cb", "at": "c:b Dua chia khoa cho nguoi canh (B-b1), state NOT in psyche.ts", "requires": { "item:brass-key": "held" }, "set": { "item:brass-key": "given", "world:key-holder": "keeper" } },
+    { "id": "Q1a", "at": "q1:a Mo cua nha nguyen bang chia khoa", "requires": { "item:brass-key": "held", "world:key-holder": "Eliora" }, "set": { "item:brass-key": "spent", "world:door-closed": false } }
+  ],
+  "routes": [
+    { "id": "A", "events": ["E01"] },
+    { "id": "B", "events": ["E02"] },
+    { "id": "Aa", "events": ["E01", "Ca"] },
+    { "id": "Ab", "events": ["E01", "Cb"] },
+    { "id": "Ab-q1a", "events": ["E01", "Cb", "Q1a"] }
+  ],
+  "sharedLines": [
+    { "id": "L2", "join": "m1.0", "incoming": ["A", "B"], "text": "Eliora xòe bàn tay. Chiếc chìa khóa đồng nằm giữa lòng tay, xỉn màu ở răng.", "asserts": { "item:brass-key": "held" } },
+    { "id": "L6", "join": "m1.0", "incoming": ["A", "B"], "text": "Mùi sáp ong lọt qua khe cửa. Ngón tay cô khép lại quanh chìa khóa.", "asserts": { "item:brass-key": "held" } },
+    { "id": "M1", "join": "M1", "incoming": ["Aa", "Ab"], "text": "Cánh cửa vẫn đóng.", "asserts": { "world:door-closed": true } },
+    { "id": "M1-alt-rejected", "join": "M1", "incoming": ["Aa", "Ab"], "text": "Cô siết chặt chìa khóa.", "asserts": { "world:key-holder": "Eliora" } },
+    { "id": "PsychePanel-held-note", "join": "M1", "incoming": ["Aa", "Ab"], "text": "Lạnh trong lòng bàn tay. (psyche.ts:48; derivePsyche still says held on Ab because c:b is unwired)", "asserts": { "world:key-holder": "Eliora" } }
+  ]
+}

@@ -1,0 +1,253 @@
+[
+  {
+    "id": "R12-S01",
+    "title": "Indexed Database API 3.0",
+    "author": "W3C (Web Applications WG)",
+    "work": "IndexedDB specification",
+    "edition": "Working Draft, 30 October 2026",
+    "url": "https://www.w3.org/TR/IndexedDB-3/",
+    "locator": "§2.7 durability; §2.7.1 lifetime items 4-5; §2.7.3 upgrade transactions; §2.1.1 versionchange; §2.8.1 blocked; §3 exceptions",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Abort undoes all changes of the transaction",
+      "strict durability means committed after persistent storage confirms",
+      "Transactions become inactive when control returns to the event loop",
+      "upgradeneeded waits until other connections close; upgrade transaction is exclusive",
+      "QuotaExceededError signals insufficient space"
+    ],
+    "limitations": "Working Draft; error name on tx.error at commit-time quota not specified; §5 algorithms not fully read",
+    "reviewTrigger": "New WD/CR or engine divergence",
+    "skills": [
+      "eh-persistence"
+    ]
+  },
+  {
+    "id": "R12-S02",
+    "title": "idb README",
+    "author": "Jake Archibald",
+    "work": "idb (IndexedDB with promises)",
+    "edition": "v8 README (repo has 8.0.4)",
+    "url": "https://github.com/jakearchibald/idb",
+    "locator": "openDB callbacks; tx.done; transaction lifetime",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "upgrade/blocked/blocking/terminated callbacks",
+      "tx.done rejects with the transaction error",
+      "Awaiting non-IDB work mid-transaction can auto-close it"
+    ],
+    "limitations": "Not version-pinned to 8.0.4; abort not explicitly described",
+    "reviewTrigger": "idb major bump",
+    "skills": [
+      "eh-persistence"
+    ]
+  },
+  {
+    "id": "R12-S03",
+    "title": "Web Locks API",
+    "author": "MDN Web Docs",
+    "work": "MDN",
+    "edition": "living document",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API",
+    "locator": "ifAvailable; lock lifetime; compat",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Locks scoped per origin across tabs and workers",
+      "ifAvailable yields null instead of waiting",
+      "Lock held until callback promise settles",
+      "Secure context; Baseline widely available since 2022"
+    ],
+    "limitations": "Release on tab close not stated on page",
+    "reviewTrigger": "Compat change",
+    "skills": [
+      "eh-persistence"
+    ]
+  },
+  {
+    "id": "R12-S04",
+    "title": "Broadcast Channel API",
+    "author": "MDN Web Docs",
+    "work": "MDN",
+    "edition": "living document",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Broadcast_Channel_API",
+    "locator": "overview",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Same-origin, same storage partition messaging",
+      "No delivery or ordering guarantee stated; protocol undefined"
+    ],
+    "limitations": "Sender self-delivery not stated",
+    "reviewTrigger": "—",
+    "skills": [
+      "eh-persistence"
+    ]
+  },
+  {
+    "id": "R12-S05",
+    "title": "Storage quotas and eviction criteria",
+    "author": "MDN Web Docs",
+    "work": "MDN",
+    "edition": "living document",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria",
+    "locator": "best-effort vs persistent; estimate; QuotaExceededError; eviction; Safari",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "IndexedDB writes past quota fail with QuotaExceededError",
+      "estimate() is approximate",
+      "Eviction is LRU and whole-origin",
+      "Safari may delete script-written data after 7 days without interaction"
+    ],
+    "limitations": "Browser-specific numbers change; not normative",
+    "reviewTrigger": "Browser policy change",
+    "skills": [
+      "eh-persistence"
+    ]
+  },
+  {
+    "id": "R12-S06",
+    "title": "StorageManager: persist() method",
+    "author": "MDN Web Docs",
+    "work": "MDN",
+    "edition": "living document",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist",
+    "locator": "return value; security",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "persist() returns Promise<boolean> and may be denied",
+      "Secure context only"
+    ],
+    "limitations": "Grant heuristics are browser-internal",
+    "reviewTrigger": "—",
+    "skills": [
+      "eh-persistence"
+    ]
+  },
+  {
+    "id": "R12-S07",
+    "title": "IndexedDB durability mode now defaults to relaxed",
+    "author": "Chrome for Developers",
+    "work": "Chrome blog",
+    "edition": "post (date not shown in fetched text)",
+    "url": "https://developer.chrome.com/blog/indexeddb-durability-mode-now-defaults-to-relaxed",
+    "locator": "whole post",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Chrome 121 default readwrite durability is relaxed",
+      "strict recommended when data must be on disk, e.g. migrations",
+      "Counterposition: strict still leaves a small power-loss window and is slower"
+    ],
+    "limitations": "Vendor blog; performance figures are Chrome-measured",
+    "reviewTrigger": "Chrome changes default",
+    "skills": [
+      "eh-persistence"
+    ]
+  },
+  {
+    "id": "R12-S08",
+    "title": "Transaction",
+    "author": "SQLite",
+    "work": "SQLite documentation",
+    "edition": "current web docs",
+    "url": "https://www.sqlite.org/lang_transaction.html",
+    "locator": "BEGIN modes; errors and rollback",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Single writer; read-to-write upgrade may fail with SQLITE_BUSY",
+      "IMMEDIATE surfaces conflicts at BEGIN",
+      "Some errors roll back only the statement"
+    ],
+    "limitations": "DESIGN-only for ECCEHOMO; no explicit IMMEDIATE recommendation",
+    "reviewTrigger": "SQLite major release",
+    "skills": [
+      "eh-persistence"
+    ]
+  },
+  {
+    "id": "R12-S09",
+    "title": "Write-Ahead Logging",
+    "author": "SQLite",
+    "work": "SQLite documentation",
+    "edition": "current web docs",
+    "url": "https://www.sqlite.org/wal.html",
+    "locator": "advantages; disadvantages; durability",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Readers do not block the writer",
+      "WAL requires same host, not network filesystem",
+      "synchronous=NORMAL in WAL may roll back after power loss; FULL durable",
+      "WAL mode persists"
+    ],
+    "limitations": "Not about better-sqlite3 defaults",
+    "reviewTrigger": "—",
+    "skills": [
+      "eh-persistence"
+    ]
+  },
+  {
+    "id": "R12-S10",
+    "title": "SQLite Foreign Key Support",
+    "author": "SQLite",
+    "work": "SQLite documentation",
+    "edition": "current web docs",
+    "url": "https://www.sqlite.org/foreignkeys.html",
+    "locator": "enabling; deferred constraints",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Foreign keys off by default, enabled per connection",
+      "PRAGMA foreign_keys has no effect inside a transaction"
+    ],
+    "limitations": "§14 schema has no FKs",
+    "reviewTrigger": "New table with FK",
+    "skills": [
+      "eh-persistence"
+    ]
+  },
+  {
+    "id": "R12-S11",
+    "title": "PRAGMA Statements",
+    "author": "SQLite",
+    "work": "SQLite documentation",
+    "edition": "current web docs",
+    "url": "https://www.sqlite.org/pragma.html",
+    "locator": "busy_timeout; synchronous; user_version",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "busy_timeout waits on locks",
+      "user_version is application-owned, usable for migrations"
+    ],
+    "limitations": "busy_timeout scope wording ambiguous",
+    "reviewTrigger": "—",
+    "skills": [
+      "eh-persistence"
+    ]
+  },
+  {
+    "id": "R12-S12",
+    "title": "System design v2.0 §10, §13.6, §14",
+    "author": "ECCEHOMO repository",
+    "work": "docs/system-design.md",
+    "edition": "v2.0 (local)",
+    "url": "docs/system-design.md",
+    "locator": "lines 431-473, 596-654",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Design intent for stores, two-tab policy, quota UX, no downgrade, backend never receives saves"
+    ],
+    "limitations": "DESIGN, not shipped; code wins",
+    "reviewTrigger": "Core edits design",
+    "skills": [
+      "eh-persistence"
+    ]
+  }
+]

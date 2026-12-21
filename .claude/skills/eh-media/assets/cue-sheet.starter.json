@@ -1,0 +1,84 @@
+{
+  "sheetVersion": 1,
+  "status": "PROPOSAL",
+  "graphHash": "<sha256 of the graph text this sheet was written against>",
+  "notes": "One sheet per line node. Fields beyond id/atMs/assetId are the system-design §12 cue-sheet fields; they are not yet in src/contracts/graph.ts Cue. Sort cues by atMs, then id. A null durable slot (background/actor/bgm) keeps the previous asset within the same epoch but means none after a Load (DR-eh-media-07): name durables explicitly on any line that can be a save point. Ledger times are session wall ms; add requester=pause rows for overlay/hidden intervals (rule L9).",
+  "sheets": [
+    {
+      "nodeId": "<line node id>",
+      "testDouble": false,
+      "cues": [
+        {
+          "id": "actor",
+          "slot": "actor",
+          "channel": "stage",
+          "class": "durable",
+          "atMs": 0,
+          "assetId": null,
+          "clockOwner": "active",
+          "blocking": false,
+          "timeoutMs": null,
+          "onSkip": "complete",
+          "onLoad": "rebuild",
+          "captionFor": null
+        },
+        {
+          "id": "background",
+          "slot": "background",
+          "channel": "stage",
+          "class": "durable",
+          "atMs": 0,
+          "assetId": null,
+          "clockOwner": "active",
+          "blocking": false,
+          "timeoutMs": null,
+          "onSkip": "complete",
+          "onLoad": "rebuild",
+          "captionFor": null
+        },
+        {
+          "id": "bgm",
+          "slot": "bgm",
+          "channel": "bgm",
+          "class": "durable",
+          "atMs": 0,
+          "assetId": null,
+          "clockOwner": "active",
+          "blocking": false,
+          "timeoutMs": null,
+          "onSkip": "complete",
+          "onLoad": "rebuild",
+          "captionFor": null
+        },
+        {
+          "id": "video",
+          "slot": "video",
+          "channel": "video",
+          "class": "one-shot",
+          "atMs": 0,
+          "assetId": null,
+          "clockOwner": "mediaTime",
+          "blocking": false,
+          "timeoutMs": null,
+          "onSkip": "cut",
+          "onLoad": "drop",
+          "captionFor": null
+        },
+        {
+          "id": "voice",
+          "slot": "voice",
+          "channel": "voice",
+          "class": "one-shot",
+          "atMs": 0,
+          "assetId": null,
+          "clockOwner": "audioContext",
+          "blocking": false,
+          "timeoutMs": null,
+          "onSkip": "cut",
+          "onLoad": "drop",
+          "captionFor": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "EV-load-q1-brass-key",
+  "scenario": "LG-03 quick save at q1, spend the key, quick load: exactly one brass key, chapel locked (PROTOTYPE Psyche script)",
+  "note": "Filled example. Only the vitest engine run below was executed (2026-12-18, R15). Every other artifact is planned: its path is where Playwright 1.66.0 writes it with the repository config, and its verdict stays open until Core or an implementer runs it.",
+  "repro": {
+    "seed": 42017,
+    "graphHash": "2f612627f7a7145d7bca1b67383b61c36ac9a26a03fac21add1fb6310e6d7981",
+    "buildId": "dev",
+    "gitSha": "7169d9c+dirty (feat/p-005-living-cathedral, uncommitted Glass UI files)",
+    "mask": 0,
+    "seq": 46,
+    "input": [
+      "Bắt đầu",
+      "Tiếp ×20 to q0",
+      "Mock A at q0",
+      "Tiếp ×25 to q1",
+      "Menu → Lưu nhanh",
+      "Mock A at q1",
+      "Menu → Tải nhanh → confirm Tải nhanh",
+      "Menu → Hồ sơ Eliora → tab Hành trang"
+    ],
+    "browser": "chromium via Playwright 1.66.0 project desktop (devices['Desktop Chrome']), reducedMotion reduce"
+  },
+  "decisions": [
+    { "nodeId": "q0", "optionId": "a" },
+    { "nodeId": "q1", "optionId": "a" }
+  ],
+  "evidence": [
+    {
+      "artifact": "npx vitest run src/engine (console output)",
+      "kind": "vitest",
+      "claims": ["state"],
+      "proves": ["reduce() records exactly one decision per CHOOSE and rejects a replayed stamp as stale (src/engine/reduce.test.ts:56)", "RESTORE opens a new epoch so earlier stamps are stale (src/engine/reduce.test.ts:108)"],
+      "cannotProve": ["anything about Psyche projection, IndexedDB, the UI or a real browser", "that the mock graph matches the baseline hash (mock was not regenerated in this run)"],
+      "conditions": { "observed": "Test Files 1 passed, Tests 17 passed, 258 ms", "vitest": "5.1.2", "node": "v24.22.3", "os": "Windows 11", "date": "2026-12-18" }
+    },
+    {
+      "artifact": "src/app/psyche.test.ts › save → use key → restore gives back exactly one key",
+      "kind": "vitest",
+      "claims": ["state", "persistence"],
+      "proves": ["derivePsyche over restored decisions yields brass-key count 1, state held, chapel locked after QUICK_LOAD (MemorySaveStore)"],
+      "cannotProve": ["IndexedDB durability or the idb codec", "what the panel renders", "behavior after a browser restart"],
+      "conditions": { "status": "PLANNED, not run by R15", "store": "MemorySaveStore", "clock": "now() fixed to 2026-12-18T10:00:00.000Z" }
+    },
+    {
+      "artifact": "test-results/glass-ui-Psyche-…-desktop/trace.zip",
+      "kind": "trace",
+      "claims": ["state", "no-network"],
+      "proves": ["ordered actions, DOM snapshots before/after each action, console and every request the page made during the test"],
+      "cannotProve": ["audio output", "real GPU behavior", "a run on a phone (mobile project is device emulation)"],
+      "conditions": { "status": "PLANNED; written only on failure (trace: 'retain-on-failure', playwright.config.ts:4)", "viewport": "1280x720 (Desktop Chrome)" }
+    },
+    {
+      "artifact": "readSaves(page) dump after Lưu nhanh (tests/e2e/fixture.ts:85)",
+      "kind": "idb-dump",
+      "claims": ["persistence"],
+      "proves": ["the quick row stores run.decisions [q0:a] and nodeId q1, revision and sum", "that no Psyche field is persisted (projection only)"],
+      "cannotProve": ["that the browser flushed to disk after a crash", "that restore reads this row rather than an autosave"],
+      "conditions": { "status": "PLANNED", "db": "eccehomo, stores saves/profile/saveBackups" }
+    },
+    {
+      "artifact": "screenshot of Hồ sơ Eliora › Hành trang after Tải nhanh",
+      "kind": "screenshot",
+      "claims": ["visual"],
+      "proves": ["what the panel looked like at one instant in this browser and viewport"],
+      "cannotProve": ["that no request was made", "focus order or screen-reader output", "the stored state", "other browsers, fonts or GPUs"],
+      "conditions": { "status": "PLANNED, review aid only, not an oracle", "viewport": "1280x720" }
+    }
+  ],
+  "verdict": "inconclusive"
+}

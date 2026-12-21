@@ -37,3 +37,6 @@ src/content/mock/graph.json
 !.obsidian/core-plugins.json
 !.obsidian/templates.json
 .trash/
+
+# Design preview screenshots (regenerate with design-preview/capture*.mjs)
+design-preview/**/*.png

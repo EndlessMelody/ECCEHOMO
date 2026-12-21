@@ -12,6 +12,7 @@ import type { Quality } from './quality'
 import { cathedralStates, moods, stateKeys, type CathedralState } from './states'
 import { tierSettings, type Tier } from './tiers'
 import { buildWorld, type Cues, type Frame, type World } from './world'
+import { createPacer, type PaceMode } from './pacer'
 import { envFragment, envVertex } from './shaders'
 import styles from './cathedral.module.css'
 
@@ -61,10 +62,14 @@ export default function CathedralCanvas({ view, quality, adaptive, onFail, onDeg
   // Shaders compile in parallel first (compileAsync); rendering waits so the menu stays responsive.
   const [compiled, setCompiled] = useState(false)
   const markCompiled = useCallback(() => setCompiled(true), [])
-  const frameloop = hidden || !compiled ? 'never' : view.reducedMotion ? 'demand' : 'always'
+  // One loop mode for the canvas' whole life: r3f restarts its clock whenever `frameloop` changes, so
+  // pacing (full, idle ~24/s, held behind overlays) is done by invalidating, never by switching modes.
+  const frameloop = hidden || !compiled ? 'never' : 'demand'
+  const [pace, setPace] = useState<PaceMode>('full')
 
   return (
-    <div ref={wrapRef} className={styles.layer} data-scene={view.scene} data-quality={quality} data-testid="cathedral" aria-hidden="true">
+    <div ref={wrapRef} className={styles.layer} data-scene={view.scene} data-quality={quality} data-pace={view.reducedMotion ? 'on-demand' : pace}
+      data-testid="cathedral" aria-hidden="true">
       <Canvas
         className={styles.canvas}
         dpr={tier.dpr}
@@ -82,7 +87,8 @@ export default function CathedralCanvas({ view, quality, adaptive, onFail, onDeg
         }}>
         <color attach="background" args={[palette.night]} />
         <Director view={view} tier={tier} wrapRef={wrapRef} adaptive={adaptive} onSlow={onFail} onCompiled={markCompiled} />
-        {watching && frameloop === 'always' && adaptive && (
+        <Pacer occluded={Boolean(view.occluded)} still={view.reducedMotion} onMode={setPace} />
+        {watching && frameloop === 'demand' && !view.reducedMotion && pace === 'full' && adaptive && (
           <PerformanceMonitor ms={500} iterations={10} threshold={0.8} bounds={() => [26, 50]} flipflops={2}
             onDecline={onDegrade} onFallback={onFail} />
         )}
@@ -104,6 +110,39 @@ function Effects({ tier }: { tier: Tier }) {
       <Vignette offset={0.3} darkness={0.6} />
     </EffectComposer>
   )
+}
+
+/** Drives redraws in `demand` mode. Wakes on input; holds while a modal layer covers the scene. */
+function Pacer({ occluded, still, onMode }: { occluded: boolean; still: boolean; onMode: (mode: PaceMode) => void }) {
+  const invalidate = useThree((state) => state.invalidate)
+  const get = useThree((state) => state.get)
+  const frameloop = useThree((state) => state.frameloop)
+  useEffect(() => {
+    if (frameloop !== 'demand') return
+    // Reduced motion and covered scenes draw once now, then only when something they show changes.
+    invalidate()
+    if (still || occluded) { onMode(occluded ? 'held' : 'full'); return }
+    const pacer = createPacer(performance.now())
+    let mode: PaceMode = 'full'
+    onMode(mode)
+    const wake = () => pacer.input(performance.now())
+    const events = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'] as const
+    for (const type of events) window.addEventListener(type, wake, { passive: true })
+    let frame = requestAnimationFrame(function tick(now) {
+      frame = requestAnimationFrame(tick)
+      const next = pacer.mode(now, false)
+      // r3f draws an invalidated frame on the *next* animation frame; asking for two keeps full rate
+      // continuous instead of every other frame. Idle asks for exactly one.
+      // Top up rather than add: r3f queues up to 60 frames, which would delay the idle drop by ~1 s.
+      if (pacer.tick(now, false) && get().internal.frames < 2) invalidate(next === 'full' ? 2 : 1)
+      if (next !== mode) onMode(mode = next)
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      for (const type of events) window.removeEventListener(type, wake)
+    }
+  }, [frameloop, occluded, still, invalidate, get, onMode])
+  return null
 }
 
 /** Gradient sky baked once into a PMREM so brass and polished stone have something to reflect. */
@@ -139,6 +178,8 @@ function createLive(scene: number) {
   const cue: Cues = { window: 0, glow: 0, manuscript: 0, aisle: 0, candles: 0 }
   return {
     t: 0,
+    /** Animation clock for GSAP: only ever moves forward, whatever the canvas loop does. */
+    clock: 0,
     mood,
     cue,
     rig: { scene, intro: 0, wash: 0 },
@@ -256,7 +297,8 @@ function Director({ view, tier, wrapRef, adaptive, onSlow, onCompiled }: {
     const bench = live.bench
     if (!bench.done && !still && adaptive) {
       bench.frames++
-      if (bench.frames > WARMUP_FRAMES) bench.time += delta
+      // A held gap (overlay opened during the benchmark) is not slowness: skip it.
+      if (bench.frames > WARMUP_FRAMES && delta < 0.5) bench.time += delta
       if (bench.time >= SAMPLE_SECONDS) {
         bench.done = true
         if ((bench.frames - WARMUP_FRAMES) / bench.time < MIN_FPS) { onSlow(); return }
@@ -264,7 +306,9 @@ function Director({ view, tier, wrapRef, adaptive, onSlow, onCompiled }: {
     }
     const dt = Math.min(delta, 0.1)
     live.t = still ? 12 : live.t + dt
-    gsap.updateRoot(state.clock.elapsedTime)
+    // Real time for tweens, except across a long gap (hidden tab, a held overlay): then step gently.
+    live.clock += delta > 0.5 ? dt : delta
+    gsap.updateRoot(live.clock)
 
     const damp = THREE.MathUtils.damp
     const rate = still ? 1e3 : 1

@@ -1,0 +1,33 @@
+{
+  "sheetVersion": 1,
+  "status": "PROPOSAL",
+  "graphHash": "2f612627f7a7145d7bca1b67383b61c36ac9a26a03fac21add1fb6310e6d7981",
+  "notes": "Sheet 1 is the shipped reality: mock seed 42017 entry node m0.0, every slot null (all 360 mock line nodes have null assets on 2026-12-18), so every cue settles at enqueue and nothing is routed. Sheet 2 is a TEST DOUBLE that mirrors src/app/mediaSession.test.ts:18; its td:* ids are resolved only by a vitest fake resolve and must never appear in src/content/media.json or as files. The video blocking budget is a proposed budget, not a measurement.",
+  "sheets": [
+    {
+      "nodeId": "m0.0",
+      "testDouble": false,
+      "cues": [
+        { "id": "actor", "slot": "actor", "channel": "stage", "class": "durable", "atMs": 0, "assetId": null, "clockOwner": "active", "blocking": false, "timeoutMs": null, "onSkip": "complete", "onLoad": "rebuild", "captionFor": null },
+        { "id": "background", "slot": "background", "channel": "stage", "class": "durable", "atMs": 0, "assetId": null, "clockOwner": "active", "blocking": false, "timeoutMs": null, "onSkip": "complete", "onLoad": "rebuild", "captionFor": null },
+        { "id": "bgm", "slot": "bgm", "channel": "bgm", "class": "durable", "atMs": 0, "assetId": null, "clockOwner": "active", "blocking": false, "timeoutMs": null, "onSkip": "complete", "onLoad": "rebuild", "captionFor": null },
+        { "id": "video", "slot": "video", "channel": "video", "class": "one-shot", "atMs": 0, "assetId": null, "clockOwner": "mediaTime", "blocking": true, "timeoutMs": 15000, "onSkip": "cut", "onLoad": "drop", "captionFor": null },
+        { "id": "voice", "slot": "voice", "channel": "voice", "class": "one-shot", "atMs": 0, "assetId": null, "clockOwner": "audioContext", "blocking": false, "timeoutMs": null, "onSkip": "cut", "onLoad": "drop", "captionFor": null },
+        { "id": "sfx-door", "slot": "sheet", "channel": "sfx", "class": "one-shot", "atMs": 400, "assetId": null, "clockOwner": "active", "blocking": false, "timeoutMs": null, "onSkip": "cut", "onLoad": "drop", "captionFor": null }
+      ]
+    },
+    {
+      "nodeId": "first",
+      "testDouble": true,
+      "cues": [
+        { "id": "background", "slot": "background", "channel": "stage", "class": "durable", "atMs": 0, "assetId": "td:bg-nave", "clockOwner": "active", "blocking": false, "timeoutMs": null, "onSkip": "complete", "onLoad": "rebuild", "captionFor": null },
+        { "id": "bgm", "slot": "bgm", "channel": "bgm", "class": "durable", "atMs": 0, "assetId": null, "clockOwner": "active", "blocking": false, "timeoutMs": null, "onSkip": "complete", "onLoad": "rebuild", "captionFor": null },
+        { "id": "sfx-1", "slot": "sheet", "channel": "sfx", "class": "one-shot", "atMs": 0, "assetId": "td:sfx-bell", "clockOwner": "active", "blocking": false, "timeoutMs": null, "onSkip": "cut", "onLoad": "drop", "captionFor": null },
+        { "id": "video", "slot": "video", "channel": "video", "class": "one-shot", "atMs": 0, "assetId": "td:video-procession", "clockOwner": "mediaTime", "blocking": true, "timeoutMs": 15000, "onSkip": "cut", "onLoad": "drop", "captionFor": null },
+        { "id": "video-cc", "slot": "sheet", "channel": "caption", "class": "one-shot", "atMs": 0, "assetId": "td:video-procession.vtt", "clockOwner": "mediaTime", "blocking": false, "timeoutMs": null, "onSkip": "cut", "onLoad": "drop", "captionFor": "video" },
+        { "id": "voice", "slot": "voice", "channel": "voice", "class": "one-shot", "atMs": 0, "assetId": "td:voice-line", "clockOwner": "audioContext", "blocking": false, "timeoutMs": null, "onSkip": "cut", "onLoad": "drop", "captionFor": null },
+        { "id": "voice-cc", "slot": "sheet", "channel": "caption", "class": "one-shot", "atMs": 0, "assetId": null, "clockOwner": "audioContext", "blocking": false, "timeoutMs": null, "onSkip": "cut", "onLoad": "drop", "captionFor": "voice" }
+      ]
+    }
+  ]
+}

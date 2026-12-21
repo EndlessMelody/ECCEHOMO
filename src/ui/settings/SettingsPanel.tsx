@@ -1,6 +1,7 @@
-import { useEffect, useId, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { BINDABLE_ACTIONS, type BindableAction, type Settings, type SettingsGroup } from '../../contracts/settings'
-import type { ReadingControlsSnapshot, ReadingView } from '../../contracts/view'
+import type { PsycheView, ReadingControlsSnapshot, ReadingView } from '../../contracts/view'
+import { CharacterRail } from '../CharacterRail'
 import { actionLabels, chordLabel, chordOf, conflictFor } from '../input/bindings'
 import { ActionButton } from '../kit/ActionButton'
 import { ReadingDialog } from '../kit/ReadingControls'
@@ -15,9 +16,40 @@ const tabs: readonly [SettingsGroup, string][] = [
   ['gameplay', 'Trò chơi'], ['controls', 'Điều khiển'], ['accessibility', 'Trợ năng'],
 ]
 const percent = (value: number) => value + '%'
+
+/** The last tab the player looked at, kept for the next visit (UI memory only; not a setting). */
+const TAB_KEY = 'eccehomo.settings-tab'
+function storedTab(): SettingsGroup {
+  try {
+    const value = localStorage.getItem(TAB_KEY)
+    return tabs.some(([key]) => key === value) ? value as SettingsGroup : 'text'
+  } catch { return 'text' }
+}
+function rememberTab(tab: SettingsGroup) {
+  try { localStorage.setItem(TAB_KEY, tab) } catch { /* blocked storage: the tab is simply not remembered */ }
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId()
+  return (
+    <section className={styles.section} aria-labelledby={id}>
+      <h3 id={id} className={styles.sectionTitle}>{title}</h3>
+      {children}
+    </section>
+  )
+}
+
+const previewPsyche: PsycheView = {
+  character: 'Eliora', items: [], memories: [], offers: {}, history: [],
+  stats: [
+    { id: 'fides', label: 'Đức tin', latin: 'Fides', value: 5, max: 10, lastDelta: 0 },
+    { id: 'voluntas', label: 'Ý chí', latin: 'Voluntas', value: 4, max: 10, lastDelta: 0 },
+    { id: 'memoria', label: 'Ký ức', latin: 'Memoria', value: 3, max: 10, lastDelta: 0 },
+  ],
+}
 const previewLine = 'Ngay cả khi chuông đã im, ta vẫn còn nghe tiếng ngân trong đá.'
 
-function Preview({ text, reducedMotion, reading }: { text: Settings['text']; reducedMotion: boolean; reading: ReadingView }) {
+function Preview({ text, reducedMotion, reading, psyche }: { text: Settings['text']; reducedMotion: boolean; reading: ReadingView; psyche: PsycheView }) {
   const [visible, setVisible] = useState('')
   useEffect(() => {
     const start = performance.now()
@@ -36,7 +68,9 @@ function Preview({ text, reducedMotion, reading }: { text: Settings['text']; red
       <figcaption>Xem trước</figcaption>
       <div className="visually-hidden">Eliora. {previewLine}</div>
       <DialogueBand preview name="Eliora" narration={false} text={previewLine} revealed={immediate ? previewLine : visible}
-        lineKey={text.reveal} />
+        lineKey={text.reveal} rail={<CharacterRail psyche={psyche} decorative />}>
+        <span className={readingStyles.advance} data-static aria-hidden="true"><span /></span>
+      </DialogueBand>
     </figure>
   )
 }
@@ -101,10 +135,11 @@ function Bindings({ bindings, reading }: { bindings: Settings['controls']['bindi
   )
 }
 
-export function SettingsPanel({ controls, reading, close }: {
-  controls: ReadingControlsSnapshot; reading: ReadingView; close: () => void
+export function SettingsPanel({ controls, reading, close, psyche = previewPsyche }: {
+  controls: ReadingControlsSnapshot; reading: ReadingView; close: () => void; psyche?: PsycheView
 }) {
-  const [tab, setTab] = useState<SettingsGroup>('text')
+  const [tab, setTabState] = useState<SettingsGroup>(storedTab)
+  const setTab = (next: SettingsGroup) => { setTabState(next); rememberTab(next) }
   const [previewKey, replay] = useState(0)
   const [resetAll, setResetAll] = useState(false)
   const id = useId()
@@ -142,12 +177,15 @@ export function SettingsPanel({ controls, reading, close }: {
             {tab === key && <>
               {key === 'text' && <div className={styles.textLayout}>
                 <div>
+                  <Section title="Nhịp đọc">
                   <RangeField label="Tốc độ chữ" min={0} max={100} value={text.speed}
                     format={percent}
                     onChange={(speed) => reading.updateSettings('text', { speed })} />
                   <ToggleField label="Hiện ngay" value={text.instant} onChange={(instant) => reading.updateSettings('text', { instant })} />
                   <RangeField label="Thời gian chờ tự động" min={0} max={100} value={text.autoDelay} format={percent}
                     onChange={(autoDelay) => reading.updateSettings('text', { autoDelay })} />
+                  </Section>
+                  <Section title="Chữ">
                   <RangeField label="Cỡ chữ" min={80} max={160} value={text.fontScale} format={percent}
                     onChange={(fontScale) => reading.updateSettings('text', { fontScale })} />
                   <ChoiceField label="Kiểu chữ" value={text.family} options={ [['serif', 'Có chân'], ['sans', 'Không chân']] }
@@ -156,6 +194,8 @@ export function SettingsPanel({ controls, reading, close }: {
                     onChange={(weight) => reading.updateSettings('text', { weight })} />
                   <RangeField label="Giãn dòng" min={1.3} max={2} step={0.01} value={text.lineHeight} format={(v) => v.toFixed(2)}
                     onChange={(lineHeight) => reading.updateSettings('text', { lineHeight })} />
+                  </Section>
+                  <Section title="Hộp thoại">
                   <RangeField label="Độ đục hộp thoại" min={20} max={100} value={text.boxOpacity} format={percent}
                     onChange={(boxOpacity) => reading.updateSettings('text', { boxOpacity })} />
                   <ToggleField label="Bóng chữ" value={text.shadow} onChange={(shadow) => reading.updateSettings('text', { shadow })} />
@@ -168,15 +208,16 @@ export function SettingsPanel({ controls, reading, close }: {
                   <ChoiceField label="Độ rộng hộp thoại" value={text.width}
                     options={ [['narrow', 'Hẹp'], ['standard', 'Vừa'], ['wide', 'Rộng']] }
                     onChange={(width) => reading.updateSettings('text', { width })} />
+                  </Section>
                 </div>
                 <aside className={styles.previewPane}>
                   <Preview key={[previewKey, text.speed, text.instant, text.reveal, reducedMotion].join('/')}
-                    text={text} reducedMotion={reducedMotion} reading={reading} />
-                  <ActionButton label="Phát lại lời thoại" onActivate={() => replay((n) => n + 1)} />
+                    text={text} reducedMotion={reducedMotion} reading={reading} psyche={psyche} />
+                  <button type="button" className={styles.quiet} onClick={() => replay((n) => n + 1)}>Phát lại lời thoại</button>
                 </aside>
               </div>}
-              {key === 'audio' && <p>Phiên bản này chưa có âm thanh.</p>}
-              {key === 'graphics' && <>
+              {key === 'audio' && <Section title="Âm thanh"><p className={styles.note}>Phiên bản này chưa có âm thanh.</p></Section>}
+              {key === 'graphics' && <Section title="Thánh đường">
                 <ChoiceField label="Chất lượng đồ họa" value={graphics.preset}
                   options={ [['auto', 'Tự động'], ['high', 'Cao'], ['medium', 'Vừa'], ['low', 'Thấp'], ['off', 'Tắt'], ['custom', 'Tùy chỉnh']] }
                   note="Tự động chọn theo máy. Tắt dùng nền tĩnh."
@@ -189,26 +230,33 @@ export function SettingsPanel({ controls, reading, close }: {
                   <ToggleField label="Phản chiếu" value={graphics.reflections}
                     onChange={(reflections) => reading.updateSettings('graphics', { reflections })} />
                 </>}
-              </>}
+              </Section>}
               {key === 'gameplay' && <>
-                <p className={styles.note}>Bỏ qua chỉ đi qua lời thoại đã đọc.</p>
                 {([
-                  ['stopSkipAtChoices', 'Dừng Bỏ qua tại lựa chọn'], ['autoAfterChoice', 'Tiếp tục Tự động sau lựa chọn'],
-                  ['autosave', 'Lưu tự động'], ['confirmQuickSave', 'Xác nhận ghi đè khi lưu nhanh'],
-                  ['confirmQuickLoad', 'Xác nhận tải nhanh'], ['confirmLeave', 'Xác nhận khi rời tiến độ chưa lưu'],
-                  ['quickMenuAutoHide', 'Tự ẩn menu nhanh'],
-                ] as const).map(([field, label]) => (
-                  <ToggleField key={field} label={label} value={gameplay[field]}
-                    onChange={(value) => reading.updateSettings('gameplay', { [field]: value })} />
+                  ['Tự động và Bỏ qua', 'Bỏ qua chỉ đi qua lời thoại đã đọc.', [['stopSkipAtChoices', 'Dừng Bỏ qua tại lựa chọn'], ['autoAfterChoice', 'Tiếp tục Tự động sau lựa chọn']]],
+                  ['Lưu và xác nhận', undefined, [['autosave', 'Lưu tự động'], ['confirmQuickSave', 'Xác nhận ghi đè khi lưu nhanh'],
+                    ['confirmQuickLoad', 'Xác nhận tải nhanh'], ['confirmLeave', 'Xác nhận khi rời tiến độ chưa lưu']]],
+                ] as const).map(([title, note, fields]) => (
+                  <Section key={title} title={title}>
+                    {note && <p className={styles.note}>{note}</p>}
+                    {fields.map(([field, label]) => (
+                      <ToggleField key={field} label={label} value={gameplay[field]}
+                        onChange={(value) => reading.updateSettings('gameplay', { [field]: value })} />
+                    ))}
+                  </Section>
                 ))}
+                <Section title="Menu nhanh">
+                <ToggleField label="Tự ẩn menu nhanh" value={gameplay.quickMenuAutoHide}
+                  onChange={(quickMenuAutoHide) => reading.updateSettings('gameplay', { quickMenuAutoHide })} />
                 <ChoiceField label="Menu nhanh" value={gameplay.quickMenu}
                   options={ [['compact', 'Gọn'], ['expanded', 'Mở rộng'], ['minimal', 'Tối giản']] }
                   onChange={(quickMenu) => reading.updateSettings('gameplay', { quickMenu })} />
                 <RangeField label="Thời gian chờ tự ẩn" min={3} max={5} value={gameplay.quickMenuDelay} format={(v) => v + ' giây'}
                   onChange={(quickMenuDelay) => reading.updateSettings('gameplay', { quickMenuDelay })} />
+                </Section>
               </>}
-              {key === 'controls' && <Bindings bindings={controls.settings.controls.bindings} reading={reading} />}
-              {key === 'accessibility' && <>
+              {key === 'controls' && <Section title="Phím tắt"><Bindings bindings={controls.settings.controls.bindings} reading={reading} /></Section>}
+              {key === 'accessibility' && <Section title="Hiển thị và chuyển động">
                 {([
                   ['reducedMotion', 'Giảm chuyển động'], ['highContrast', 'Tăng độ tương phản'],
                   ['persistentQuickMenu', 'Luôn hiện menu nhanh'], ['strongFocus', 'Viền tiêu điểm rõ hơn'],
@@ -220,23 +268,25 @@ export function SettingsPanel({ controls, reading, close }: {
                 ))}
                 <RangeField label="Cỡ giao diện" min={80} max={140} value={accessibility.uiScale} format={percent}
                   onChange={(uiScale) => reading.updateSettings('accessibility', { uiScale })} />
-              </>}
+              </Section>}
             </>}
           </div>
         ))}
         <footer className={readingStyles.panelFooter}>
+          <div className={styles.resets}>
           {resetAll ? <>
             <span role="status">Khôi phục mặc định cho cả sáu tab?</span>
-            <ActionButton label="Hủy" onActivate={() => setResetAll(false)} />
-            <ActionButton label="Khôi phục tất cả" onActivate={() => {
+            <button type="button" className={styles.quiet} onClick={() => setResetAll(false)}>Hủy</button>
+            <button type="button" className={styles.quiet} data-tone="warn" onClick={() => {
               reading.resetSettings()
               replay((n) => n + 1)
               setResetAll(false)
-            }} />
+            }}>Khôi phục tất cả</button>
           </> : <>
-            <ActionButton label="Khôi phục tab này" onActivate={() => { reading.resetSettings(tab); replay((n) => n + 1) }} />
-            <ActionButton label="Khôi phục mặc định" onActivate={() => setResetAll(true)} />
+            <button type="button" className={styles.quiet} onClick={() => { reading.resetSettings(tab); replay((n) => n + 1) }}>Khôi phục tab này</button>
+            <button type="button" className={styles.quiet} onClick={() => setResetAll(true)}>Khôi phục mặc định</button>
           </>}
+          </div>
           <ActionButton label="Xong" variant="primary" onActivate={close} />
         </footer>
       </section>

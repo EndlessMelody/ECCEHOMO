@@ -1,0 +1,246 @@
+{
+  "purpose": "Resumable task manifest for the ECCEHOMO eh-* skill library setup. Update status after each milestone. A resumed session reads this first and skips topics whose status is integrated or later.",
+  "statusValues": [
+    "pending",
+    "researching",
+    "challenged",
+    "revised",
+    "integrated",
+    "tested",
+    "blocked"
+  ],
+  "started": "2026-12-18",
+  "checkout": {
+    "branch": "feat/p-005-living-cathedral",
+    "head": "7169d9c",
+    "note": "Shared checkout with uncommitted Glass UI/Psyche work by another session; skill setup touches only .claude/skills, .claude/agents, docs/skills, tools/skills and one delimited block in CLAUDE.md."
+  },
+  "kit": {
+    "source": "RAR extraction in %LOCALAPPDATA%/Temp (user-supplied kit)",
+    "frozen": {
+      "tools/skills/eval/routing-cases.json": "5f166f2387f96e64f853445ef804aa173a7dc4dc079386158d5dac7ce8abf1d2",
+      "tools/skills/eval/score-routing.mjs": "d5d5446dc6f44f362a8c0490205bf14da828813962c92f5fb86e5af83877501f"
+    },
+    "heldout": {
+      "tools/skills/eval/heldout-cases.json": "9fd15a6bfe0ebec037600e3d8bc11a01fbc49879da5a7a74ddb912aa794164e5",
+      "tools/skills/eval/heldout2-cases.json": "14936d5fc0788422ac2973d68b62495102c234a5e553830c33963395c6f0379b",
+      "tools/skills/eval/heldout3-cases.json": "b4866644c15ff8ccb020a5235843601939a9448433854b91b8f80e1448cd40a3"
+    }
+  },
+  "phases": {
+    "P0-scope": "done",
+    "P1-assistant-init": "done (A1, A3, A4; A2 pending)",
+    "P2-topic-research": "done for R01-R15 (R05 return report missing)",
+    "P3-cross-review": "in progress (R03→R04 written; others interrupted by usage limit)",
+    "P4-integration": "done (routing, catalog, artifacts, sources, agents)",
+    "P5-evaluation": "static done on 4 sets; native baseline running",
+    "P6-report": "pending"
+  },
+  "assistants": {
+    "A1-taxonomy": {
+      "status": "done",
+      "output": "docs/skills/reviews/A1-taxonomy.md"
+    },
+    "A2-librarian": {
+      "status": "pending",
+      "output": "docs/skills/reviews/A2-sources.md"
+    },
+    "A3-integration": {
+      "status": "done",
+      "output": "docs/skills/reviews/A3-integration.md"
+    },
+    "A4-evaluation": {
+      "status": "done (sets 1,2); set 3 by fresh agent A4b",
+      "output": "tools/skills/eval/heldout-cases.json"
+    }
+  },
+  "topics": {
+    "R01": {
+      "skill": "eh-story",
+      "status": "integrated"
+    },
+    "R02": {
+      "skill": "eh-continuity",
+      "status": "integrated"
+    },
+    "R03": {
+      "skill": "eh-psyche",
+      "status": "integrated"
+    },
+    "R04": {
+      "skill": "eh-game-theory",
+      "status": "integrated"
+    },
+    "R05": {
+      "skill": "eh-theology",
+      "status": "integrated",
+      "note": "report docs/skills/research/R05-eh-theology.md missing"
+    },
+    "R06": {
+      "skill": "eh-existential",
+      "status": "integrated"
+    },
+    "R07": {
+      "skill": "eh-vn-ui",
+      "status": "integrated"
+    },
+    "R08": {
+      "skill": "eh-a11y-i18n",
+      "status": "integrated"
+    },
+    "R09": {
+      "skill": "eh-runtime",
+      "status": "integrated"
+    },
+    "R10": {
+      "skill": "eh-media",
+      "status": "integrated"
+    },
+    "R11": {
+      "skill": "eh-backend",
+      "status": "integrated"
+    },
+    "R12": {
+      "skill": "eh-persistence",
+      "status": "integrated"
+    },
+    "R13": {
+      "skill": "eh-cache",
+      "status": "integrated"
+    },
+    "R14": {
+      "skill": "eh-performance",
+      "status": "integrated"
+    },
+    "R15": {
+      "skill": "eh-verification",
+      "status": "integrated"
+    }
+  },
+  "crossReviewPairs": [
+    [
+      "R01",
+      "R02"
+    ],
+    [
+      "R03",
+      "R04"
+    ],
+    [
+      "R05",
+      "R06"
+    ],
+    [
+      "R07",
+      "R08"
+    ],
+    [
+      "R09",
+      "R10"
+    ],
+    [
+      "R11",
+      "R12"
+    ],
+    [
+      "R13",
+      "R14"
+    ],
+    [
+      "R15",
+      "ALL"
+    ],
+    [
+      "A4",
+      "R15"
+    ]
+  ],
+  "updated": "2026-12-19",
+  "blindRuns": {
+    "heldout-blind": {
+      "routing": "1a4371fc…",
+      "hits": "75/91",
+      "forbidden": 0
+    },
+    "heldout2-blind": {
+      "routing": "b61ada21…",
+      "hits": "43/76",
+      "forbidden": 1
+    },
+    "heldout3-blind": {
+      "routing": "b0fbdfae…",
+      "hits": "48/60",
+      "forbidden": 3
+    }
+  },
+  "nativeRuns": {
+    "client": "2.1.352",
+    "model": "claude-opus-5-5",
+    "maxTurns": 2,
+    "baseline": {
+      "label": "acceptance-baseline",
+      "requiredHits": 25,
+      "of": 43,
+      "forbidden": 0,
+      "noSkillSessions": 14
+    },
+    "guidance": {
+      "label": "acceptance-guidance",
+      "via": "--append-system-prompt",
+      "requiredHits": 24,
+      "of": 43,
+      "forbidden": 0,
+      "noSkillSessions": 22
+    },
+    "explicitControl": {
+      "label": "explicit-control",
+      "cases": 5,
+      "skillFolderRead": 4
+    },
+    "invalid": [
+      "native-acceptance-guidance-INVALID-usage-limit",
+      "native-explicit-control-INVALID-usage-limit"
+    ]
+  },
+  "claudeMd": {
+    "status": "not-applied",
+    "reason": "auto-mode classifier denied edit (D-S08)",
+    "patch": "docs/skills/claude-md-routing-block.md"
+  },
+  "reviews": {
+    "done": [
+      "A1",
+      "A3",
+      "A4",
+      "R03->R04",
+      "R05->R06",
+      "R06->R05",
+      "R11->R12",
+      "R12->R11"
+    ],
+    "revised": [
+      "R05",
+      "R11",
+      "R12"
+    ],
+    "pending": [
+      "R01->R02",
+      "R02->R01",
+      "R04->R03",
+      "R07->R08",
+      "R08->R07",
+      "R09->R10",
+      "R10->R09",
+      "R13->R14",
+      "R14->R13",
+      "R15 cross-cluster",
+      "A4 challenge R15",
+      "R04 revisions",
+      "A2 source audit"
+    ]
+  },
+  "checks": {
+    "checkMjs": "15 skills, 0 errors, 0 warnings",
+    "sources": "see sources.json"
+  }
+}

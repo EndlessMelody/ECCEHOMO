@@ -77,7 +77,7 @@ export type SaveFiles = {
 }
 
 export type ReadingSnapshot = Readonly<{ text: string; complete: boolean }>
-export type ReadingOverlay = 'save-dialog' | 'confirmation' | 'settings' | 'backlog' | 'system-menu' | 'extras' | 'info'
+export type ReadingOverlay = 'save-dialog' | 'confirmation' | 'settings' | 'backlog' | 'system-menu' | 'extras' | 'info' | 'psyche'
 /** Player's choice for the 3D cathedral (P-005). `auto` lets the device decide; `off` keeps the static backdrop. */
 export const GraphicsQualitySchema = z.enum(['auto', 'high', 'medium', 'low', 'off'])
 export type GraphicsQuality = z.infer<typeof GraphicsQualitySchema>
@@ -113,9 +113,37 @@ export type ReadingView = {
   setHudHidden(hidden: boolean): void
 }
 
+/** Eliora's inner state (Glass UI §5, Psyche). Derived from accepted decisions only; never saved. */
+export type PsycheStatId = 'fides' | 'voluntas' | 'memoria'
+export type PsycheStat = Readonly<{
+  id: PsycheStatId
+  /** Vietnamese name and its Latin gloss, e.g. Đức tin / Fides. */
+  label: string
+  latin: string
+  value: number
+  max: number
+  /** Change made by the most recent decision that touched this stat. */
+  lastDelta: number
+  lastCause?: string
+}>
+export type PsycheItem = Readonly<{ id: string; label: string; count: number; state: string; note: string }>
+export type PsycheMemory = Readonly<{ id: string; label: string; note: string; unlocked: boolean }>
+export type PsycheView = Readonly<{
+  character: string
+  stats: readonly PsycheStat[]
+  items: readonly PsycheItem[]
+  memories: readonly PsycheMemory[]
+  /** What each option of the choice on screen means for Eliora, keyed by option id. */
+  offers: Readonly<Record<string, string>>
+  /** Decisions that shaped the psyche so far, oldest first. */
+  history: readonly string[]
+}>
+
 /** The slice of a session the UI may use. */
 export type SessionView = {
   getView(): ViewModel
+  /** Changes only when the run's accepted decisions or position change. */
+  getPsyche(): PsycheView
   getShell(): ShellView
   subscribe(listener: () => void): () => void
   dispatch: Dispatch
@@ -137,4 +165,6 @@ export type EnvironmentView = Readonly<{
   reducedMotion: boolean
   quality: GraphicsQuality
   renderer?: EnvironmentRenderer
+  /** A modal layer covers the scene: render only when something changes (Glass UI §7). */
+  occluded?: boolean
 }>

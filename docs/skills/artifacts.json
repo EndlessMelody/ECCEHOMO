@@ -1,0 +1,110 @@
+[
+  {
+    "id": "A1-story-bible",
+    "title": "Story bible (timeline, narrator reliability, voice, promises/payoffs, source of truth, spoiler gates)",
+    "owner": "eh-story",
+    "consumers": [
+      "eh-continuity",
+      "eh-theology",
+      "eh-existential"
+    ],
+    "starter": ".claude/skills/eh-story/assets/story-bible.starter.md",
+    "example": ".claude/skills/eh-story/assets/story-bible.prototype-example.md"
+  },
+  {
+    "id": "A2-continuity-ledger",
+    "title": "Continuity ledger and knowledge matrix",
+    "owner": "eh-continuity",
+    "consumers": [
+      "eh-story",
+      "eh-psyche",
+      "eh-verification"
+    ],
+    "starter": ".claude/skills/eh-continuity/assets/continuity-ledger.starter.md",
+    "example": ".claude/skills/eh-continuity/assets/continuity-ledger.example.md"
+  },
+  {
+    "id": "A3-decision-model",
+    "title": "Decision model (alternatives, motives, information, opportunity cost, dominance, replay exploits)",
+    "owner": "eh-game-theory",
+    "consumers": [
+      "eh-psyche",
+      "eh-story"
+    ],
+    "starter": ".claude/skills/eh-game-theory/assets/decision-model.starter.md",
+    "example": ".claude/skills/eh-game-theory/assets/decision-model.brass-key.md"
+  },
+  {
+    "id": "A4-meaning-dossier",
+    "title": "Theology/philosophy dossier (passage, interpretation, counterreading, character belief, fictional divergence, playable consequence)",
+    "owner": "eh-theology",
+    "consumers": [
+      "eh-existential",
+      "eh-story"
+    ],
+    "starter": ".claude/skills/eh-theology/assets/theology-dossier.starter.md",
+    "example": ".claude/skills/eh-theology/assets/theology-dossier.john19.example.md",
+    "extension": ".claude/skills/eh-existential/assets/philosophy-columns.md"
+  },
+  {
+    "id": "A5-ui-state-matrix",
+    "title": "UI state matrix and visual regression protocol",
+    "owner": "eh-vn-ui",
+    "consumers": [
+      "eh-a11y-i18n",
+      "eh-verification",
+      "eh-performance"
+    ],
+    "starter": ".claude/skills/eh-vn-ui/assets/ui-state-matrix.starter.md",
+    "example": ".claude/skills/eh-vn-ui/assets/ui-state-matrix.eccehomo.md"
+  },
+  {
+    "id": "A6-api-persistence-contract",
+    "title": "API and persistence contract (validation, conflict/retry, schema evolution, compatibility, recovery tests)",
+    "owner": "eh-persistence",
+    "consumers": [
+      "eh-backend",
+      "eh-cache",
+      "eh-verification"
+    ],
+    "starter": ".claude/skills/eh-persistence/assets/persistence-contract-starter.md",
+    "example": ".claude/skills/eh-persistence/assets/persistence-contract-eccehomo.md",
+    "apiPart": ".claude/skills/eh-backend/assets/api-contract-starter.md"
+  },
+  {
+    "id": "A7-caching-matrix",
+    "title": "Caching matrix with invalidation and stale-version recovery checks",
+    "owner": "eh-cache",
+    "consumers": [
+      "eh-persistence",
+      "eh-performance",
+      "eh-backend"
+    ],
+    "starter": ".claude/skills/eh-cache/assets/caching-matrix-starter.md",
+    "example": ".claude/skills/eh-cache/assets/caching-matrix-eccehomo.md"
+  },
+  {
+    "id": "A8-performance-report",
+    "title": "Performance report and reproducible procedure",
+    "owner": "eh-performance",
+    "consumers": [
+      "eh-verification",
+      "eh-vn-ui"
+    ],
+    "starter": ".claude/skills/eh-performance/assets/perf-report-template.md",
+    "example": ".claude/skills/eh-performance/assets/perf-report-eccehomo-example.md"
+  },
+  {
+    "id": "A9-narrative-event-trace",
+    "title": "Trace from an accepted narrative event through presentation, storage, restoration, evidence and a regression test",
+    "owner": "eh-verification",
+    "consumers": [
+      "eh-runtime",
+      "eh-psyche",
+      "eh-persistence",
+      "eh-continuity"
+    ],
+    "starter": ".claude/skills/eh-verification/assets/event-trace-starter.md",
+    "example": ".claude/skills/eh-verification/assets/event-trace-brass-key.md"
+  }
+]

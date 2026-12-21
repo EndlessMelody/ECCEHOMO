@@ -1,0 +1,29 @@
+{
+  "schema": "eh-continuity-ledger/1",
+  "label": "PROTOTYPE · R02 improved version of R01's chapel-threshold scene; must exit 0. 'given' is a PROPOSAL state for eh-psyche, not in psyche.ts",
+  "graph": "scene lines guarded on item:brass-key=held (or placed inside branch a0.x); inner choice c merges at M1; q1 offers resolve against the new state",
+  "initial": { "item:brass-key": "absent", "world:door-closed": true, "world:key-holder": "altar" },
+  "transitions": { "item:brass-key": { "absent": ["held", "left"], "held": ["spent", "given"], "left": [], "spent": [], "given": [] } },
+  "events": [
+    { "id": "E01", "at": "q0:a", "set": { "item:brass-key": "held", "world:key-holder": "Eliora" } },
+    { "id": "E02", "at": "q0:b", "set": { "item:brass-key": "left" } },
+    { "id": "Ca", "at": "c:a Tu mo cua", "requires": { "item:brass-key": "held" }, "set": {} },
+    { "id": "Cb", "at": "c:b Dua chia khoa (PROPOSAL state given)", "requires": { "item:brass-key": "held" }, "set": { "item:brass-key": "given", "world:key-holder": "keeper" } },
+    { "id": "Q1a", "at": "q1:a with key", "requires": { "item:brass-key": "held", "world:key-holder": "Eliora" }, "set": { "item:brass-key": "spent", "world:door-closed": false } },
+    { "id": "Q1a-fb", "at": "q1:a fallback (no key in hand)", "requires": { "item:brass-key": ["left", "given"] }, "set": {} }
+  ],
+  "routes": [
+    { "id": "A", "events": ["E01"] },
+    { "id": "B", "events": ["E02"] },
+    { "id": "Aa", "events": ["E01", "Ca"] },
+    { "id": "Ab", "events": ["E01", "Cb"] },
+    { "id": "Aa-q1a", "events": ["E01", "Ca", "Q1a"] },
+    { "id": "Ab-q1a", "events": ["E01", "Cb", "Q1a-fb"] }
+  ],
+  "sharedLines": [
+    { "id": "L2", "join": "m1.0", "incoming": ["A", "B"], "text": "Eliora xòe bàn tay. Chiếc chìa khóa đồng nằm giữa lòng tay, xỉn màu ở răng.", "guard": { "item:brass-key": "held" }, "asserts": { "item:brass-key": "held" } },
+    { "id": "L6", "join": "m1.0", "incoming": ["A", "B"], "text": "Mùi sáp ong lọt qua khe cửa. Ngón tay cô khép lại quanh chìa khóa.", "guard": { "item:brass-key": "held" }, "asserts": { "item:brass-key": "held" } },
+    { "id": "M1", "join": "M1", "incoming": ["Aa", "Ab"], "text": "Cánh cửa vẫn đóng.", "asserts": { "world:door-closed": true } },
+    { "id": "PsychePanel-note", "join": "M1", "incoming": ["Aa", "Ab"], "text": "item note per state (held: Lạnh trong lòng bàn tay; given: PROPOSAL note)", "guard": { "item:brass-key": "held" }, "asserts": { "world:key-holder": "Eliora" } }
+  ]
+}

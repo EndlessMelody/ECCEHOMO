@@ -1,0 +1,84 @@
+.button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-capsule);
+  background: none;
+  color: var(--glass-text-quiet);
+  cursor: pointer;
+  transition: color var(--t-hover) var(--ease), background var(--t-hover) var(--ease), border-color var(--t-hover) var(--ease);
+}
+
+.button:hover:not([aria-disabled]) { color: var(--sacred-ivory); background: rgb(255 249 237 / 8%); }
+.button:active:not([aria-disabled]) { background: rgb(243 190 209 / 16%); transition-duration: 60ms; }
+.button:focus-visible { outline: none; box-shadow: var(--focus-ring); color: var(--sacred-ivory); }
+
+/* On is shown three ways: gold glyph, a filled rim, and a small diamond under the icon. */
+.button[aria-pressed='true'], .button[aria-expanded='true'] {
+  color: var(--antique-gold);
+  border-color: rgb(233 205 153 / 55%);
+  background: rgb(233 205 153 / 12%);
+}
+.button[aria-pressed='true']::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 3px;
+  inset-inline-start: calc(50% - 2.5px);
+  inline-size: 5px;
+  block-size: 5px;
+  transform: rotate(45deg);
+  background: var(--antique-gold);
+}
+
+/* Unavailable: dimmed and struck with a fine diagonal, so it never relies on colour alone. */
+.button[aria-disabled='true'] { color: rgb(228 220 239 / 50%); cursor: default; }
+.button[aria-disabled='true']::before {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  background: linear-gradient(135deg, transparent calc(50% - .6px), currentColor calc(50% - .6px), currentColor calc(50% + .6px), transparent calc(50% + .6px));
+  opacity: .8;
+  pointer-events: none;
+}
+
+.captionSlot { pointer-events: none; }
+.caption {
+  display: inline-block;
+  padding: .4rem .95rem;
+  border: 1px solid var(--glass-rim);
+  border-radius: var(--radius-capsule);
+  background: var(--glass-highlight), var(--glass-tint-strong);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--sacred-ivory);
+  font-family: var(--font-ui);
+  font-size: calc(clamp(.875rem, .95vw, 1.15rem) * var(--ui-scale, 1));
+  letter-spacing: .02em;
+  white-space: nowrap;
+  animation: caption 1500ms var(--ease) both;
+}
+
+@keyframes caption {
+  0% { opacity: 0; transform: translateY(4px); }
+  10%, 80% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+:global([data-reduced-motion='true']) .caption { animation: none; }
+@media (prefers-reduced-motion: reduce) { .caption { animation: none; } }
+
+@media (forced-colors: active) {
+  .button { color: ButtonText; border-color: ButtonText; }
+  .button[aria-pressed='true'], .button[aria-expanded='true'] { color: Highlight; border-color: Highlight; outline: 2px solid Highlight; }
+  .button[aria-disabled='true'] { color: GrayText; border-color: GrayText; }
+  .button:focus-visible { outline: 2px solid Highlight; box-shadow: none; }
+  .caption { background: Canvas; color: CanvasText; border-color: CanvasText; box-shadow: none; }
+}

@@ -1,0 +1,488 @@
+[
+  {
+    "id": "R05-S01",
+    "title": "John 19 (and 19:5)",
+    "author": "National Council of Churches (translation); BibleGateway (host)",
+    "work": "The Holy Bible",
+    "edition": "NRSVUE 2021",
+    "url": "https://www.biblegateway.com/passage/?search=John%2019&version=NRSVUE",
+    "locator": "John 19:4-22; footnotes on 19:5, 19:13, 19:19, 19:20",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "19:5 \"Behold the man!\"; speaker given by pronoun in Greek",
+      "19:6 chief priests and police shout; 19:16 Pilate hands Jesus over",
+      "19:19-22 title in three languages; Pilate refuses to change it"
+    ],
+    "limitations": "English translation only; footnotes are translators' notes, not commentary",
+    "reviewTrigger": "New NRSVUE printing or a Catholic edition chosen by Core",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S02",
+    "title": "John 19:5, 19:19",
+    "author": "Jerome (trad.); BibleGateway (host)",
+    "work": "Biblia Sacra Vulgata",
+    "edition": "VULGATE on BibleGateway",
+    "url": "https://www.biblegateway.com/passage/?search=John%2019%3A5%2C19&version=VULGATE;VIET",
+    "locator": "John 19:5, 19:19",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Latin \"Ecce homo\" (19:5)",
+      "Latin \"Jesus Nazarenus, Rex Judaeorum\" (19:19)"
+    ],
+    "limitations": "Online edition unspecified (Clementine vs Nova Vulgata not stated)",
+    "reviewTrigger": "If Core wants the Nova Vulgata wording",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S03",
+    "title": "Giăng 19",
+    "author": "Bible translators (1925); YouVersion (host)",
+    "work": "Kinh Thánh Tiếng Việt",
+    "edition": "VIE1925 (often called Bản Truyền Thống 1926)",
+    "url": "https://www.bible.com/bible/193/JHN.19.VIE1925",
+    "locator": "John 19:5, 19:19",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "19:5 \"Kìa, xem người nầy!\"",
+      "19:19 \"Vua dân Giu-đa\""
+    ],
+    "limitations": "Page label says 1925; the 1926 naming is common usage, not verified here. Protestant translation",
+    "reviewTrigger": "If a Catholic Vietnamese text is adopted",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S04",
+    "title": "John 19:5, 19:19-22",
+    "author": "BibleGateway (host); Bản Dịch 2011 and Easy-to-Read Vietnamese translators",
+    "work": "Vietnamese Bibles",
+    "edition": "BD2011; BPT (Easy-to-Read)",
+    "url": "https://www.biblegateway.com/passage/?search=John%2019%3A5%2C19-22&version=VIET;BD2011",
+    "locator": "John 19:5, 19:19",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "BD2011 \"Hãy xem, người ấy.\" and \"Vua Dân Do-thái\"",
+      "BPT \"Ông ta đây!\""
+    ],
+    "limitations": "Code VIET resolved to BPT, not the 1934 text; register differences only",
+    "reviewTrigger": "Version code changes on BibleGateway",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S05",
+    "title": "Gio-an 19 (Catholic Vietnamese)",
+    "author": "Nhóm Phiên Dịch Các Giờ Kinh Phụng Vụ",
+    "work": "Kinh Thánh KPA (2011) / KPB (2021)",
+    "edition": "",
+    "url": "https://www.ktcgkpv.org/bible?version=1&book=43&chapter=19",
+    "locator": "John 19:5, 19:19",
+    "accessed": "2026-12-18",
+    "status": "failed",
+    "claims": [
+      "none: text not served to the fetcher"
+    ],
+    "limitations": "Page renders the text by script; only navigation was returned",
+    "reviewTrigger": "Retry with a browser or a print edition; then compare with S03/S04",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S06",
+    "title": "Nostra Aetate, Declaration on the Relation of the Church to Non-Christian Religions",
+    "author": "Second Vatican Council; Paul VI",
+    "work": "Vatican II documents",
+    "edition": "English, vatican.va",
+    "url": "https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_decl_19651028_nostra-aetate_en.html",
+    "locator": "§4",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Passion cannot be charged against all Jews then or today",
+      "Jews not to be presented as rejected or accursed",
+      "Church deplores antisemitism; cross as sign of God's love"
+    ],
+    "limitations": "States Catholic teaching only; not a historical-critical ruling",
+    "reviewTrigger": "New Holy See document on Jewish relations",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S07",
+    "title": "Notes on the correct way to present the Jews and Judaism in preaching and catechesis in the Roman Catholic Church",
+    "author": "Commission for Religious Relations with the Jews (Willebrands, Duprey, Mejía)",
+    "work": "Holy See document, 24 June 1985",
+    "edition": "christianunity.va English; date from jcrelations.net copy",
+    "url": "https://www.christianunity.va/content/unitacristiani/en/commissione-per-i-rapporti-religiosi-con-l-ebraismo/commissione-per-i-rapporti-religiosi-con-l-ebraismo-crre/documenti-della-commissione/en2.html",
+    "locator": "IV.1 A-F, IV.2",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "\"the Jews\" can mean particular leaders or opponents",
+      "Some hostile references reflect later conflicts",
+      "Responsibility for Passion not on all Jews; Trent catechism on sinners' responsibility"
+    ],
+    "limitations": "Official page shows no date; date taken from jcrelations.net (header dates inconsistent). Jewish critics found it thin on Holocaust and Israel",
+    "reviewTrigger": "Newer Commission text (e.g. 2015) adopted",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S08",
+    "title": "Criteria for the Evaluation of Dramatizations of the Passion",
+    "author": "USCCB Bishops' Committee for Ecumenical and Interreligious Affairs",
+    "work": "USCCB",
+    "edition": "1988",
+    "url": "https://www.usccb.org/resources/criteria-evaluation-dramatizations-passion-1988",
+    "locator": "whole",
+    "accessed": "2026-12-18",
+    "status": "failed",
+    "claims": [
+      "existence and authorship only (PDF metadata via jcrelations.net)"
+    ],
+    "limitations": "usccb.org returned 403; jcrelations PDF unreadable (compressed). Content not verified",
+    "reviewTrigger": "Open the PDF in a browser and summarize; then add a gate line",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S09",
+    "title": "Catechism of the Catholic Church, I. Freedom and Responsibility",
+    "author": "Holy See",
+    "work": "CCC",
+    "edition": "English, vatican.va",
+    "url": "https://www.vatican.va/content/catechism/en/part_three/section_one/chapter_one/article_3/i_freedom_and_responsibility.html",
+    "locator": "§§1731-1738",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Freedom as power to act or not (1731)",
+      "Responsibility proportional to voluntariness (1734)",
+      "Imputability diminished by ignorance, fear, habit, etc. (1735)"
+    ],
+    "limitations": "1730 not on this page; Catholic doctrine only",
+    "reviewTrigger": "Revision of CCC text",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S10",
+    "title": "CCC, II. Human Freedom in the Economy of Salvation",
+    "author": "Holy See",
+    "work": "CCC",
+    "edition": "English, vatican.va",
+    "url": "https://www.vatican.va/content/catechism/en/part_three/section_one/chapter_one/article_3/ii_human_freedom_in_the_economy_of_salvation.html",
+    "locator": "§§1739-1742",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Freedom can fail and enslave to sin (1739)",
+      "Grace does not rival freedom; prayer grows inner freedom (1742)"
+    ],
+    "limitations": "1743-1748 (In Brief) not returned; pending",
+    "reviewTrigger": "Read 1743-1748",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S11",
+    "title": "CCC, Article 4 The Sacrament of Penance and Reconciliation",
+    "author": "Holy See",
+    "work": "CCC",
+    "edition": "English, vatican.va archive ENG0015",
+    "url": "https://www.vatican.va/archive/ENG0015/__P4D.HTM",
+    "locator": "§§1430-1439 (__P4A, __P4B), 1450-1460 (__P4D), 1461-1467 (__P4E)",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Interior penance first (1430-1431)",
+      "Acts of the penitent: contrition, confession, satisfaction (1450-1460)",
+      "Absolute sacramental seal (1467)"
+    ],
+    "limitations": "1422-1429 and 1468-1498 not opened; pending",
+    "reviewTrigger": "Read remaining pages",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S12",
+    "title": "Augustine of Hippo",
+    "author": "Stanford Encyclopedia of Philosophy",
+    "work": "SEP",
+    "edition": "first pub. 2019-09-25, rev. 2024-04-26",
+    "url": "https://plato.stanford.edu/entries/augustine/",
+    "locator": "§6.2, §7.3, §7.4",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Memory-understanding-will triad (De trinitate) §6.2",
+      "Inner motives opaque except to God (Conf. 10.7) §7.3",
+      "Will, free choice, grace §7.4"
+    ],
+    "limitations": "Encyclopedia, not Augustine's words; author not shown in fetched excerpt; second half of page not read",
+    "reviewTrigger": "SEP revision",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S13",
+    "title": "Confessions, Book X",
+    "author": "Augustine; New Advent (host)",
+    "work": "Confessions",
+    "edition": "New Advent online; translator not shown on fetched page",
+    "url": "https://www.newadvent.org/fathers/110110.htm",
+    "locator": "Book X ch. 8-25",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Memory as storehouse (ch. 8)",
+      "Forgetfulness (ch. 16)",
+      "Seeking God in memory (ch. 17-25)"
+    ],
+    "limitations": "Translator unverified; old public-domain English",
+    "reviewTrigger": "If Core adopts a modern translation",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S14",
+    "title": "Penance",
+    "author": "Orthodox Church in America",
+    "work": "The Orthodox Faith, Vol. II Worship",
+    "edition": "oca.org",
+    "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-sacraments/penance",
+    "locator": "whole page",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Only God forgives, through Christ in the Church",
+      "Priest as witness for the community",
+      "Sorrow, open confession, absolution prayer"
+    ],
+    "limitations": "One jurisdiction; author not named; other Orthodox churches may differ in practice",
+    "reviewTrigger": "Another Orthodox source needed for practice details (icon, stole)",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S15",
+    "title": "The Augsburg Confession",
+    "author": "Lutheran reformers (1530); BookOfConcord.org (host)",
+    "work": "Book of Concord",
+    "edition": "translation not named on page",
+    "url": "https://bookofconcord.org/augsburg-confession/",
+    "locator": "Arts. XI, XII, XXV",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Private absolution retained (XI)",
+      "Enumeration of all sins not required (XI, XXV)",
+      "Repentance = contrition and faith (XII)"
+    ],
+    "limitations": "Lutheran only; not all Protestants; translation unnamed",
+    "reviewTrigger": "If a Reformed or other Protestant view is needed",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S16",
+    "title": "Mishneh Torah, Repentance 1:1 and 2:9",
+    "author": "Moses Maimonides; trans. Eliyahu Touger (Moznaim); Sefaria (host)",
+    "work": "Mishneh Torah, Hilchot Teshuvah",
+    "edition": "Touger translation via Sefaria API",
+    "url": "https://www.sefaria.org/api/texts/Mishneh_Torah,_Repentance.2.9?context=0",
+    "locator": "1:1, 2:9",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Verbal confession to God: acknowledge, regret, resolve (1:1)",
+      "Sins against a person need restitution and asking forgiveness (2:9)"
+    ],
+    "limitations": "One medieval codifier; not all Jewish thought; normative law, not narrative",
+    "reviewTrigger": "Add another Jewish source for modern perspective",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S17",
+    "title": "Declaration of the ELCA to the Jewish Community",
+    "author": "ELCA Church Council; Jewish Virtual Library (host)",
+    "work": "ELCA statements",
+    "edition": "18 April 1994",
+    "url": "https://www.jewishvirtuallibrary.org/declaration-of-the-evangelical-lutheran-church-in-america-to-the-jewish-community",
+    "locator": "whole",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Repudiates Luther's anti-Judaic writings",
+      "Antisemitism an affront to the Gospel"
+    ],
+    "limitations": "Secondary host; one Lutheran body",
+    "reviewTrigger": "ELCA revision (2021 reaffirmation)",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S18",
+    "title": "Jews (Ioudaioi) in translation",
+    "author": "United Bible Societies, Translation Insights & Perspectives",
+    "work": "TIPs",
+    "edition": "online",
+    "url": "https://tips.translation.bible/story/jews/",
+    "locator": "entry \"Jews\"",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Translators vary renderings of hoi Ioudaioi since late 1960s",
+      "Levine warns substitution can purify the text of Jews"
+    ],
+    "limitations": "Aggregator of translator views; not peer-reviewed",
+    "reviewTrigger": "New scholarly consensus",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S19",
+    "title": "Johannine \"Jews\": A Critical Survey",
+    "author": "Urban C. von Wahlde",
+    "work": "New Testament Studies 28(1), 33-60",
+    "edition": "1982 (online 2009)",
+    "url": "https://cambridge.org/core/journals/new-testament-studies/article/johannine-jews-a-critical-survey/8215F31FD6CE8587D667B49651CDD5AD",
+    "locator": "abstract",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Ioudaioi has several meanings in John; referent of the distinctive use is disputed"
+    ],
+    "limitations": "Abstract only read; old survey",
+    "reviewTrigger": "Read full article or newer survey",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S20",
+    "title": "Matthew 16:19; 27:24-25; John 20:22-23; James 5:16",
+    "author": "NCC; BibleGateway (host)",
+    "work": "The Holy Bible",
+    "edition": "NRSVUE 2021",
+    "url": "https://www.biblegateway.com/passage/?search=Matthew%2016%3A19%3BMatthew%2027%3A24-25%3BJohn%2020%3A22-23%3BJames%205%3A16&version=NRSVUE",
+    "locator": "as titled; footnote Mt 27:24",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Keys of binding and loosing",
+      "Hand-washing and blood cry",
+      "Forgive/retain sins",
+      "Confess to one another"
+    ],
+    "limitations": "Translation only",
+    "reviewTrigger": "As S01",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S21",
+    "title": "Rose window",
+    "author": "Encyclopaedia Britannica",
+    "work": "Britannica",
+    "edition": "",
+    "url": "https://www.britannica.com/technology/rose-window",
+    "locator": "whole",
+    "accessed": "2026-12-18",
+    "status": "failed",
+    "claims": [
+      "none"
+    ],
+    "limitations": "Fetcher blocked; no source for rose-window symbolism",
+    "reviewTrigger": "Find an art-history source before fixing any meaning",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S22",
+    "title": "Passion plays: history and theology",
+    "author": "Anti-Defamation League",
+    "work": "ADL backgrounder",
+    "edition": "",
+    "url": "https://www.adl.org/resources/backgrounder/passion-plays-history-and-theology",
+    "locator": "whole",
+    "accessed": "2026-12-18",
+    "status": "failed",
+    "claims": [
+      "none"
+    ],
+    "limitations": "HTTP 403; Jewish organizational perspective therefore not directly cited",
+    "reviewTrigger": "Retry; add a Jewish-authored source on Passion staging",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S23",
+    "title": "Genesis 22:1-19; Hebrews 11:17-19",
+    "author": "NCC (translation); BibleGateway (host)",
+    "work": "The Holy Bible",
+    "edition": "NRSVUE 2021",
+    "url": "https://www.biblegateway.com/passage/?search=Genesis%2022%3A1-19%3BHebrews%2011%3A17-19&version=NRSVUE",
+    "locator": "Gen 22:1-19 (footnotes 22:10, 22:14); Heb 11:17-19",
+    "accessed": "2026-12-19",
+    "status": "checked",
+    "claims": [
+      "God tests Abraham; the angel stops him; a ram is offered; blessing for obedience",
+      "Hebrews reads the act as faith, reasoning God could raise the dead"
+    ],
+    "limitations": "One English translation; no commentary",
+    "reviewTrigger": "Second translation or Hebrew text opened",
+    "skills": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "R05-S24",
+    "title": "The Binding of Isaac",
+    "author": "My Jewish Learning staff",
+    "work": "My Jewish Learning",
+    "edition": "online, date not shown",
+    "url": "https://www.myjewishlearning.com/article/the-binding-of-isaac/",
+    "locator": "whole article",
+    "accessed": "2026-12-19",
+    "status": "checked",
+    "claims": [
+      "Akedah read on the second day of Rosh Hashanah; shofar linked to the ram",
+      "Story described as troubling; contrast with Abraham arguing over Sodom"
+    ],
+    "limitations": "Educational site, not a halakhic or scholarly authority; does not summarize the commentaries it lists",
+    "reviewTrigger": "Add a primary rabbinic source (e.g. Genesis Rabbah) or Jewish scholarship",
+    "skills": [
+      "eh-theology"
+    ]
+  }
+]

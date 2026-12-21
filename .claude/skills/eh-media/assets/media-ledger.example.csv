@@ -1,0 +1,13 @@
+requestId,requester,cueId,assetId,channel,runId,epoch,seq,nodeId,startedMs,settledMs,cancelledMs,appliedMs,outcome,bytes
+e1,epoch,,,,run,1,0,first,0,,,,epoch,0
+r1,enter,background,td:bg-nave,stage,run,1,0,first,0,0,,0,settled,0
+r2,enter,bgm,,bgm,run,1,0,first,0,0,,,null,0
+r3,enter,sfx-1,td:sfx-bell,sfx,run,1,0,first,0,0,,0,settled,0
+r4,enter,video,td:video-procession,video,run,1,0,first,0,,120,40,cancelled,0
+r5,enter,video-cc,td:video-procession.vtt,caption,run,1,0,first,0,,120,40,cancelled,0
+r6,enter,voice,td:voice-line,voice,run,1,0,first,0,,120,0,cancelled,0
+p1,pause,,,,run,1,0,first,60,100,,,pause,0
+r7,enter,voice-cc,,caption,run,1,0,first,0,0,,,null,0
+e2,epoch,,,,run,2,0,first,120,,,,epoch,0
+r8,restore,background,td:bg-nave,stage,run,2,0,first,120,121,,121,settled,0
+r9,restore,bgm,,bgm,run,2,0,first,120,120,,,null,0

@@ -24,60 +24,96 @@
 }
 
 .band {
+  --dlg-gutter: clamp(.5rem, 4.2vw, 7rem);
+  --stem: clamp(12px, 1.6vh, 18px);
   position: relative;
   isolation: isolate;
-  min-height: clamp(11rem, 30vh, 25rem);
-  padding: clamp(3.5rem, 9vh, 6.5rem) var(--safe-x) calc(var(--hud-bottom) + var(--hud-depth) + var(--hud-row) + .5rem);
+  display: grid;
+  justify-items: center;
+  padding: 0 var(--dlg-gutter) calc(clamp(.5rem, 2.2vh, 2rem) + env(safe-area-inset-bottom));
   animation: rise var(--t-dialogue) var(--ease) both;
   transition: opacity var(--t-menu) var(--ease);
+  /* A low wash keeps the scene readable around the glass without a full-screen blur. */
+  background: linear-gradient(180deg, rgb(var(--deep-rgb) / 0%), rgb(var(--deep-rgb) / 38%) 55%, rgb(var(--deep-rgb) / 62%));
 }
 
-/* The gradient bleeds wider than the band so no edge is ever visible. */
-.band::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg,
-    rgb(var(--deep-rgb) / 0%) 0%,
-    rgb(var(--veil-rgb) / 55%) 25%,
-    rgb(var(--veil-rgb) / 87%) 58%,
-    rgb(var(--deep-rgb) / 97%) 100%);
-  /* Box opacity (Cài đặt › Văn bản): below the default the veil thins; above it a solid wash joins. */
-  opacity: var(--dlg-veil, 1);
-}
+.plateRow, .body { inline-size: min(100%, 112rem); }
 
-.band::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgb(var(--deep-rgb) / 0%) 0%, rgb(var(--deep-rgb) / var(--dlg-solid, 0)) 30%);
-}
-
+/* Rose-glass nameplate, joined to the body by a gold stem. */
+.plateRow { position: relative; display: flex; align-items: flex-end; block-size: auto; padding-inline-start: var(--plate-x, clamp(1rem, 11.5rem, 14vw)); }
 .nameplate {
-  display: flex;
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  gap: clamp(.6rem, 1vw, 1.1rem);
-  max-width: 44rem;
-  margin: 0 0 clamp(.5rem, 1.3vh, 1rem);
-  color: var(--dlg-name, var(--accent));
+  max-inline-size: min(36rem, 100%);
+  margin: 0 0 var(--stem);
+  padding: .32em 1.15em .36em;
+  border: 1px solid rgb(233 205 153 / 55%);
+  border-radius: var(--radius-glass-sm);
+  background: var(--glass-highlight), var(--glass-rose);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--dlg-name-on-glass, #fff3f7);
   font-family: var(--font-display);
-  font-size: calc(var(--fs-name) * var(--dlg-scale, 1));
+  font-size: calc(var(--fs-name) * .82 * var(--dlg-scale, 1));
   font-weight: 600;
   line-height: 1.15;
+  letter-spacing: .03em;
   animation: fade var(--t-speaker) var(--ease) both;
 }
-
 .nameplate[hidden] { display: none; }
-.nameplate :global(svg) { font-size: .55em; }
-.name { text-shadow: 0 1px 12px rgb(var(--deep-rgb) / 60%); overflow-wrap: anywhere; }
-.nameRule { max-width: 18rem; opacity: .7; margin-top: .2em; }
+.name { overflow-wrap: anywhere; text-shadow: 0 1px 8px rgb(40 10 24 / 55%); }
+.stem {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: calc(var(--plate-x, clamp(1rem, 11.5rem, 14vw)) + 1.6rem);
+  inline-size: 2px;
+  block-size: calc(var(--stem) + 6px);
+  margin-block-end: -6px;
+  background: var(--gold-stem);
+  box-shadow: 0 0 8px rgb(233 205 153 / 45%);
+  z-index: 2;
+}
+.stem::after {
+  content: "";
+  position: absolute;
+  inset-block-end: -3px;
+  inset-inline-start: -3px;
+  inline-size: 8px;
+  block-size: 8px;
+  transform: rotate(45deg);
+  background: var(--antique-gold);
+}
+
+/* Amethyst glass body: rail | line | advance. Box opacity (Cài đặt › Văn bản) thins or fills the glass. */
+.body {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: var(--rail-w, clamp(8.5rem, 9.5vw, 11.5rem)) minmax(0, 1fr) 44px;
+  grid-template-areas: "rail line adv";
+  align-items: end;
+  column-gap: clamp(1rem, 2vw, 2.5rem);
+  min-block-size: calc(var(--dlg-leading, 1.62) * var(--fs-dialogue) * var(--dlg-scale, 1) * 3 + 2 * clamp(1rem, 2.6vh, 2rem) + .2em);
+  padding: clamp(1rem, 2.6vh, 2rem) clamp(1rem, 1.8vw, 2.25rem);
+  border: 1px solid var(--glass-rim-soft);
+  border-radius: var(--radius-glass);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.body::before, .body::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+.body::before { background: var(--glass-highlight), var(--glass-amethyst); opacity: var(--dlg-veil, 1); }
+.body::after { inset: 4px; border: 1px solid var(--glass-rim); opacity: .45; background: rgb(var(--deep-rgb) / var(--dlg-solid, 0)); }
+.railSlot { grid-area: rail; align-self: stretch; display: flex; padding-inline-end: clamp(.75rem, 1.2vw, 1.5rem); border-inline-end: 1px solid rgb(233 205 153 / 20%); }
+.band[data-narration] .body { grid-template-areas: "rail line adv"; }
 
 .line {
+  grid-area: line;
   display: grid;
-  max-width: var(--dlg-measure, 76rem);
+  align-self: center;
+  max-inline-size: var(--dlg-measure, 76rem);
   margin: 0;
   /* Room above for stacked Vietnamese diacritics (ổ, ẫ, Ấ) so nothing clips. */
   padding-block-start: .12em;
@@ -86,7 +122,6 @@
   font-size: calc(var(--fs-dialogue) * var(--dlg-scale, 1));
   font-weight: var(--dlg-weight, 400);
   line-height: var(--dlg-leading, 1.62);
-  min-height: calc(var(--dlg-leading, 1.62) * 2em + .12em);
   text-shadow: var(--dlg-shadow, 0 1px 2px rgb(var(--deep-rgb) / 70%));
   white-space: pre-wrap;
   overflow-wrap: break-word;
@@ -100,20 +135,22 @@
 :global([data-reveal='fade'][data-reduced-motion='true']) .line { animation: none; }
 .measure { visibility: hidden; user-select: none; }
 
-/* Advance mark: a gold diamond in a 44px target, shown once the line is complete. */
+/* Advance mark: a gold diamond set into the glass, shown once the line is complete. */
 .advance {
-  position: absolute;
-  inset-inline-end: calc(var(--safe-x) - 22px);
-  inset-block-end: calc(var(--hud-bottom) + var(--hud-depth) + .25rem);
+  grid-area: adv;
+  align-self: end;
+  justify-self: end;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
+  margin: 0 -.4rem -.4rem 0;
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: none;
   cursor: pointer;
-  opacity: .22;
+  opacity: .25;
   transition: opacity var(--t-hover) var(--ease);
 }
 
@@ -123,7 +160,7 @@
   height: 10px;
   transform: rotate(45deg);
   background: var(--antique-gold);
-  box-shadow: 0 0 12px rgb(233 205 153 / 70%);
+  box-shadow: 0 0 10px rgb(233 205 153 / 65%), inset 0 0 0 1.5px rgb(255 249 237 / 55%);
 }
 
 .advance span::after {
@@ -135,7 +172,8 @@
 
 .dialogueScene[data-reading-phase='waiting'] .advance { opacity: 1; }
 .dialogueScene[data-reading-phase='waiting'] .advance span { animation: breathe 2.4s var(--ease) infinite; }
-.advance:focus-visible { outline: 1px solid var(--antique-gold); outline-offset: 2px; opacity: 1; }
+.advance:focus-visible { outline: none; box-shadow: var(--focus-ring); opacity: 1; }
+.advance[data-static] { opacity: 1; cursor: default; }
 
 /* Hide UI (H): the band fades, the scene stays. */
 :global([data-hud-hidden='true']) .band { opacity: 0; }
@@ -225,6 +263,16 @@
 .capStart { inset-inline-start: calc(var(--cap) * .4); }
 .capEnd { inset-inline-end: calc(var(--cap) * .4); }
 .choiceLabel { padding-inline-end: 2.2em; }
+/* Psyche hint under an option: what it means for Eliora (content mapping, never the graph label). */
+.choiceOffer {
+  display: block;
+  margin-block-start: .2em;
+  color: var(--glass-text-quiet);
+  font-family: var(--font-ui);
+  font-size: .55em;
+  font-style: italic;
+  letter-spacing: .02em;
+}
 
 .choice:focus-visible { outline: none; }
 .choice:active::after,
@@ -239,56 +287,32 @@
   .choice:hover .cap { background: var(--antique-gold); border-color: var(--antique-gold); }
 }
 
-/* ── Quick menu ─────────────────────────────────────────── */
+/* ── Quick menu (icon-only glass tray above the dialogue, upper right) ── */
 .readingHud, .restoreHud {
   position: fixed;
-  inset-inline-end: clamp(.5rem, 2.9vw, 3.5rem);
-  inset-block-end: var(--hud-bottom);
+  inset-inline-end: max(clamp(.5rem, 4.2vw, 7rem), calc((100vw - 112rem) / 2));
+  inset-block-end: calc(var(--hud-anchor, calc(var(--hud-bottom) + 44px)) + .55rem);
   z-index: calc(var(--z-choice) + 2);
   display: flex;
-  align-items: center;
-  gap: .25rem;
-  font-size: var(--fs-quick);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .45rem;
   transition: opacity var(--t-menu) var(--ease);
 }
-
-.quickButton {
-  position: relative;
-  display: inline-flex;
+.hudTray {
+  composes: capsule from './kit/glass.module.css';
+  display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 .75rem;
-  border: 0;
-  background: none;
-  color: rgb(221 214 235 / 72%);
-  font: inherit;
-  letter-spacing: .02em;
-  cursor: pointer;
-  transition: color var(--t-hover) var(--ease);
+  gap: .1rem;
+  padding: .2rem;
 }
-
-.quickButton::after {
-  content: "";
-  position: absolute;
-  inset-inline: .75rem;
-  bottom: 8px;
-  height: 1px;
-  background: var(--antique-gold);
-  transform: scaleX(0);
-  transition: transform var(--t-hover) var(--ease);
-}
-
-.quickButton:hover, .quickButton[aria-pressed='true'], .quickButton[aria-expanded='true'] { color: var(--sacred-ivory); }
-.quickButton:hover::after, .quickButton[aria-pressed='true']::after, .quickButton[aria-expanded='true']::after { transform: scaleX(1); }
-.quickButton:focus-visible { outline: 1px solid var(--antique-gold); outline-offset: -4px; color: var(--sacred-ivory); }
-.quickHide { padding: 0 .5rem; color: rgb(221 214 235 / 48%); }
-.quickHide::after { display: none; }
-.quickSep { width: 4px; height: 4px; transform: rotate(45deg); background: rgb(185 155 114 / 60%); flex: none; }
+.hudGroup { display: flex; gap: .1rem; }
+.hudCaption { position: absolute; inset-block-end: calc(100% + .35rem); inset-inline-end: .5rem; }
+.glassIcon { composes: capsule from './kit/glass.module.css'; }
+.quickSep { width: 4px; height: 4px; margin-inline: .3rem; transform: rotate(45deg); background: rgb(185 155 114 / 70%); flex: none; }
 
 /* Idle readers get a quieter corner; any pointer or focus brings it back. */
-.readingHud { opacity: .78; }
+.readingHud { opacity: .9; }
 .readingHud:hover, .readingHud:focus-within { opacity: 1; }
 
 .feedback {
@@ -412,34 +436,33 @@
 }
 
 @media (max-width: 600px), (max-height: 480px) {
-  .band { padding-block-start: 3rem; }
   .choices { margin-block-start: 0; }
   .choiceLabel { padding-inline-end: 0; }
   .number { display: none; }
   .choice { grid-template-columns: minmax(0, 1fr); }
-  .quickButton { padding: 0 .5rem; }
 }
 
 @media (max-height: 480px) {
   .groupTitle { display: none; }
   .panelHeader { padding-block-end: .25rem; }
-  .band { min-height: 0; padding-block-start: 2rem; }
-  .line { min-height: 0; }
+  .body { min-block-size: 0; }
   .setting { padding-block: .5rem; }
   .panelFooter { margin-block-start: .75rem; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .band::before { background: rgb(var(--deep-rgb) / 96%); }
+  .body::before { opacity: 1; }
 }
 
 @media (forced-colors: active) {
-  .band::before, .choice::before, .choice::after { background: Canvas; }
+  .body::before, .choice::before, .choice::after { background: Canvas; }
+  .body, .nameplate { border: 1px solid CanvasText; backdrop-filter: none; }
+  .nameplate { background: Canvas; }
+  .stem, .stem::after { background: CanvasText; box-shadow: none; }
   .choice { color: ButtonText; border: 1px solid ButtonText; }
   .choice:focus-visible { outline: 2px solid Highlight; }
   .nameplate, .line { color: CanvasText; }
   .advance span { background: ButtonText; box-shadow: none; }
-  .quickButton { color: ButtonText; }
   .readingDialog { color: CanvasText; background: Canvas; }
   .backlog strong { color: CanvasText; }
 }
@@ -452,34 +475,40 @@
   .qualityHint { display: none; }
 }
 
-.band[data-preview] {
-  min-height: 0;
-  padding: 1rem;
-}
-.band[data-preview] .line { max-inline-size: var(--dlg-preview-measure); font-size: calc(clamp(1rem, 2vw, 1.5rem) * var(--dlg-scale, 1)); }
-.band[data-preview] .nameplate { font-size: calc(1.25rem * var(--dlg-scale, 1)); }
 .backlog { max-height: 48dvh; overflow-y: auto; padding-inline: .25rem; }
 .backlog li[data-kind='choice'] { padding-inline-start: 1rem; }
 .backlog li[data-kind='choice'] strong { color: var(--antique-gold); }
 .backlog li[data-narration] span { color: var(--lavender-mist); font-style: italic; }
 
-.readingHud, .restoreHud {
-  max-inline-size: calc(100vw - 1rem);
-  font-size: calc(var(--fs-quick) * var(--ui-scale, 1));
-}
-.readingHud[data-expanded='true'] { flex-wrap: wrap; justify-content: flex-end; }
 .readingHud[data-idle='true']:not(:focus-within, :hover) { opacity: 0; }
-.quickButton { color: var(--lavender-mist); }
-.quickButton[aria-disabled='true'], .quickButton:disabled { color: rgb(221 214 235 / 58%); cursor: default; }
-:global([data-high-contrast='true']) .band::before { background: #151322; opacity: 1; }
-:global([data-high-contrast='true']) .line,
-:global([data-high-contrast='true']) .quickButton { color: #fff; }
-@media (max-width: 450px) {
-  .readingHud { gap: 0; }
-  .quickButton { padding-inline: .4rem; }
-  .quickSep { width: 3px; height: 3px; }
-}
+:global([data-high-contrast='true']) .body::before { opacity: 1; }
+:global([data-high-contrast='true']) .line { color: #fff; }
 
-@media (max-width: 680px) {
-  .stage[data-quick-menu='expanded'] { --hud-depth: calc(var(--hud-row) * 2 + .25rem); }
+
+/* Settings preview: the same layers, scaled to the preview pane. */
+.band[data-preview] { --dlg-gutter: .75rem; --plate-x: .75rem; --rail-w: 6.5rem; padding-block: .75rem; background: none; animation: none; }
+.band[data-preview] .body { min-block-size: 0; grid-template-columns: var(--rail-w) minmax(0, 1fr) 24px; column-gap: .75rem; padding: .9rem; }
+.band[data-preview] .line { max-inline-size: var(--dlg-preview-measure); font-size: calc(clamp(1rem, 1.6vw, 1.4rem) * var(--dlg-scale, 1)); }
+.band[data-preview] .nameplate { font-size: calc(1.1rem * var(--dlg-scale, 1)); }
+.band[data-preview] .advance { width: 24px; height: 24px; margin: 0; }
+
+/* Narrow screens: the rail becomes a row of two triggers under the line, next to the advance mark. */
+@media (max-width: 600px) {
+  /* The tray is nearly as wide as the screen here, so it rides above the nameplate instead. */
+  .readingHud, .restoreHud { inset-block-end: calc(var(--hud-anchor-plate, var(--hud-anchor, calc(var(--hud-bottom) + 44px))) + .4rem); inset-inline-end: .5rem; }
+}
+@media (max-width: 600px), (max-height: 480px) {
+  .band { --dlg-gutter: .5rem; --plate-x: .75rem; }
+  .body {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-areas: "line line" "rail adv";
+    row-gap: .35rem;
+    padding: .9rem .9rem .35rem;
+    min-block-size: 0;
+  }
+  .railSlot { border: 0; padding: 0; align-self: end; }
+  .band[data-preview] .body { grid-template-columns: minmax(0, 1fr) 24px; }
+}
+@media (max-height: 480px) {
+  .line { font-size: calc(clamp(1rem, 2.4vw, 1.25rem) * var(--dlg-scale, 1)); }
 }

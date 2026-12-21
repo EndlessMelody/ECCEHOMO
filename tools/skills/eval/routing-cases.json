@@ -1,0 +1,407 @@
+[
+  {
+    "id": "T01",
+    "task": "Viết cảnh Eliora che giấu một ký ức",
+    "require": [
+      "eh-story"
+    ],
+    "exclude": []
+  },
+  {
+    "id": "T02",
+    "task": "Fix the line break in an existing confession",
+    "require": [],
+    "exclude": [
+      "eh-story"
+    ]
+  },
+  {
+    "id": "T03",
+    "task": "Kiểm tra mâu thuẫn sau khi hai nhánh nhập lại",
+    "require": [
+      "eh-continuity"
+    ],
+    "exclude": []
+  },
+  {
+    "id": "T04",
+    "task": "Fix stale IndexedDB transactions",
+    "require": [],
+    "exclude": [
+      "eh-continuity"
+    ]
+  },
+  {
+    "id": "T05",
+    "task": "Dùng chìa khóa mở ký ức, cập nhật Memoria",
+    "require": [
+      "eh-psyche"
+    ],
+    "exclude": []
+  },
+  {
+    "id": "T06",
+    "task": "Explain Christian memory in Augustine",
+    "require": [],
+    "exclude": [
+      "eh-psyche"
+    ]
+  },
+  {
+    "id": "T07",
+    "task": "Tìm chiến thuật thống trị ở nhánh phản bội",
+    "require": [
+      "eh-game-theory"
+    ],
+    "exclude": []
+  },
+  {
+    "id": "T08",
+    "task": "Style a choice button",
+    "require": [],
+    "exclude": [
+      "eh-game-theory"
+    ]
+  },
+  {
+    "id": "T09",
+    "task": "Đối chiếu mặc cảm tội lỗi với trách nhiệm trong cảnh xưng tội",
+    "require": [
+      "eh-theology"
+    ],
+    "exclude": []
+  },
+  {
+    "id": "T10",
+    "task": "Change WebGL glass tint in the chapel",
+    "require": [],
+    "exclude": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "T11",
+    "task": "Eliora tự do đến đâu khi viện cớ vâng phục?",
+    "require": [
+      "eh-existential"
+    ],
+    "exclude": []
+  },
+  {
+    "id": "T12",
+    "task": "Fix a missing choice shortcut",
+    "require": [],
+    "exclude": [
+      "eh-existential"
+    ]
+  },
+  {
+    "id": "T13",
+    "task": "Phân cấp Lobby và làm icon hiện tên khi bấm",
+    "require": [
+      "eh-vn-ui"
+    ],
+    "exclude": []
+  },
+  {
+    "id": "T14",
+    "task": "Change save transaction isolation",
+    "require": [],
+    "exclude": [
+      "eh-vn-ui"
+    ]
+  },
+  {
+    "id": "T15",
+    "task": "Dấu tiếng Việt vỡ khi chạy chữ, lỗi focus ở zoom 200%",
+    "require": [
+      "eh-a11y-i18n"
+    ],
+    "exclude": []
+  },
+  {
+    "id": "T16",
+    "task": "Write a new monologue in Vietnamese",
+    "require": [],
+    "exclude": [
+      "eh-a11y-i18n"
+    ]
+  },
+  {
+    "id": "T17",
+    "task": "Auto tiếp tục chạy khi đóng mở panel và làm nhảy choice",
+    "require": [
+      "eh-runtime"
+    ],
+    "exclude": []
+  },
+  {
+    "id": "T18",
+    "task": "Draft a new choice scene",
+    "require": [],
+    "exclude": [
+      "eh-runtime"
+    ]
+  },
+  {
+    "id": "T19",
+    "task": "Load lúc video chưa kết thúc làm voice cũ phát lại",
+    "require": [
+      "eh-media"
+    ],
+    "exclude": []
+  },
+  {
+    "id": "T20",
+    "task": "Optimize SQLite indexes",
+    "require": [],
+    "exclude": [
+      "eh-media"
+    ]
+  },
+  {
+    "id": "T21",
+    "task": "Thêm endpoint đồng bộ save có kiểm tra revision",
+    "require": [
+      "eh-backend"
+    ],
+    "exclude": []
+  },
+  {
+    "id": "T22",
+    "task": "Polish the quick-save icon",
+    "require": [],
+    "exclude": [
+      "eh-backend"
+    ]
+  },
+  {
+    "id": "T23",
+    "task": "Migrate save cũ và xử lý ghi đồng thời từ hai tab",
+    "require": [
+      "eh-persistence"
+    ],
+    "exclude": []
+  },
+  {
+    "id": "T24",
+    "task": "Reduce font cache misses",
+    "require": [],
+    "exclude": [
+      "eh-persistence"
+    ]
+  },
+  {
+    "id": "T25",
+    "task": "Ngăn bản deploy mới đọc nhầm graph cũ từ cache",
+    "require": [
+      "eh-cache"
+    ],
+    "exclude": []
+  },
+  {
+    "id": "T26",
+    "task": "Change the save schema",
+    "require": [],
+    "exclude": [
+      "eh-cache"
+    ]
+  },
+  {
+    "id": "T27",
+    "task": "Giảm draw call của Lobby khi mở Settings",
+    "require": [
+      "eh-performance"
+    ],
+    "exclude": []
+  },
+  {
+    "id": "T28",
+    "task": "Interpret the stained-glass motif",
+    "require": [],
+    "exclude": [
+      "eh-performance"
+    ]
+  },
+  {
+    "id": "T29",
+    "task": "Kiểm tra hồi quy load game và chụp bằng chứng",
+    "require": [
+      "eh-verification"
+    ],
+    "exclude": []
+  },
+  {
+    "id": "T30",
+    "task": "Suggest three titles for a poem",
+    "require": [],
+    "exclude": [
+      "eh-verification"
+    ]
+  },
+  {
+    "id": "T31",
+    "task": "Đổi màu thanh Đức tin trong HUD, chỉ đổi CSS",
+    "require": [
+      "eh-vn-ui"
+    ],
+    "exclude": [
+      "eh-theology",
+      "eh-psyche"
+    ]
+  },
+  {
+    "id": "T32",
+    "task": "Viết lời thú nhận của Eliora về trách nhiệm khi bị ép buộc, rồi kiểm tra tri thức sau merge",
+    "require": [
+      "eh-story",
+      "eh-continuity",
+      "eh-theology"
+    ],
+    "exclude": [
+      "eh-backend"
+    ]
+  },
+  {
+    "id": "T33",
+    "task": "Render a stained glass window with fewer draw calls",
+    "require": [
+      "eh-performance"
+    ],
+    "exclude": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "T34",
+    "task": "Repair stale graph cache after deploy and preserve old save recovery",
+    "require": [
+      "eh-cache",
+      "eh-persistence"
+    ],
+    "exclude": [
+      "eh-story"
+    ]
+  },
+  {
+    "id": "T35",
+    "task": "Show why accepting the key dominates every other strategy and rebalance rewards",
+    "require": [
+      "eh-game-theory",
+      "eh-psyche"
+    ],
+    "exclude": [
+      "eh-vn-ui"
+    ]
+  },
+  {
+    "id": "T36",
+    "task": "Fix Vietnamese dialogue clipping at 200% zoom",
+    "require": [
+      "eh-a11y-i18n",
+      "eh-vn-ui"
+    ],
+    "exclude": [
+      "eh-story"
+    ]
+  },
+  {
+    "id": "T37",
+    "task": "Load twice while a voice cue resolves and check item quantities",
+    "require": [
+      "eh-runtime",
+      "eh-media",
+      "eh-persistence",
+      "eh-psyche"
+    ],
+    "exclude": [
+      "eh-theology"
+    ]
+  },
+  {
+    "id": "T38",
+    "task": "Add a save-sync API with transaction conflict recovery",
+    "require": [
+      "eh-backend",
+      "eh-persistence"
+    ],
+    "exclude": [
+      "eh-vn-ui"
+    ]
+  },
+  {
+    "id": "T39",
+    "task": "Review the difference between bad faith and Christian guilt in the ending",
+    "require": [
+      "eh-existential",
+      "eh-theology"
+    ],
+    "exclude": [
+      "eh-performance"
+    ]
+  },
+  {
+    "id": "T40",
+    "task": "Đổi tên biến faithColor, không đổi hành vi",
+    "require": [],
+    "exclude": [
+      "eh-theology",
+      "eh-existential",
+      "eh-game-theory"
+    ]
+  },
+  {
+    "id": "T41",
+    "task": "Profile a blurred Settings panel and verify keyboard focus after closing",
+    "require": [
+      "eh-performance",
+      "eh-vn-ui",
+      "eh-a11y-i18n"
+    ],
+    "exclude": [
+      "eh-story"
+    ]
+  },
+  {
+    "id": "T42",
+    "task": "Trace a race between Auto and a dialogue choice after tab restore",
+    "require": [
+      "eh-runtime"
+    ],
+    "exclude": [
+      "eh-game-theory"
+    ]
+  },
+  {
+    "id": "T43",
+    "task": "Verify an accessibility regression with browser traces and screenshots",
+    "require": [
+      "eh-verification",
+      "eh-a11y-i18n"
+    ],
+    "exclude": [
+      "eh-cache"
+    ]
+  },
+  {
+    "id": "T44",
+    "task": "Draft the next chapter without access to the canon ledger",
+    "require": [
+      "eh-story",
+      "eh-continuity"
+    ],
+    "exclude": [
+      "eh-backend"
+    ]
+  },
+  {
+    "id": "T45",
+    "task": "Critique Camus on the absurd in a non-interactive monologue",
+    "require": [
+      "eh-existential"
+    ],
+    "exclude": [
+      "eh-game-theory"
+    ]
+  }
+]

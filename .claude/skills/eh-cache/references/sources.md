@@ -1,0 +1,20 @@
+# eh-cache · annotated sources
+
+All opened 2026-12-18. Machine-readable list: [R13-sources.json](../../../../docs/skills/research/R13-sources.json). Rank (shared rule): repository code/tests > Core docs > system-design § > primary spec > vendor/guide.
+
+| ID | Source | Locator | Can establish | Cannot establish / limits | Review trigger |
+|---|---|---|---|---|---|
+| R13-S01 | RFC 9111 *HTTP Caching*, Fielding, Nottingham, Reschke (eds.), IETF Standards Track, June 2022 | §1 and §3 (private vs shared), §4.2 freshness, §4.2.2 heuristic, §4.3 validation, §5.2.2.1 max-age, §5.2.2.2 must-revalidate, §5.2.2.4 no-cache, §5.2.2.5 no-store, §5.2.2.7 private, §5.2.2.10 s-maxage | Normative meaning of directives; that `private` excludes shared caches; that explicit lifetimes beat heuristics | What a given browser or CDN actually does; last ~7.5k characters of the page were not read | An RFC obsoleting 9111 |
+| R13-S02 | RFC 8246 *HTTP Immutable Responses*, P. McManus (Mozilla), Standards Track, Sept 2017 | §2, §2.1, §3 | `immutable` suppresses revalidation only while fresh; clients SHOULD ignore it on force-reload and over non-HTTPS; poisoning risk | Browser support matrix | Browser drops support |
+| R13-S03 | RFC 9110 *HTTP Semantics*, IETF, June 2022 | §8.8.3 ETag (Generation, Comparison) verified; §8.8.2.2 Last-Modified comparison seen | Strong vs weak ETag comparison; ETag is opaque | Section numbers for §8.8.1, §13.1.2, §15.4.5 were not in the portion read: treat those locators as UNVERIFIED | Errata |
+| R13-S04 | RFC 9213 *Targeted HTTP Cache Control*, Ludin, Nottingham, Wu, Standards Track, June 2022 | §2.2 precedence, §3 CDN-Cache-Control, §5 security | A CDN-targeted field overrides `Cache-Control` for that CDN — counterposition to "headers alone protect `/api`" | Whether a chosen host implements it | Host selection |
+| R13-S05 | MDN *HTTP caching* guide, Mozilla, page modified 2026-08-14 | sections "Types of caches", "Heuristic caching", "Validation", "Don't cache", "Common caching patterns" | Practical pattern: versioned URLs + immutable, HTML `no-cache` + ETag; `no-store` overuse caveat; cookies do not make a response private | Normative force (it is a guide) | Page revision |
+| R13-S06 | MDN *Cache* (Cache API) reference | intro, "Methods" | Cache API ignores HTTP caching headers; entries never expire unless deleted; per-origin quota, all-or-nothing eviction; secure contexts | Worker lifecycle details (see Service Worker guide) | Spec change |
+| R13-S07 | Vite docs *Building for Production*, version label v8.4.2 | section "Load Error Handling" | `vite:preloadError` exists; hosts may delete old deployment assets; Vite recommends `no-cache` on HTML | Exact behaviour of 8.4.4 (two patch versions later); hashing scheme not described | Vite minor upgrade (`docs/versions.md`) |
+| R13-S08 | Vite docs *Build Options*, v8.4.2 | `build.manifest`, `build.assetsDir`, `build.assetsInlineLimit` | `build.manifest: true` writes `.vite/manifest.json` mapping source to hashed names; assets dir default `assets`; inline limit 4 KiB | That ECCEHOMO needs a manifest (it does not today: `vite.config.ts:11`) | Server-rendered HTML or a fetched graph |
+| R13-S09 | web.dev HTTP cache article at `web.dev/articles/http-cache` (H1 not captured by the fetch), I. Grigorik, J. Posnick (Google) | sections on versioned URLs, `no-cache`, ETag, `private` | Corroborates S05; recommends ETag over Last-Modified | Date not shown; flowchart not in text form | Page revision |
+| R13-S10 | Fastly docs *About Cache-Control headers* | "Precedence Order", "Cache-Control Directives" | One major CDN ignores `no-store`/`no-cache`, honors `private`, `s-maxage`, `Surrogate-Control` | Other CDNs (vendor-specific); the demo host is UNKNOWN | Host chosen |
+
+Failed or not used: none failed. A search for CDN vendor docs (Vercel, Netlify, Zuplo snippets) was only used to find S10; those vendor pages were **not opened** and are not cited.
+
+Local evidence (not web sources): `vite preview` header probe 2026-12-18 (OBSERVATION, see [trace-procedure](trace-procedure.md)); `audit-dist.mjs` run on `dist/` built 2026-12-18 17:03.
