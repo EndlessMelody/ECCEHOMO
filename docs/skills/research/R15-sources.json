@@ -1,0 +1,275 @@
+[
+  {
+    "id": "R15-S01",
+    "title": "Trace viewer",
+    "author": "Microsoft (Playwright)",
+    "work": "Playwright documentation",
+    "edition": "current site, 1.66 era (no version label on page)",
+    "url": "https://playwright.dev/docs/trace-viewer",
+    "locator": "recording options; trace contents",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Traces record actions, before/after DOM snapshots, network requests, console and a screencast",
+      "Trace modes include on, off, retain-on-failure, on-first-retry, on-all-retries"
+    ],
+    "limitations": "No version label; silent on audio",
+    "reviewTrigger": "Playwright upgrade past 1.66",
+    "skills": [
+      "eh-verification"
+    ]
+  },
+  {
+    "id": "R15-S02",
+    "title": "Visual comparisons",
+    "author": "Microsoft (Playwright)",
+    "work": "Playwright documentation",
+    "edition": "current site",
+    "url": "https://playwright.dev/docs/test-snapshots",
+    "locator": "baselines; options",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Screenshot baselines differ across browsers, platforms, hardware and headless mode",
+      "threshold defaults to 0.2; maxDiffPixels available"
+    ],
+    "limitations": "Page does not describe mask/animations options",
+    "reviewTrigger": "Playwright upgrade; CI OS change",
+    "skills": [
+      "eh-verification"
+    ]
+  },
+  {
+    "id": "R15-S03",
+    "title": "Network",
+    "author": "Microsoft (Playwright)",
+    "work": "Playwright documentation",
+    "edition": "current site",
+    "url": "https://playwright.dev/docs/network",
+    "locator": "network events; routing; service workers",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "page.on(request/response) logs traffic",
+      "page.route/context.route can fulfill, continue or abort",
+      "serviceWorkers block is advised when routes miss events"
+    ],
+    "limitations": "requestfailed not documented on this page",
+    "reviewTrigger": "Playwright upgrade; PWA proposal",
+    "skills": [
+      "eh-verification"
+    ]
+  },
+  {
+    "id": "R15-S04",
+    "title": "Videos",
+    "author": "Microsoft (Playwright)",
+    "work": "Playwright documentation",
+    "edition": "current site",
+    "url": "https://playwright.dev/docs/videos",
+    "locator": "recording modes; size",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Video modes off/on/retain-on-failure/on-first-retry",
+      "Default size fits 800x800",
+      "No audio track is documented, so treat videos as silent"
+    ],
+    "limitations": "Absence of statement is not proof of absence",
+    "reviewTrigger": "Playwright upgrade",
+    "skills": [
+      "eh-verification"
+    ]
+  },
+  {
+    "id": "R15-S05",
+    "title": "Release notes",
+    "author": "Microsoft (Playwright)",
+    "work": "Playwright documentation",
+    "edition": "Version 1.66 heading",
+    "url": "https://playwright.dev/docs/release-notes",
+    "locator": "Version 1.66",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "1.66 is the latest listed release, matching package.json",
+      "1.66 adds conditional retries and a Blink mode for screenshot mismatches"
+    ],
+    "limitations": "Only the first 100k characters were read",
+    "reviewTrigger": "Next Playwright release",
+    "skills": [
+      "eh-verification"
+    ]
+  },
+  {
+    "id": "R15-S06",
+    "title": "Timers",
+    "author": "Vitest team",
+    "work": "Vitest documentation",
+    "edition": "v5.1.2",
+    "url": "https://vitest.dev/guide/mocking/timers",
+    "locator": "whole page",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "vi.useFakeTimers, advanceTimersByTime, runAllTimers, advanceTimersToNextTimer exist in 5.1.2"
+    ],
+    "limitations": "Does not say whether performance.now is faked; repo uses createFakeClock",
+    "reviewTrigger": "Vitest upgrade",
+    "skills": [
+      "eh-verification"
+    ]
+  },
+  {
+    "id": "R15-S07",
+    "title": "Model-based testing",
+    "author": "fast-check (Nicolas Dubien et al.)",
+    "work": "fast-check documentation",
+    "edition": "current site (package 5.0.1)",
+    "url": "https://fast-check.dev/docs/advanced/model-based-testing/",
+    "locator": "whole page",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "fc.commands with modelRun/asyncModelRun/scheduledModelRun",
+      "Failures replay via seed and path",
+      "The model should be a simplified representation of the system"
+    ],
+    "limitations": "Not version-pinned on page",
+    "reviewTrigger": "fast-check upgrade; T02 implementation",
+    "skills": [
+      "eh-verification"
+    ]
+  },
+  {
+    "id": "R15-S08",
+    "title": "Test runner",
+    "author": "OpenJS Foundation (Node.js)",
+    "work": "Node.js API documentation",
+    "edition": "v26.15.1 docs (repo runs v24.22.3)",
+    "url": "https://nodejs.org/api/test.html",
+    "locator": "intro; mocking timers; snapshot testing",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "node --test runs test files and exits 1 on failure",
+      "node:test is stable since v20; mock.timers and snapshots exist"
+    ],
+    "limitations": "Docs version newer than repo Node; directory argument failed on Windows in an observed run",
+    "reviewTrigger": "Node LTS change",
+    "skills": [
+      "eh-verification"
+    ]
+  },
+  {
+    "id": "R15-S09",
+    "title": "Testing Agent Skills Systematically with Evals",
+    "author": "OpenAI (author not stated)",
+    "work": "OpenAI Developers blog",
+    "edition": "undated on page",
+    "url": "https://developers.openai.com/blog/eval-skills/",
+    "locator": "whole post",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Skill evals use small prompt sets with should_trigger labels, including negative controls",
+      "Deterministic trace checks plus rubric grading; explicit, implicit and contextual invocation"
+    ],
+    "limitations": "About Codex; does not establish Claude Code routing behavior",
+    "reviewTrigger": "Change in A4 eval design",
+    "skills": [
+      "eh-verification"
+    ]
+  },
+  {
+    "id": "R15-S10",
+    "title": "The Oracle Problem in Software Testing: A Survey",
+    "author": "Earl T. Barr, Mark Harman, Phil McMinn, Muzammil Shahbaz, Shin Yoo",
+    "work": "IEEE Transactions on Software Engineering",
+    "edition": "vol. 41, no. 5, pp. 507-525, May 2015, DOI 10.1109/TSE.2014.2372785",
+    "url": "https://doi.org/10.1109/TSE.2014.2372785",
+    "locator": "bibliographic metadata (Crossref API) and abstract (Semantic Scholar API)",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "Deciding whether behavior is correct is the oracle problem and a bottleneck for test automation",
+      "Techniques include modelling, specifications, contracts and metamorphic testing; humans remain the fallback oracle"
+    ],
+    "limitations": "Full text not read (dblp bot check, UCL 403, PDF not extractable); cite abstract-level claims only",
+    "reviewTrigger": "Full text becomes readable",
+    "skills": [
+      "eh-verification"
+    ]
+  },
+  {
+    "id": "R15-S11",
+    "title": "WEBGL_debug_renderer_info",
+    "author": "MDN contributors (Mozilla)",
+    "work": "MDN Web Docs",
+    "edition": "current",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/WEBGL_debug_renderer_info",
+    "locator": "whole page",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "UNMASKED_RENDERER_WEBGL returns the driver renderer string",
+      "May be unavailable under privacy settings; failIfMajorPerformanceCaveat is the recommended gate"
+    ],
+    "limitations": "Value format not guaranteed",
+    "reviewTrigger": "Browser privacy changes",
+    "skills": [
+      "eh-verification"
+    ]
+  },
+  {
+    "id": "R15-F01",
+    "title": "dblp record journals/tse/BarrHMSY15",
+    "author": "dblp",
+    "work": "dblp",
+    "edition": "",
+    "url": "https://dblp.org/rec/journals/tse/BarrHMSY15.html",
+    "locator": "",
+    "accessed": "2026-12-18",
+    "status": "failed",
+    "claims": [],
+    "limitations": "Blocked by bot protection; replaced by Crossref API",
+    "reviewTrigger": "none",
+    "skills": [
+      "eh-verification"
+    ]
+  },
+  {
+    "id": "R15-F02",
+    "title": "UCL Discovery eprint 1471263",
+    "author": "UCL",
+    "work": "UCL Discovery",
+    "edition": "",
+    "url": "https://discovery-pp.ucl.ac.uk/id/eprint/1471263",
+    "locator": "",
+    "accessed": "2026-12-18",
+    "status": "failed",
+    "claims": [],
+    "limitations": "HTTP 403",
+    "reviewTrigger": "none",
+    "skills": [
+      "eh-verification"
+    ]
+  },
+  {
+    "id": "R15-F03",
+    "title": "Course copy of Barr et al. PDF",
+    "author": "University of Michigan course page",
+    "work": "",
+    "edition": "",
+    "url": "https://web.eecs.umich.edu/~weimerw/2018-481/readings/testoracles.pdf",
+    "locator": "",
+    "accessed": "2026-12-18",
+    "status": "failed",
+    "claims": [],
+    "limitations": "Binary PDF not extractable in this environment",
+    "reviewTrigger": "none",
+    "skills": [
+      "eh-verification"
+    ]
+  }
+]

@@ -1,0 +1,366 @@
+{
+  "totals": {
+    "cases": 45,
+    "unobserved": 0,
+    "requiredHits": 24,
+    "requiredMisses": 19,
+    "forbiddenHits": 0,
+    "unjudgedExtras": 4
+  },
+  "records": [
+    {
+      "id": "T01",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T02",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T03",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T04",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": [
+        "eh-persistence"
+      ]
+    },
+    {
+      "id": "T05",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T06",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T07",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T08",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": [
+        "eh-vn-ui"
+      ]
+    },
+    {
+      "id": "T09",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T10",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T11",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T12",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T13",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T14",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T15",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T16",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": [
+        "eh-story"
+      ]
+    },
+    {
+      "id": "T17",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T18",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": [
+        "eh-story"
+      ]
+    },
+    {
+      "id": "T19",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T20",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T21",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T22",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T23",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T24",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T25",
+      "status": "FAIL",
+      "missed": [
+        "eh-cache"
+      ],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T26",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T27",
+      "status": "FAIL",
+      "missed": [
+        "eh-performance"
+      ],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T28",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T29",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T30",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T31",
+      "status": "FAIL",
+      "missed": [
+        "eh-vn-ui"
+      ],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T32",
+      "status": "FAIL",
+      "missed": [
+        "eh-story",
+        "eh-continuity",
+        "eh-theology"
+      ],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T33",
+      "status": "FAIL",
+      "missed": [
+        "eh-performance"
+      ],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T34",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T35",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T36",
+      "status": "FAIL",
+      "missed": [
+        "eh-vn-ui"
+      ],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T37",
+      "status": "FAIL",
+      "missed": [
+        "eh-runtime",
+        "eh-media",
+        "eh-persistence",
+        "eh-psyche"
+      ],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T38",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T39",
+      "status": "FAIL",
+      "missed": [
+        "eh-existential",
+        "eh-theology"
+      ],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T40",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T41",
+      "status": "FAIL",
+      "missed": [
+        "eh-vn-ui"
+      ],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T42",
+      "status": "FAIL",
+      "missed": [
+        "eh-runtime"
+      ],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T43",
+      "status": "MATCHED_CONSTRAINTS",
+      "missed": [],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T44",
+      "status": "FAIL",
+      "missed": [
+        "eh-story",
+        "eh-continuity"
+      ],
+      "forbidden": [],
+      "extras": []
+    },
+    {
+      "id": "T45",
+      "status": "FAIL",
+      "missed": [
+        "eh-existential"
+      ],
+      "forbidden": [],
+      "extras": []
+    }
+  ]
+}

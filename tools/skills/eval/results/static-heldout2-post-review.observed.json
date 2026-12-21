@@ -1,0 +1,240 @@
+{
+  "K001": [
+    "eh-story"
+  ],
+  "K002": [
+    "eh-story"
+  ],
+  "K003": [
+    "eh-continuity"
+  ],
+  "K004": [
+    "eh-continuity"
+  ],
+  "K005": [
+    "eh-psyche"
+  ],
+  "K006": [
+    "eh-psyche"
+  ],
+  "K007": [
+    "eh-game-theory"
+  ],
+  "K008": [
+    "eh-game-theory"
+  ],
+  "K009": [
+    "eh-theology"
+  ],
+  "K010": [
+    "eh-theology"
+  ],
+  "K011": [
+    "eh-existential",
+    "eh-theology"
+  ],
+  "K012": [
+    "eh-existential"
+  ],
+  "K013": [
+    "eh-vn-ui",
+    "eh-story"
+  ],
+  "K014": [
+    "eh-vn-ui",
+    "eh-persistence"
+  ],
+  "K015": [
+    "eh-a11y-i18n",
+    "eh-vn-ui",
+    "eh-performance"
+  ],
+  "K016": [
+    "eh-a11y-i18n",
+    "eh-vn-ui"
+  ],
+  "K017": [
+    "eh-runtime",
+    "eh-performance"
+  ],
+  "K018": [
+    "eh-runtime"
+  ],
+  "K019": [
+    "eh-media"
+  ],
+  "K020": [
+    "eh-media"
+  ],
+  "K021": [
+    "eh-backend"
+  ],
+  "K022": [
+    "eh-backend"
+  ],
+  "K023": [
+    "eh-persistence"
+  ],
+  "K024": [
+    "eh-persistence"
+  ],
+  "K025": [
+    "eh-cache"
+  ],
+  "K026": [
+    "eh-cache"
+  ],
+  "K027": [
+    "eh-performance"
+  ],
+  "K028": [
+    "eh-performance",
+    "eh-vn-ui"
+  ],
+  "K029": [
+    "eh-verification"
+  ],
+  "K030": [
+    "eh-verification"
+  ],
+  "K031": [
+    "eh-performance"
+  ],
+  "K032": [
+    "eh-media",
+    "eh-runtime"
+  ],
+  "K033": [
+    "eh-persistence"
+  ],
+  "K034": [
+    "eh-a11y-i18n"
+  ],
+  "K035": [
+    "eh-continuity"
+  ],
+  "K036": [
+    "eh-theology"
+  ],
+  "K037": [
+    "eh-runtime"
+  ],
+  "K038": [
+    "eh-backend"
+  ],
+  "K039": [
+    "eh-cache",
+    "eh-vn-ui"
+  ],
+  "K040": [
+    "eh-performance"
+  ],
+  "K041": [
+    "eh-persistence"
+  ],
+  "K042": [
+    "eh-vn-ui"
+  ],
+  "K043": [
+    "eh-runtime"
+  ],
+  "K044": [
+    "eh-verification"
+  ],
+  "K045": [
+    "eh-psyche"
+  ],
+  "K046": [
+    "eh-runtime"
+  ],
+  "K047": [
+    "eh-performance"
+  ],
+  "K048": [
+    "eh-vn-ui"
+  ],
+  "K049": [
+    "eh-cache"
+  ],
+  "K050": [
+    "eh-vn-ui"
+  ],
+  "K051": [
+    "eh-backend"
+  ],
+  "K052": [
+    "eh-performance"
+  ],
+  "K053": [
+    "eh-vn-ui",
+    "eh-performance"
+  ],
+  "K054": [
+    "eh-vn-ui"
+  ],
+  "K055": [],
+  "K056": [
+    "eh-verification"
+  ],
+  "K057": [
+    "eh-vn-ui"
+  ],
+  "K058": [
+    "eh-vn-ui"
+  ],
+  "K059": [],
+  "K060": [
+    "eh-continuity",
+    "eh-story"
+  ],
+  "K061": [
+    "eh-runtime",
+    "eh-a11y-i18n"
+  ],
+  "K062": [
+    "eh-persistence",
+    "eh-media",
+    "eh-runtime"
+  ],
+  "K063": [
+    "eh-performance",
+    "eh-verification"
+  ],
+  "K064": [
+    "eh-backend",
+    "eh-persistence"
+  ],
+  "K065": [
+    "eh-persistence",
+    "eh-cache"
+  ],
+  "K066": [
+    "eh-game-theory",
+    "eh-story"
+  ],
+  "K067": [
+    "eh-existential",
+    "eh-story"
+  ],
+  "K068": [
+    "eh-performance",
+    "eh-vn-ui",
+    "eh-a11y-i18n",
+    "eh-psyche"
+  ],
+  "K069": [
+    "eh-psyche",
+    "eh-a11y-i18n",
+    "eh-vn-ui"
+  ],
+  "K070": [],
+  "K071": [],
+  "K072": [],
+  "K073": [],
+  "K074": [],
+  "K075": [],
+  "K076": [],
+  "K077": [
+    "eh-cache"
+  ]
+}

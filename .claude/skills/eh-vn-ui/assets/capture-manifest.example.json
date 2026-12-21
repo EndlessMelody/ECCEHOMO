@@ -1,0 +1,53 @@
+{
+  "note": "Illustrative manifest for two ECCEHOMO capture sets. File paths are where a run would write them; they are not committed images. graphHash is the T01 mock baseline.",
+  "sets": [
+    {
+      "id": "L2",
+      "surface": "Lobby, one valid save (primary = Tiếp tục)",
+      "conditions": {
+        "viewport": "1440x900",
+        "device": "desktop",
+        "browser": "chromium",
+        "seed": 42017,
+        "graphHash": "2f612627f7a7145d7bca1b67383b61c36ac9a26a03fac21add1fb6310e6d7981",
+        "buildId": "dev",
+        "renderer": { "quality": "off", "pace": "on-demand" },
+        "reducedMotion": true,
+        "uiScale": 100,
+        "forcedColors": false,
+        "saveFixture": "one-valid"
+      },
+      "captures": [
+        { "phase": "rest", "file": "L2/rest.png" },
+        { "phase": "hover-focus", "file": "L2/focus-primary.png", "conditions": { "reducedMotion": true } },
+        { "phase": "pressed", "file": "L2/pressed-primary.png" },
+        { "phase": "after", "file": "L2/after-dialogue.png" }
+      ]
+    },
+    {
+      "id": "Q1",
+      "surface": "Quick menu Tự động (toggle)",
+      "conditions": {
+        "viewport": "390x844",
+        "device": "mobile",
+        "browser": "webkit",
+        "seed": 42017,
+        "graphHash": "2f612627f7a7145d7bca1b67383b61c36ac9a26a03fac21add1fb6310e6d7981",
+        "buildId": "dev",
+        "renderer": { "quality": "off", "pace": "on-demand" },
+        "reducedMotion": true,
+        "uiScale": 100,
+        "forcedColors": false,
+        "saveFixture": "empty"
+      },
+      "captures": [
+        { "phase": "rest", "file": "Q1/rest.png" },
+        { "phase": "hover-focus", "file": "Q1/focus.png" },
+        { "phase": "pressed", "file": "Q1/pressed.png" },
+        { "phase": "after", "file": "Q1/after-on.png" },
+        { "phase": "after-off", "file": "Q1/after-off.png" }
+      ],
+      "skip": {}
+    }
+  ]
+}

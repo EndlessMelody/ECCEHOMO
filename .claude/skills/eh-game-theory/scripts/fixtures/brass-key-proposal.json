@@ -1,0 +1,150 @@
+{
+  "model": "brass-key q0-q1 · DR-eh-game-theory-ex1 check (author confirms the door attempt matters)",
+  "label": "PROTOTYPE",
+  "note": "Model check only: IF the author decides the fallback should carry a distinct consequence (here a hint attribute the truth seeker ranks), the base set has no cross-profile dominance. Same base profiles as brass-key.json.",
+  "attributes": [
+    "fides",
+    "voluntas",
+    "memoria",
+    "statSum",
+    "keyHeld",
+    "keyLeftOnAltar",
+    "chapel",
+    "chapelHint"
+  ],
+  "plans": [
+    {
+      "id": "aa",
+      "path": [
+        [
+          "q0",
+          "a"
+        ],
+        [
+          "q1",
+          "a"
+        ]
+      ],
+      "outcome": {
+        "fides": 5,
+        "voluntas": 5,
+        "memoria": 5,
+        "statSum": 15,
+        "keyHeld": 0,
+        "keyLeftOnAltar": 0,
+        "chapel": 1,
+        "chapelHint": 0
+      }
+    },
+    {
+      "id": "ab",
+      "path": [
+        [
+          "q0",
+          "a"
+        ],
+        [
+          "q1",
+          "b"
+        ]
+      ],
+      "outcome": {
+        "fides": 6,
+        "voluntas": 5,
+        "memoria": 3,
+        "statSum": 14,
+        "keyHeld": 1,
+        "keyLeftOnAltar": 0,
+        "chapel": 0,
+        "chapelHint": 0
+      }
+    },
+    {
+      "id": "ba",
+      "path": [
+        [
+          "q0",
+          "b"
+        ],
+        [
+          "q1",
+          "a"
+        ]
+      ],
+      "outcome": {
+        "fides": 6,
+        "voluntas": 5,
+        "memoria": 3,
+        "statSum": 14,
+        "keyHeld": 0,
+        "keyLeftOnAltar": 1,
+        "chapel": 0,
+        "chapelHint": 1
+      }
+    },
+    {
+      "id": "bb",
+      "path": [
+        [
+          "q0",
+          "b"
+        ],
+        [
+          "q1",
+          "b"
+        ]
+      ],
+      "outcome": {
+        "fides": 7,
+        "voluntas": 4,
+        "memoria": 3,
+        "statSum": 14,
+        "keyHeld": 0,
+        "keyLeftOnAltar": 1,
+        "chapel": 0,
+        "chapelHint": 0
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "id": "loyal",
+      "lex": [
+        {
+          "attr": "keyLeftOnAltar",
+          "dir": "max"
+        }
+      ]
+    },
+    {
+      "id": "truth-seeker",
+      "lex": [
+        {
+          "attr": "chapel",
+          "dir": "max"
+        },
+        {
+          "attr": "chapelHint",
+          "dir": "max"
+        },
+        {
+          "attr": "memoria",
+          "dir": "max"
+        }
+      ]
+    },
+    {
+      "id": "replay-optimizer",
+      "lex": [
+        {
+          "attr": "statSum",
+          "dir": "max"
+        },
+        {
+          "attr": "keyHeld",
+          "dir": "max"
+        }
+      ]
+    }
+  ]
+}

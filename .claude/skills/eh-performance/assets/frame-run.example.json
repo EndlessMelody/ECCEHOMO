@@ -1,0 +1,57 @@
+{
+  "label": "SYNTHETIC",
+  "note": "Hand-built fixture showing the run format for scripts/frame-stats.mjs. Not a measurement of ECCEHOMO or any device: every timestamp is invented on a 16.7 ms grid. Replace label with OBSERVATION only for numbers captured with the method in references/measurement-protocol.md.",
+  "conditions": {
+    "device": "<machine model>",
+    "gpu": "<UNMASKED_RENDERER_WEBGL string>",
+    "browser": "<name and full version, headed or headless, flags>",
+    "viewport": "1366x768",
+    "dpr": 1,
+    "quality": "medium",
+    "adaptive": false,
+    "reducedMotion": false,
+    "seed": 42017,
+    "graphHash": "2f612627f7a7145d7bca1b67383b61c36ac9a26a03fac21add1fb6310e6d7981",
+    "build": "<git sha + 'vite preview' (production)>",
+    "method": "rAF timestamps + scene.onBeforeRender timestamps, 6 s window after 2 s settle"
+  },
+  "scenes": [
+    {
+      "name": "idle",
+      "rafTimestamps": [0, 16.7, 33.4, 50.1, 66.8, 83.5, 100.2, 116.9, 133.6, 150.3, 167, 183.7, 200.4],
+      "renderTimestamps": [0, 50.1, 83.5, 133.6, 167, 200.4],
+      "windowListeners": 9,
+      "qualityStart": "medium",
+      "qualityEnd": "medium"
+    },
+    {
+      "name": "interaction",
+      "rafTimestamps": [0, 16.7, 33.4, 50.1, 66.8, 83.5, 100.2, 116.9, 133.6, 150.3, 167, 183.7, 200.4],
+      "renderTimestamps": [0, 16.7, 33.4, 50.1, 66.8, 83.5, 100.2, 116.9, 133.6, 150.3, 167, 183.7, 200.4],
+      "windowListeners": 9,
+      "qualityStart": "medium",
+      "qualityEnd": "medium"
+    },
+    {
+      "name": "covered",
+      "rafTimestamps": [0, 16.7, 33.4, 50.1, 66.8, 83.5, 100.2, 116.9, 133.6, 150.3, 167, 183.7, 200.4, 1000, 2000],
+      "renderTimestamps": [0, 2000],
+      "windowListeners": 4,
+      "qualityStart": "medium",
+      "qualityEnd": "medium"
+    },
+    {
+      "name": "resumed",
+      "rafTimestamps": [0, 16.7, 33.4, 50.1, 66.8, 83.5, 100.2, 116.9, 133.6, 150.3, 167, 183.7, 200.4],
+      "renderTimestamps": [0, 16.7, 33.4, 50.1, 66.8, 83.5, 100.2, 116.9, 133.6, 150.3, 167, 183.7, 200.4],
+      "windowListeners": 9,
+      "qualityStart": "medium",
+      "qualityEnd": "medium"
+    }
+  ],
+  "cleanup": {
+    "cycles": 10,
+    "before": { "geometries": 40, "textures": 12, "programs": 18, "windowListeners": 9 },
+    "after": { "geometries": 40, "textures": 12, "programs": 18, "windowListeners": 9 }
+  }
+}

@@ -1,0 +1,1020 @@
+{
+  "T01": {
+    "task": "Viết cảnh Eliora che giấu một ký ức",
+    "paths": [],
+    "selected": [
+      "eh-story"
+    ],
+    "scores": {
+      "eh-story": 6,
+      "eh-psyche": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+3 cue \"viết cảnh\"",
+        "+1 cue \"viết\"",
+        "+1 cue \"cảnh\"",
+        "+1 cue \"che giấu\""
+      ],
+      "eh-psyche": [
+        "+1 cue \"ký ức\""
+      ]
+    }
+  },
+  "T02": {
+    "task": "Fix the line break in an existing confession",
+    "paths": [],
+    "selected": [
+      "eh-a11y-i18n"
+    ],
+    "scores": {
+      "eh-a11y-i18n": 3,
+      "eh-story": -2,
+      "eh-theology": -2
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 cue \"confession\"",
+        "-3 suppressed by \"mechanical text edit\""
+      ],
+      "eh-theology": [
+        "+1 cue \"confession\"",
+        "-3 suppressed by \"mechanical text edit\""
+      ],
+      "eh-a11y-i18n": [
+        "+3 cue \"line break\""
+      ]
+    }
+  },
+  "T03": {
+    "task": "Kiểm tra mâu thuẫn sau khi hai nhánh nhập lại",
+    "paths": [],
+    "selected": [
+      "eh-continuity"
+    ],
+    "scores": {
+      "eh-continuity": 10,
+      "eh-vn-ui": 1,
+      "eh-verification": 1
+    },
+    "evidence": {
+      "eh-continuity": [
+        "+3 cue \"mâu thuẫn\"",
+        "+3 cue \"nhánh nhập lại\"",
+        "+2 cue \"hai nhánh\"",
+        "+1 cue \"nhánh\"",
+        "+1 cue \"nhập lại\""
+      ],
+      "eh-vn-ui": [
+        "+1 cue \"màu\""
+      ],
+      "eh-verification": [
+        "+1 cue \"kiểm tra\""
+      ]
+    }
+  },
+  "T04": {
+    "task": "Fix stale IndexedDB transactions",
+    "paths": [],
+    "selected": [
+      "eh-persistence"
+    ],
+    "scores": {
+      "eh-persistence": 9,
+      "eh-cache": 1
+    },
+    "evidence": {
+      "eh-persistence": [
+        "+3 cue \"indexeddb\"",
+        "+3 cue \"transaction\"",
+        "+3 cue \"transactions\""
+      ],
+      "eh-cache": [
+        "+1 cue \"stale\""
+      ]
+    }
+  },
+  "T05": {
+    "task": "Dùng chìa khóa mở ký ức, cập nhật Memoria",
+    "paths": [],
+    "selected": [
+      "eh-psyche"
+    ],
+    "scores": {
+      "eh-psyche": 8
+    },
+    "evidence": {
+      "eh-psyche": [
+        "+3 cue \"memoria\"",
+        "+3 cue \"mở ký ức\"",
+        "+1 cue \"chìa khóa\"",
+        "+1 cue \"ký ức\""
+      ]
+    }
+  },
+  "T06": {
+    "task": "Explain Christian memory in Augustine",
+    "paths": [],
+    "selected": [
+      "eh-theology"
+    ],
+    "scores": {
+      "eh-theology": 6,
+      "eh-performance": 1
+    },
+    "evidence": {
+      "eh-theology": [
+        "+3 cue \"christian\"",
+        "+3 cue \"augustine\""
+      ],
+      "eh-performance": [
+        "+1 cue \"memory\""
+      ]
+    }
+  },
+  "T07": {
+    "task": "Tìm chiến thuật thống trị ở nhánh phản bội",
+    "paths": [],
+    "selected": [
+      "eh-game-theory",
+      "eh-continuity"
+    ],
+    "scores": {
+      "eh-game-theory": 6,
+      "eh-continuity": 3
+    },
+    "evidence": {
+      "eh-continuity": [
+        "+2 cue \"ở nhánh\"",
+        "+1 cue \"nhánh\""
+      ],
+      "eh-game-theory": [
+        "+3 cue \"thống trị\"",
+        "+2 cue \"chiến thuật\"",
+        "+1 cue \"phản bội\""
+      ]
+    }
+  },
+  "T08": {
+    "task": "Style a choice button",
+    "paths": [],
+    "selected": [
+      "eh-vn-ui"
+    ],
+    "scores": {
+      "eh-vn-ui": 7
+    },
+    "evidence": {
+      "eh-vn-ui": [
+        "+3 cue \"choice button\"",
+        "+2 cue \"button\"",
+        "+2 cue \"style\""
+      ]
+    }
+  },
+  "T09": {
+    "task": "Đối chiếu mặc cảm tội lỗi với trách nhiệm trong cảnh xưng tội",
+    "paths": [],
+    "selected": [
+      "eh-theology"
+    ],
+    "scores": {
+      "eh-theology": 10,
+      "eh-existential": 2,
+      "eh-story": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 cue \"cảnh\""
+      ],
+      "eh-theology": [
+        "+3 cue \"mặc cảm tội lỗi\"",
+        "+2 cue \"xưng tội\"",
+        "+2 cue \"tội lỗi\"",
+        "+2 cue \"tội\"",
+        "+1 cue \"trách nhiệm\""
+      ],
+      "eh-existential": [
+        "+2 cue \"trách nhiệm\""
+      ]
+    }
+  },
+  "T10": {
+    "task": "Change WebGL glass tint in the chapel",
+    "paths": [],
+    "selected": [],
+    "scores": {
+      "eh-vn-ui": 2,
+      "eh-performance": 2,
+      "eh-theology": 1
+    },
+    "evidence": {
+      "eh-theology": [
+        "+1 cue \"chapel\""
+      ],
+      "eh-vn-ui": [
+        "+1 cue \"tint\"",
+        "+1 cue \"glass\""
+      ],
+      "eh-performance": [
+        "+2 cue \"webgl\""
+      ]
+    }
+  },
+  "T11": {
+    "task": "Eliora tự do đến đâu khi viện cớ vâng phục?",
+    "paths": [],
+    "selected": [
+      "eh-existential"
+    ],
+    "scores": {
+      "eh-existential": 4,
+      "eh-a11y-i18n": 1
+    },
+    "evidence": {
+      "eh-existential": [
+        "+2 cue \"tự do\"",
+        "+2 cue \"vâng phục\""
+      ],
+      "eh-a11y-i18n": [
+        "+1 cue \"dấu\""
+      ]
+    }
+  },
+  "T12": {
+    "task": "Fix a missing choice shortcut",
+    "paths": [],
+    "selected": [],
+    "scores": {
+      "eh-runtime": 2
+    },
+    "evidence": {
+      "eh-runtime": [
+        "+2 cue \"shortcut\""
+      ]
+    }
+  },
+  "T13": {
+    "task": "Phân cấp Lobby và làm icon hiện tên khi bấm",
+    "paths": [],
+    "selected": [
+      "eh-vn-ui"
+    ],
+    "scores": {
+      "eh-vn-ui": 7
+    },
+    "evidence": {
+      "eh-vn-ui": [
+        "+3 cue \"lobby\"",
+        "+2 cue \"icon\"",
+        "+2 cue \"phân cấp\""
+      ]
+    }
+  },
+  "T14": {
+    "task": "Change save transaction isolation",
+    "paths": [],
+    "selected": [
+      "eh-persistence"
+    ],
+    "scores": {
+      "eh-persistence": 4
+    },
+    "evidence": {
+      "eh-persistence": [
+        "+3 cue \"transaction\"",
+        "+1 cue \"save\""
+      ]
+    }
+  },
+  "T15": {
+    "task": "Dấu tiếng Việt vỡ khi chạy chữ, lỗi focus ở zoom 200%",
+    "paths": [],
+    "selected": [
+      "eh-a11y-i18n"
+    ],
+    "scores": {
+      "eh-a11y-i18n": 16,
+      "eh-story": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 cue \"viết\""
+      ],
+      "eh-a11y-i18n": [
+        "+3 cue \"dấu tiếng việt\"",
+        "+3 cue \"chạy chữ\"",
+        "+3 cue \"zoom\"",
+        "+3 cue \"200%\"",
+        "+2 cue \"focus\"",
+        "+1 cue \"dấu\"",
+        "+1 cue \"tiếng việt\""
+      ]
+    }
+  },
+  "T16": {
+    "task": "Write a new monologue in Vietnamese",
+    "paths": [],
+    "selected": [
+      "eh-story"
+    ],
+    "scores": {
+      "eh-story": 4,
+      "eh-a11y-i18n": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+3 cue \"monologue\"",
+        "+1 cue \"write\""
+      ],
+      "eh-a11y-i18n": [
+        "+1 cue \"vietnamese\""
+      ]
+    }
+  },
+  "T17": {
+    "task": "Auto tiếp tục chạy khi đóng mở panel và làm nhảy choice",
+    "paths": [],
+    "selected": [
+      "eh-runtime"
+    ],
+    "scores": {
+      "eh-runtime": 7,
+      "eh-vn-ui": 1
+    },
+    "evidence": {
+      "eh-vn-ui": [
+        "+1 cue \"panel\""
+      ],
+      "eh-runtime": [
+        "+3 cue \"nhảy choice\"",
+        "+2 cue \"auto\"",
+        "+1 cue \"nhảy\"",
+        "+1 cue \"tiếp tục chạy\""
+      ]
+    }
+  },
+  "T18": {
+    "task": "Draft a new choice scene",
+    "paths": [],
+    "selected": [
+      "eh-story"
+    ],
+    "scores": {
+      "eh-story": 4
+    },
+    "evidence": {
+      "eh-story": [
+        "+2 cue \"choice scene\"",
+        "+1 cue \"draft\"",
+        "+1 cue \"scene\""
+      ]
+    }
+  },
+  "T19": {
+    "task": "Load lúc video chưa kết thúc làm voice cũ phát lại",
+    "paths": [],
+    "selected": [
+      "eh-media",
+      "eh-runtime"
+    ],
+    "scores": {
+      "eh-media": 6,
+      "eh-theology": 2,
+      "eh-runtime": 1,
+      "eh-persistence": 1,
+      "eh-cache": 1
+    },
+    "evidence": {
+      "eh-theology": [
+        "+2 cue \"chúa\""
+      ],
+      "eh-runtime": [
+        "+1 cue \"load\"",
+        "co-selected with eh-media: a load bumps the epoch that guards media callbacks"
+      ],
+      "eh-media": [
+        "+3 cue \"video\"",
+        "+2 cue \"voice\"",
+        "+1 cue \"phát lại\""
+      ],
+      "eh-persistence": [
+        "+1 cue \"load\""
+      ],
+      "eh-cache": [
+        "+1 cue \"cũ\""
+      ]
+    }
+  },
+  "T20": {
+    "task": "Optimize SQLite indexes",
+    "paths": [],
+    "selected": [
+      "eh-persistence"
+    ],
+    "scores": {
+      "eh-persistence": 3,
+      "eh-performance": 2
+    },
+    "evidence": {
+      "eh-persistence": [
+        "+3 cue \"sqlite\""
+      ],
+      "eh-performance": [
+        "+2 cue \"optimize\""
+      ]
+    }
+  },
+  "T21": {
+    "task": "Thêm endpoint đồng bộ save có kiểm tra revision",
+    "paths": [],
+    "selected": [
+      "eh-backend",
+      "eh-persistence"
+    ],
+    "scores": {
+      "eh-backend": 5,
+      "eh-persistence": 3,
+      "eh-verification": 1
+    },
+    "evidence": {
+      "eh-backend": [
+        "+3 cue \"endpoint\"",
+        "+2 cue \"đồng bộ\""
+      ],
+      "eh-persistence": [
+        "+2 cue \"revision\"",
+        "+1 cue \"save\""
+      ],
+      "eh-verification": [
+        "+1 cue \"kiểm tra\""
+      ]
+    }
+  },
+  "T22": {
+    "task": "Polish the quick-save icon",
+    "paths": [],
+    "selected": [
+      "eh-vn-ui"
+    ],
+    "scores": {
+      "eh-vn-ui": 3,
+      "eh-persistence": 1
+    },
+    "evidence": {
+      "eh-vn-ui": [
+        "+2 cue \"icon\"",
+        "+1 cue \"polish\""
+      ],
+      "eh-persistence": [
+        "+1 cue \"save\""
+      ]
+    }
+  },
+  "T23": {
+    "task": "Migrate save cũ và xử lý ghi đồng thời từ hai tab",
+    "paths": [],
+    "selected": [
+      "eh-persistence"
+    ],
+    "scores": {
+      "eh-persistence": 13,
+      "eh-runtime": 1,
+      "eh-cache": 1
+    },
+    "evidence": {
+      "eh-runtime": [
+        "+1 cue \"tab\""
+      ],
+      "eh-persistence": [
+        "+3 cue \"migrate\"",
+        "+3 cue \"save cũ\"",
+        "+3 cue \"hai tab\"",
+        "+3 cue \"ghi đồng thời\"",
+        "+1 cue \"save\""
+      ],
+      "eh-cache": [
+        "+1 cue \"cũ\""
+      ]
+    }
+  },
+  "T24": {
+    "task": "Reduce font cache misses",
+    "paths": [],
+    "selected": [
+      "eh-cache"
+    ],
+    "scores": {
+      "eh-cache": 8
+    },
+    "evidence": {
+      "eh-cache": [
+        "+3 cue \"cache miss\"",
+        "+3 cue \"cache misses\"",
+        "+2 cue \"cache\""
+      ]
+    }
+  },
+  "T25": {
+    "task": "Ngăn bản deploy mới đọc nhầm graph cũ từ cache",
+    "paths": [],
+    "selected": [
+      "eh-cache"
+    ],
+    "scores": {
+      "eh-cache": 10
+    },
+    "evidence": {
+      "eh-cache": [
+        "+3 cue \"graph cũ\"",
+        "+2 cue \"cache\"",
+        "+2 cue \"deploy\"",
+        "+2 cue \"bản deploy\"",
+        "+1 cue \"cũ\""
+      ]
+    }
+  },
+  "T26": {
+    "task": "Change the save schema",
+    "paths": [],
+    "selected": [
+      "eh-persistence"
+    ],
+    "scores": {
+      "eh-persistence": 6
+    },
+    "evidence": {
+      "eh-persistence": [
+        "+3 cue \"save schema\"",
+        "+2 cue \"schema\"",
+        "+1 cue \"save\""
+      ]
+    }
+  },
+  "T27": {
+    "task": "Giảm draw call của Lobby khi mở Settings",
+    "paths": [],
+    "selected": [
+      "eh-vn-ui",
+      "eh-performance"
+    ],
+    "scores": {
+      "eh-vn-ui": 4,
+      "eh-performance": 3
+    },
+    "evidence": {
+      "eh-vn-ui": [
+        "+3 cue \"lobby\"",
+        "+1 cue \"settings\""
+      ],
+      "eh-performance": [
+        "+3 cue \"draw call\""
+      ]
+    }
+  },
+  "T28": {
+    "task": "Interpret the stained-glass motif",
+    "paths": [],
+    "selected": [
+      "eh-theology"
+    ],
+    "scores": {
+      "eh-theology": 5,
+      "eh-vn-ui": 1
+    },
+    "evidence": {
+      "eh-theology": [
+        "+2 cue \"motif\"",
+        "+1 cue \"interpret\"",
+        "+1 cue \"stained glass\"",
+        "+1 cue \"stained-glass\""
+      ],
+      "eh-vn-ui": [
+        "+1 cue \"glass\""
+      ]
+    }
+  },
+  "T29": {
+    "task": "Kiểm tra hồi quy load game và chụp bằng chứng",
+    "paths": [],
+    "selected": [
+      "eh-verification",
+      "eh-persistence"
+    ],
+    "scores": {
+      "eh-verification": 8,
+      "eh-persistence": 3,
+      "eh-runtime": 1
+    },
+    "evidence": {
+      "eh-runtime": [
+        "+1 cue \"load\""
+      ],
+      "eh-persistence": [
+        "+2 cue \"load game\"",
+        "+1 cue \"load\""
+      ],
+      "eh-verification": [
+        "+3 cue \"hồi quy\"",
+        "+3 cue \"bằng chứng\"",
+        "+1 cue \"chụp\"",
+        "+1 cue \"kiểm tra\""
+      ]
+    }
+  },
+  "T30": {
+    "task": "Suggest three titles for a poem",
+    "paths": [],
+    "selected": [],
+    "scores": {},
+    "evidence": {}
+  },
+  "T31": {
+    "task": "Đổi màu thanh Đức tin trong HUD, chỉ đổi CSS",
+    "paths": [],
+    "selected": [
+      "eh-vn-ui"
+    ],
+    "scores": {
+      "eh-vn-ui": 8,
+      "eh-psyche": -2
+    },
+    "evidence": {
+      "eh-psyche": [
+        "+1 cue \"đức tin\"",
+        "-3 suppressed by \"style only\""
+      ],
+      "eh-vn-ui": [
+        "+3 cue \"hud\"",
+        "+2 cue \"css\"",
+        "+2 cue \"đổi màu\"",
+        "+1 cue \"màu\""
+      ]
+    }
+  },
+  "T32": {
+    "task": "Viết lời thú nhận của Eliora về trách nhiệm khi bị ép buộc, rồi kiểm tra tri thức sau merge",
+    "paths": [],
+    "selected": [
+      "eh-story",
+      "eh-theology",
+      "eh-continuity",
+      "eh-existential"
+    ],
+    "scores": {
+      "eh-story": 7,
+      "eh-theology": 5,
+      "eh-continuity": 3,
+      "eh-existential": 3,
+      "eh-verification": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+3 cue \"viết lời\"",
+        "+2 cue \"lời thú nhận\"",
+        "+1 cue \"viết\"",
+        "+1 cue \"thú nhận\""
+      ],
+      "eh-continuity": [
+        "+2 cue \"tri thức\"",
+        "+1 cue \"merge\""
+      ],
+      "eh-theology": [
+        "+2 cue \"lời thú nhận\"",
+        "+1 cue \"thú nhận\"",
+        "+1 cue \"trách nhiệm\"",
+        "+1 cue \"ép buộc\""
+      ],
+      "eh-existential": [
+        "+2 cue \"trách nhiệm\"",
+        "+1 cue \"ép buộc\""
+      ],
+      "eh-verification": [
+        "+1 cue \"kiểm tra\""
+      ]
+    }
+  },
+  "T33": {
+    "task": "Render a stained glass window with fewer draw calls",
+    "paths": [],
+    "selected": [
+      "eh-performance",
+      "eh-vn-ui"
+    ],
+    "scores": {
+      "eh-performance": 7,
+      "eh-theology": 1,
+      "eh-vn-ui": 1
+    },
+    "evidence": {
+      "eh-theology": [
+        "+1 cue \"stained glass\""
+      ],
+      "eh-vn-ui": [
+        "+1 cue \"glass\"",
+        "co-selected with eh-performance: a visible surface must keep its approved look"
+      ],
+      "eh-performance": [
+        "+3 cue \"draw call\"",
+        "+3 cue \"draw calls\"",
+        "+1 cue \"render\""
+      ]
+    }
+  },
+  "T34": {
+    "task": "Repair stale graph cache after deploy and preserve old save recovery",
+    "paths": [],
+    "selected": [
+      "eh-cache",
+      "eh-persistence"
+    ],
+    "scores": {
+      "eh-cache": 8,
+      "eh-persistence": 6
+    },
+    "evidence": {
+      "eh-persistence": [
+        "+3 cue \"old save\"",
+        "+2 cue \"save recovery\"",
+        "+1 cue \"save\""
+      ],
+      "eh-cache": [
+        "+3 cue \"stale graph\"",
+        "+2 cue \"cache\"",
+        "+2 cue \"deploy\"",
+        "+1 cue \"stale\""
+      ]
+    }
+  },
+  "T35": {
+    "task": "Show why accepting the key dominates every other strategy and rebalance rewards",
+    "paths": [],
+    "selected": [
+      "eh-psyche",
+      "eh-game-theory"
+    ],
+    "scores": {
+      "eh-psyche": 7,
+      "eh-game-theory": 5
+    },
+    "evidence": {
+      "eh-psyche": [
+        "+2 cue \"rewards\"",
+        "+2 cue \"reward\"",
+        "+2 cue \"rebalance\"",
+        "+1 cue \"key\""
+      ],
+      "eh-game-theory": [
+        "+3 cue \"dominates\"",
+        "+2 cue \"strategy\""
+      ]
+    }
+  },
+  "T36": {
+    "task": "Fix Vietnamese dialogue clipping at 200% zoom",
+    "paths": [],
+    "selected": [
+      "eh-a11y-i18n",
+      "eh-vn-ui"
+    ],
+    "scores": {
+      "eh-a11y-i18n": 7,
+      "eh-vn-ui": 3,
+      "eh-story": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 cue \"dialogue\""
+      ],
+      "eh-vn-ui": [
+        "+3 cue \"clipping\""
+      ],
+      "eh-a11y-i18n": [
+        "+3 cue \"zoom\"",
+        "+3 cue \"200%\"",
+        "+1 cue \"vietnamese\""
+      ]
+    }
+  },
+  "T37": {
+    "task": "Load twice while a voice cue resolves and check item quantities",
+    "paths": [],
+    "selected": [
+      "eh-media",
+      "eh-persistence",
+      "eh-psyche",
+      "eh-runtime"
+    ],
+    "scores": {
+      "eh-media": 7,
+      "eh-psyche": 4,
+      "eh-persistence": 4,
+      "eh-runtime": 1
+    },
+    "evidence": {
+      "eh-psyche": [
+        "+3 cue \"item quantities\"",
+        "+1 cue \"item\""
+      ],
+      "eh-runtime": [
+        "+1 cue \"load\"",
+        "co-selected with eh-psyche: decisions and effects pass through the reducer and command pipeline"
+      ],
+      "eh-media": [
+        "+3 cue \"voice cue\"",
+        "+2 cue \"voice\"",
+        "+2 cue \"cue\""
+      ],
+      "eh-persistence": [
+        "+3 cue \"load twice\"",
+        "+1 cue \"load\""
+      ]
+    }
+  },
+  "T38": {
+    "task": "Add a save-sync API with transaction conflict recovery",
+    "paths": [],
+    "selected": [
+      "eh-backend",
+      "eh-persistence"
+    ],
+    "scores": {
+      "eh-backend": 5,
+      "eh-persistence": 4
+    },
+    "evidence": {
+      "eh-backend": [
+        "+3 cue \"api\"",
+        "+2 cue \"sync\""
+      ],
+      "eh-persistence": [
+        "+3 cue \"transaction\"",
+        "+1 cue \"save\""
+      ]
+    }
+  },
+  "T39": {
+    "task": "Review the difference between bad faith and Christian guilt in the ending",
+    "paths": [],
+    "selected": [
+      "eh-theology",
+      "eh-existential"
+    ],
+    "scores": {
+      "eh-theology": 5,
+      "eh-existential": 3,
+      "eh-psyche": 1
+    },
+    "evidence": {
+      "eh-psyche": [
+        "+1 cue \"faith\""
+      ],
+      "eh-theology": [
+        "+3 cue \"christian\"",
+        "+2 cue \"guilt\""
+      ],
+      "eh-existential": [
+        "+3 cue \"bad faith\""
+      ]
+    }
+  },
+  "T40": {
+    "task": "Đổi tên biến faithColor, không đổi hành vi",
+    "paths": [],
+    "selected": [],
+    "scores": {},
+    "evidence": {}
+  },
+  "T41": {
+    "task": "Profile a blurred Settings panel and verify keyboard focus after closing",
+    "paths": [],
+    "selected": [
+      "eh-a11y-i18n",
+      "eh-vn-ui",
+      "eh-performance"
+    ],
+    "scores": {
+      "eh-a11y-i18n": 6,
+      "eh-vn-ui": 4,
+      "eh-performance": 3,
+      "eh-verification": 1
+    },
+    "evidence": {
+      "eh-vn-ui": [
+        "+2 cue \"settings panel\"",
+        "+1 cue \"panel\"",
+        "+1 cue \"settings\""
+      ],
+      "eh-a11y-i18n": [
+        "+3 cue \"keyboard focus\"",
+        "+2 cue \"focus\"",
+        "+1 cue \"keyboard\""
+      ],
+      "eh-performance": [
+        "+2 cue \"blurred\"",
+        "+1 cue \"profile\""
+      ],
+      "eh-verification": [
+        "+1 cue \"verify\""
+      ]
+    }
+  },
+  "T42": {
+    "task": "Trace a race between Auto and a dialogue choice after tab restore",
+    "paths": [],
+    "selected": [
+      "eh-runtime"
+    ],
+    "scores": {
+      "eh-runtime": 8,
+      "eh-persistence": 2,
+      "eh-story": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 cue \"dialogue\""
+      ],
+      "eh-runtime": [
+        "+3 cue \"race\"",
+        "+2 cue \"auto\"",
+        "+2 cue \"tab restore\"",
+        "+1 cue \"tab\""
+      ],
+      "eh-persistence": [
+        "+2 cue \"restore\""
+      ]
+    }
+  },
+  "T43": {
+    "task": "Verify an accessibility regression with browser traces and screenshots",
+    "paths": [],
+    "selected": [
+      "eh-verification",
+      "eh-a11y-i18n"
+    ],
+    "scores": {
+      "eh-verification": 10,
+      "eh-a11y-i18n": 3,
+      "eh-cache": 1
+    },
+    "evidence": {
+      "eh-a11y-i18n": [
+        "+3 cue \"accessibility\""
+      ],
+      "eh-cache": [
+        "+1 cue \"browser\""
+      ],
+      "eh-verification": [
+        "+3 cue \"regression\"",
+        "+2 cue \"screenshot\"",
+        "+2 cue \"screenshots\"",
+        "+2 cue \"traces\"",
+        "+1 cue \"verify\""
+      ]
+    }
+  },
+  "T44": {
+    "task": "Draft the next chapter without access to the canon ledger",
+    "paths": [],
+    "selected": [
+      "eh-continuity",
+      "eh-story"
+    ],
+    "scores": {
+      "eh-story": 5,
+      "eh-continuity": 5
+    },
+    "evidence": {
+      "eh-story": [
+        "+3 cue \"next chapter\"",
+        "+1 cue \"draft\"",
+        "+1 cue \"chapter\""
+      ],
+      "eh-continuity": [
+        "+3 cue \"canon\"",
+        "+2 cue \"ledger\""
+      ]
+    }
+  },
+  "T45": {
+    "task": "Critique Camus on the absurd in a non-interactive monologue",
+    "paths": [],
+    "selected": [
+      "eh-existential",
+      "eh-story"
+    ],
+    "scores": {
+      "eh-existential": 6,
+      "eh-story": 3
+    },
+    "evidence": {
+      "eh-story": [
+        "+3 cue \"monologue\""
+      ],
+      "eh-existential": [
+        "+3 cue \"absurd\"",
+        "+3 cue \"camus\""
+      ]
+    }
+  }
+}

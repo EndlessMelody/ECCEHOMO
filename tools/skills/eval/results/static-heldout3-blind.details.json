@@ -1,0 +1,1232 @@
+{
+  "Q001": {
+    "task": "cảnh Eliora đứng trước cửa nhà nguyện mà đọc cứ như biên bản, ko có khoảng lặng gì hết. viết lại cho nó có hồn, cô ấy giấu gì đó mà ko nói ra",
+    "paths": [],
+    "selected": [
+      "eh-story"
+    ],
+    "scores": {
+      "eh-story": 6,
+      "eh-theology": 1,
+      "eh-cache": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+3 cue \"khoảng lặng\"",
+        "+1 cue \"viết\"",
+        "+1 cue \"viết lại\"",
+        "+1 cue \"cảnh\""
+      ],
+      "eh-theology": [
+        "+1 cue \"nhà nguyện\""
+      ],
+      "eh-cache": [
+        "+1 cue \"cũ\""
+      ]
+    }
+  },
+  "Q002": {
+    "task": "draft a short scene where the old sacristan keeps dodging the question about the fire, he should lie badly but not obviously",
+    "paths": [],
+    "selected": [],
+    "scores": {
+      "eh-story": 2
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 cue \"draft\"",
+        "+1 cue \"scene\""
+      ]
+    }
+  },
+  "Q003": {
+    "task": "nhan vat nho mot chuyen chua tung xay ra o nhanh nay, nguoi choi bo qua canh o ham ma ma sau do van bi nhac lai",
+    "paths": [],
+    "selected": [
+      "eh-continuity"
+    ],
+    "scores": {
+      "eh-continuity": 3,
+      "eh-theology": 2,
+      "eh-story": 1,
+      "eh-runtime": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 cue \"cảnh\""
+      ],
+      "eh-continuity": [
+        "+2 cue \"ở nhánh\"",
+        "+1 cue \"nhánh\""
+      ],
+      "eh-theology": [
+        "+2 cue \"chúa\""
+      ],
+      "eh-runtime": [
+        "+1 cue \"bỏ qua\""
+      ]
+    }
+  },
+  "Q004": {
+    "task": "after the two paths merge someone says 'you saw what he did' but on one path you literally left before he did anything",
+    "paths": [],
+    "selected": [],
+    "scores": {
+      "eh-continuity": 1
+    },
+    "evidence": {
+      "eh-continuity": [
+        "+1 cue \"merge\""
+      ]
+    }
+  },
+  "Q005": {
+    "task": "đưa chìa khoá cho bà lão rồi mà mở túi đồ vẫn thấy nó nằm đó, còn load lại thì nó biến luôn. xem lại vòng đời của món đồ này",
+    "paths": [],
+    "selected": [
+      "eh-psyche",
+      "eh-persistence",
+      "eh-runtime"
+    ],
+    "scores": {
+      "eh-psyche": 4,
+      "eh-persistence": 3,
+      "eh-runtime": 1
+    },
+    "evidence": {
+      "eh-psyche": [
+        "+3 cue \"túi đồ\"",
+        "+1 cue \"chìa khóa\""
+      ],
+      "eh-runtime": [
+        "+1 cue \"load\"",
+        "co-selected with eh-psyche: decisions and effects pass through the reducer and command pipeline"
+      ],
+      "eh-persistence": [
+        "+2 cue \"load lại\"",
+        "+1 cue \"load\""
+      ]
+    }
+  },
+  "Q006": {
+    "task": "memoria goes up to 13 if you spam the same memory choice, it's supposed to cap. what's the actual range/rules for that stat",
+    "paths": [],
+    "selected": [
+      "eh-psyche",
+      "eh-continuity",
+      "eh-runtime"
+    ],
+    "scores": {
+      "eh-psyche": 3,
+      "eh-performance": 1
+    },
+    "evidence": {
+      "eh-psyche": [
+        "+3 cue \"memoria\""
+      ],
+      "eh-performance": [
+        "+1 cue \"memory\""
+      ],
+      "eh-continuity": [
+        "co-selected with eh-psyche: item or stat changes from a choice alter what later lines may assert"
+      ],
+      "eh-runtime": [
+        "co-selected with eh-psyche: decisions and effects pass through the reducer and command pipeline"
+      ]
+    }
+  },
+  "Q007": {
+    "task": "test player nói lựa chọn 'im lặng' lúc nào cũng thắng, kiểu ko có lý do gì chọn cái khác. có đúng vậy ko, phân tích giùm",
+    "paths": [],
+    "selected": [],
+    "scores": {
+      "eh-verification": 1
+    },
+    "evidence": {
+      "eh-verification": [
+        "+1 cue \"test\""
+      ]
+    }
+  },
+  "Q008": {
+    "task": "if people replay they'll always pick trust in round 2 because they know the payoff. does that kill the tension? what does each kind of player prefer here",
+    "paths": [],
+    "selected": [
+      "eh-game-theory"
+    ],
+    "scores": {
+      "eh-game-theory": 5,
+      "eh-runtime": 1
+    },
+    "evidence": {
+      "eh-game-theory": [
+        "+3 cue \"payoff\"",
+        "+2 cue \"always pick\""
+      ],
+      "eh-runtime": [
+        "+1 cue \"replay\""
+      ]
+    }
+  },
+  "Q009": {
+    "task": "câu 'Này là người' ở màn mở đầu, Philatô nói trong bối cảnh nào, có nên dùng nó như lời buộc tội hay lời thương xót ko",
+    "paths": [],
+    "selected": [
+      "eh-theology"
+    ],
+    "scores": {
+      "eh-theology": 5,
+      "eh-story": 1,
+      "eh-a11y-i18n": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 cue \"cảnh\""
+      ],
+      "eh-theology": [
+        "+3 cue \"philatô\"",
+        "+2 cue \"tội\""
+      ],
+      "eh-a11y-i18n": [
+        "+1 cue \"dấu\""
+      ]
+    }
+  },
+  "Q010": {
+    "task": "is the 'washing of hands' gesture in the confession scene Catholic or Protestant coded? i don't want to mash traditions together by accident",
+    "paths": [],
+    "selected": [
+      "eh-theology"
+    ],
+    "scores": {
+      "eh-theology": 5,
+      "eh-story": 2
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 cue \"scene\"",
+        "+1 cue \"confession\""
+      ],
+      "eh-theology": [
+        "+3 cue \"catholic\"",
+        "+1 cue \"confession\"",
+        "+1 cue \"tradition\""
+      ]
+    }
+  },
+  "Q011": {
+    "task": "eliora bao 'toi chi lam theo loi day' nhung that ra co ay co chon ko? minh muon hieu lap luan dang sau, kieu Sartre goi la gi ay",
+    "paths": [],
+    "selected": [
+      "eh-existential"
+    ],
+    "scores": {
+      "eh-existential": 3,
+      "eh-theology": 2
+    },
+    "evidence": {
+      "eh-theology": [
+        "+2 cue \"tội\""
+      ],
+      "eh-existential": [
+        "+3 cue \"sartre\""
+      ]
+    }
+  },
+  "Q012": {
+    "task": "the brother's leap of faith speech feels like a philosophy lecture. what's the actual Kierkegaard argument and how would it turn into something he does",
+    "paths": [],
+    "selected": [
+      "eh-existential"
+    ],
+    "scores": {
+      "eh-existential": 3,
+      "eh-psyche": 1
+    },
+    "evidence": {
+      "eh-psyche": [
+        "+1 cue \"faith\""
+      ],
+      "eh-existential": [
+        "+3 cue \"kierkegaard\""
+      ]
+    }
+  },
+  "Q013": {
+    "task": "màn hình chính có tới 3 nút đều to như nhau, ko biết bấm cái nào trước. mấy icon dưới góc cũng ko ai biết là gì",
+    "paths": [],
+    "selected": [
+      "eh-vn-ui"
+    ],
+    "scores": {
+      "eh-vn-ui": 7,
+      "eh-theology": 2
+    },
+    "evidence": {
+      "eh-theology": [
+        "+2 cue \"tội\""
+      ],
+      "eh-vn-ui": [
+        "+3 cue \"màn hình chính\"",
+        "+2 cue \"icon\"",
+        "+2 cue \"nút\""
+      ]
+    }
+  },
+  "Q014": {
+    "task": "the nameplate covers half the character portrait on wide screens and the choice list sits on top of the textbox",
+    "paths": [],
+    "selected": [
+      "eh-vn-ui"
+    ],
+    "scores": {
+      "eh-vn-ui": 3
+    },
+    "evidence": {
+      "eh-vn-ui": [
+        "+3 cue \"nameplate\""
+      ]
+    }
+  },
+  "Q015": {
+    "task": "trên iPad chữ bị chồng lên nhau, mà dấu của chữ 'tưởng' lúc chạy chữ hiện ra từng mảnh rồi mới ghép lại",
+    "paths": [],
+    "selected": [
+      "eh-a11y-i18n"
+    ],
+    "scores": {
+      "eh-a11y-i18n": 4
+    },
+    "evidence": {
+      "eh-a11y-i18n": [
+        "+3 cue \"chạy chữ\"",
+        "+1 cue \"dấu\""
+      ]
+    }
+  },
+  "Q016": {
+    "task": "VoiceOver reads the dialogue line twice and when i close the settings dialog focus jumps back to the top of the page",
+    "paths": [],
+    "selected": [
+      "eh-a11y-i18n"
+    ],
+    "scores": {
+      "eh-a11y-i18n": 4,
+      "eh-vn-ui": 2,
+      "eh-story": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 cue \"dialogue\""
+      ],
+      "eh-vn-ui": [
+        "+1 cue \"dialog\"",
+        "+1 cue \"settings\""
+      ],
+      "eh-a11y-i18n": [
+        "+2 cue \"focus\"",
+        "+2 cue \"voiceover\""
+      ]
+    }
+  },
+  "Q017": {
+    "task": "bam skip lien tuc thi no nhay qua luon cai lua chon, ko kip thay gi het",
+    "paths": [],
+    "selected": [
+      "eh-runtime"
+    ],
+    "scores": {
+      "eh-runtime": 3
+    },
+    "evidence": {
+      "eh-runtime": [
+        "+2 cue \"skip\"",
+        "+1 cue \"nhảy\""
+      ]
+    }
+  },
+  "Q018": {
+    "task": "switching tabs and coming back, auto mode fires like 5 lines at once. something's queuing ticks while hidden",
+    "paths": [],
+    "selected": [],
+    "scores": {
+      "eh-runtime": 2
+    },
+    "evidence": {
+      "eh-runtime": [
+        "+2 cue \"auto\""
+      ]
+    }
+  },
+  "Q019": {
+    "task": "load save trong lúc nhạc nền đang fade thì bài cũ cứ chơi tiếp đè lên bài mới",
+    "paths": [],
+    "selected": [
+      "eh-media",
+      "eh-runtime",
+      "eh-persistence"
+    ],
+    "scores": {
+      "eh-media": 3,
+      "eh-persistence": 2,
+      "eh-runtime": 1,
+      "eh-cache": 1
+    },
+    "evidence": {
+      "eh-runtime": [
+        "+1 cue \"load\"",
+        "co-selected with eh-media: a load bumps the epoch that guards media callbacks"
+      ],
+      "eh-media": [
+        "+3 cue \"nhạc nền\""
+      ],
+      "eh-persistence": [
+        "+1 cue \"save\"",
+        "+1 cue \"load\"",
+        "co-selected with eh-media: repeated restore must leave saved state unchanged"
+      ],
+      "eh-cache": [
+        "+1 cue \"cũ\""
+      ]
+    }
+  },
+  "Q020": {
+    "task": "subtitle for the voice line shows up a full second before the audio and stays after it ends",
+    "paths": [],
+    "selected": [
+      "eh-media"
+    ],
+    "scores": {
+      "eh-media": 4
+    },
+    "evidence": {
+      "eh-media": [
+        "+2 cue \"voice\"",
+        "+2 cue \"audio\""
+      ]
+    }
+  },
+  "Q021": {
+    "task": "mình muốn có route POST nhận số lần người chơi hoàn thành game, gửi lại 2 lần thì đừng đếm 2 lần",
+    "paths": [],
+    "selected": [],
+    "scores": {
+      "eh-continuity": 1
+    },
+    "evidence": {
+      "eh-continuity": [
+        "+1 cue \"route\""
+      ]
+    }
+  },
+  "Q022": {
+    "task": "what should /api/v1/health return when sqlite is locked, and what status code for a malformed body",
+    "paths": [],
+    "selected": [
+      "eh-backend",
+      "eh-persistence"
+    ],
+    "scores": {
+      "eh-backend": 6,
+      "eh-persistence": 3
+    },
+    "evidence": {
+      "eh-backend": [
+        "+3 cue \"api\"",
+        "+3 cue \"/api\""
+      ],
+      "eh-persistence": [
+        "+3 cue \"sqlite\""
+      ]
+    }
+  },
+  "Q023": {
+    "task": "the save menu shows yesterday's date for every slot, and the newest one isn't on top anymore",
+    "paths": [],
+    "selected": [
+      "eh-persistence"
+    ],
+    "scores": {
+      "eh-persistence": 3,
+      "eh-vn-ui": 1
+    },
+    "evidence": {
+      "eh-vn-ui": [
+        "+1 cue \"menu\""
+      ],
+      "eh-persistence": [
+        "+2 cue \"slot\"",
+        "+1 cue \"save\""
+      ]
+    }
+  },
+  "Q024": {
+    "task": "mo game o 2 tab, save o tab nay xong tab kia save de len mat luon ban moi",
+    "paths": [],
+    "selected": [],
+    "scores": {
+      "eh-runtime": 1,
+      "eh-persistence": 1
+    },
+    "evidence": {
+      "eh-runtime": [
+        "+1 cue \"tab\""
+      ],
+      "eh-persistence": [
+        "+1 cue \"save\""
+      ]
+    }
+  },
+  "Q025": {
+    "task": "deploy xong mà mấy máy vẫn thấy cốt truyện bản cũ, phải ctrl+F5 mới ra. chắc file graph bị giữ lại đâu đó",
+    "paths": [],
+    "selected": [
+      "eh-cache"
+    ],
+    "scores": {
+      "eh-cache": 6,
+      "eh-a11y-i18n": 1
+    },
+    "evidence": {
+      "eh-a11y-i18n": [
+        "+1 cue \"dấu\""
+      ],
+      "eh-cache": [
+        "+3 cue \"ctrl+f5\"",
+        "+2 cue \"deploy\"",
+        "+1 cue \"cũ\""
+      ]
+    }
+  },
+  "Q026": {
+    "task": "index.html gets served stale after release and it's pointing at chunk hashes that no longer exist, white screen",
+    "paths": [],
+    "selected": [],
+    "scores": {
+      "eh-cache": 1
+    },
+    "evidence": {
+      "eh-cache": [
+        "+1 cue \"stale\""
+      ]
+    }
+  },
+  "Q027": {
+    "task": "laptop quạt kêu ầm ầm chỉ vì để màn hình title đứng yên, fps tụt khi mở bảng cài đặt",
+    "paths": [],
+    "selected": [
+      "eh-performance"
+    ],
+    "scores": {
+      "eh-performance": 3
+    },
+    "evidence": {
+      "eh-performance": [
+        "+3 cue \"fps\""
+      ]
+    }
+  },
+  "Q028": {
+    "task": "the blur behind the glass panels tanks frame time on the iphone, like 40ms frames",
+    "paths": [],
+    "selected": [
+      "eh-performance",
+      "eh-vn-ui"
+    ],
+    "scores": {
+      "eh-performance": 5,
+      "eh-vn-ui": 2
+    },
+    "evidence": {
+      "eh-vn-ui": [
+        "+1 cue \"panel\"",
+        "+1 cue \"glass\"",
+        "co-selected with eh-performance: a visible surface must keep its approved look"
+      ],
+      "eh-performance": [
+        "+3 cue \"frame time\"",
+        "+2 cue \"blur\""
+      ]
+    }
+  },
+  "Q029": {
+    "task": "tôi cần chứng minh là load game ko làm hỏng gì, viết kịch bản kiểm tra + chụp lại bằng chứng từng bước",
+    "paths": [],
+    "selected": [
+      "eh-verification",
+      "eh-persistence",
+      "eh-story"
+    ],
+    "scores": {
+      "eh-verification": 5,
+      "eh-story": 3,
+      "eh-persistence": 3,
+      "eh-theology": 2,
+      "eh-runtime": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+2 cue \"kịch bản\"",
+        "+1 cue \"viết\""
+      ],
+      "eh-theology": [
+        "+2 cue \"tội\""
+      ],
+      "eh-runtime": [
+        "+1 cue \"load\""
+      ],
+      "eh-persistence": [
+        "+2 cue \"load game\"",
+        "+1 cue \"load\""
+      ],
+      "eh-verification": [
+        "+3 cue \"bằng chứng\"",
+        "+1 cue \"chụp\"",
+        "+1 cue \"kiểm tra\""
+      ]
+    }
+  },
+  "Q030": {
+    "task": "the e2e passes but i think it's a false positive, it checks the screenshot for 'no audio' lol. what evidence would actually prove it",
+    "paths": [],
+    "selected": [
+      "eh-verification"
+    ],
+    "scores": {
+      "eh-verification": 8,
+      "eh-media": 2
+    },
+    "evidence": {
+      "eh-media": [
+        "+2 cue \"audio\""
+      ],
+      "eh-verification": [
+        "+3 cue \"e2e\"",
+        "+3 cue \"evidence\"",
+        "+2 cue \"screenshot\""
+      ]
+    }
+  },
+  "Q031": {
+    "task": "xem giup",
+    "paths": [
+      "src/app/readingTiming.ts",
+      "src/app/readingController.ts"
+    ],
+    "selected": [
+      "eh-runtime"
+    ],
+    "scores": {
+      "eh-runtime": 6,
+      "eh-a11y-i18n": 1
+    },
+    "evidence": {
+      "eh-a11y-i18n": [
+        "+1 path src/app/readingTiming.ts ~ src/app/readingTiming.ts"
+      ],
+      "eh-runtime": [
+        "+3 path src/app/readingController.ts ~ src/app/readingController.ts",
+        "+3 path src/app/readingTiming.ts ~ src/app/readingTiming.ts"
+      ]
+    }
+  },
+  "Q032": {
+    "task": "pls check",
+    "paths": [
+      "src/app/mediaEffects.ts",
+      "src/adapters/nullMedia.ts"
+    ],
+    "selected": [
+      "eh-media"
+    ],
+    "scores": {
+      "eh-media": 6
+    },
+    "evidence": {
+      "eh-media": [
+        "+3 path src/app/mediaEffects.ts ~ src/app/mediaEffects.ts",
+        "+3 path src/adapters/nullMedia.ts ~ src/adapters/nullMedia.ts"
+      ]
+    }
+  },
+  "Q033": {
+    "task": "có gì sai ko",
+    "paths": [
+      "src/storage/idb.ts",
+      "src/storage/codec.ts"
+    ],
+    "selected": [
+      "eh-persistence"
+    ],
+    "scores": {
+      "eh-persistence": 3
+    },
+    "evidence": {
+      "eh-persistence": [
+        "+3 path src/storage/idb.ts ~ src/storage/**"
+      ]
+    }
+  },
+  "Q034": {
+    "task": "thoughts?",
+    "paths": [
+      "src/stage/cathedral/shaders.ts",
+      "src/stage/cathedral/quality.ts"
+    ],
+    "selected": [
+      "eh-performance"
+    ],
+    "scores": {
+      "eh-performance": 3,
+      "eh-vn-ui": 1
+    },
+    "evidence": {
+      "eh-vn-ui": [
+        "+1 path src/stage/cathedral/shaders.ts ~ src/stage/cathedral/**"
+      ],
+      "eh-performance": [
+        "+3 path src/stage/cathedral/shaders.ts ~ src/stage/cathedral/**"
+      ]
+    }
+  },
+  "Q035": {
+    "task": "sửa giùm cái này",
+    "paths": [
+      "src/ui/TitleScreen.tsx",
+      "src/ui/titleScreen.module.css"
+    ],
+    "selected": [
+      "eh-vn-ui"
+    ],
+    "scores": {
+      "eh-vn-ui": 3
+    },
+    "evidence": {
+      "eh-vn-ui": [
+        "+3 path src/ui/TitleScreen.tsx ~ src/ui/**"
+      ]
+    }
+  },
+  "Q036": {
+    "task": "flaky again",
+    "paths": [
+      "tests/e2e/save-resilience.spec.ts"
+    ],
+    "selected": [
+      "eh-verification"
+    ],
+    "scores": {
+      "eh-verification": 6
+    },
+    "evidence": {
+      "eh-verification": [
+        "+3 cue \"flaky\"",
+        "+3 path tests/e2e/save-resilience.spec.ts ~ tests/**"
+      ]
+    }
+  },
+  "Q037": {
+    "task": "coi lai file nay",
+    "paths": [
+      "src/content/psyche.ts"
+    ],
+    "selected": [
+      "eh-psyche"
+    ],
+    "scores": {
+      "eh-psyche": 3,
+      "eh-story": 1,
+      "eh-continuity": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 path src/content/psyche.ts ~ src/content/psyche.ts"
+      ],
+      "eh-continuity": [
+        "+1 path src/content/psyche.ts ~ src/content/psyche.ts"
+      ],
+      "eh-psyche": [
+        "+3 path src/content/psyche.ts ~ src/content/psyche.ts"
+      ]
+    }
+  },
+  "Q038": {
+    "task": "Eliora giữ chìa khoá thì lời thoại sau khi nhập nhánh nói cô ấy đã trả rồi; đồng thời chỉ số Ký ức cũng ko giảm như đáng lẽ",
+    "paths": [],
+    "selected": [
+      "eh-psyche",
+      "eh-story"
+    ],
+    "scores": {
+      "eh-psyche": 4,
+      "eh-story": 3,
+      "eh-continuity": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+2 cue \"lời thoại\"",
+        "+1 cue \"thoại\""
+      ],
+      "eh-continuity": [
+        "+1 cue \"nhánh\""
+      ],
+      "eh-psyche": [
+        "+2 cue \"chỉ số\"",
+        "+1 cue \"chìa khóa\"",
+        "+1 cue \"ký ức\""
+      ]
+    }
+  },
+  "Q039": {
+    "task": "the confession choice: is the 'confess' option strictly dominant, and does the scene misuse the idea of absolution while doing it",
+    "paths": [],
+    "selected": [
+      "eh-game-theory"
+    ],
+    "scores": {
+      "eh-game-theory": 3,
+      "eh-story": 2,
+      "eh-theology": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 cue \"scene\"",
+        "+1 cue \"confession\""
+      ],
+      "eh-game-theory": [
+        "+3 cue \"dominant\""
+      ],
+      "eh-theology": [
+        "+1 cue \"confession\""
+      ]
+    }
+  },
+  "Q040": {
+    "task": "viết lại cảnh người anh từ bỏ lời thề, mà mình muốn lý lẽ của anh ấy bám vào Camus chứ ko phải nói suông",
+    "paths": [],
+    "selected": [
+      "eh-existential",
+      "eh-story"
+    ],
+    "scores": {
+      "eh-story": 3,
+      "eh-existential": 3
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 cue \"viết\"",
+        "+1 cue \"viết lại\"",
+        "+1 cue \"cảnh\""
+      ],
+      "eh-existential": [
+        "+3 cue \"camus\""
+      ]
+    }
+  },
+  "Q041": {
+    "task": "load save giữa lúc video đang chạy thì thoại cũ phát lại, mà bước nhảy node cũng bị trễ 1 nhịp",
+    "paths": [],
+    "selected": [
+      "eh-media",
+      "eh-story",
+      "eh-runtime",
+      "eh-persistence"
+    ],
+    "scores": {
+      "eh-media": 4,
+      "eh-story": 3,
+      "eh-runtime": 2,
+      "eh-persistence": 2,
+      "eh-cache": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+2 cue \"nhịp\"",
+        "+1 cue \"thoại\""
+      ],
+      "eh-runtime": [
+        "+1 cue \"nhảy\"",
+        "+1 cue \"load\"",
+        "co-selected with eh-media: a load bumps the epoch that guards media callbacks"
+      ],
+      "eh-media": [
+        "+3 cue \"video\"",
+        "+1 cue \"phát lại\""
+      ],
+      "eh-persistence": [
+        "+1 cue \"save\"",
+        "+1 cue \"load\"",
+        "co-selected with eh-media: repeated restore must leave saved state unchanged"
+      ],
+      "eh-cache": [
+        "+1 cue \"cũ\""
+      ]
+    }
+  },
+  "Q042": {
+    "task": "after a new deploy, old saves restore against the new graph and land on a node that doesn't exist. cache or save validation? probably both",
+    "paths": [],
+    "selected": [
+      "eh-persistence",
+      "eh-cache"
+    ],
+    "scores": {
+      "eh-persistence": 11,
+      "eh-cache": 4
+    },
+    "evidence": {
+      "eh-persistence": [
+        "+3 cue \"old save\"",
+        "+3 cue \"old saves\"",
+        "+2 cue \"restore\"",
+        "+2 cue \"saves\"",
+        "+1 cue \"save\""
+      ],
+      "eh-cache": [
+        "+2 cue \"cache\"",
+        "+2 cue \"deploy\""
+      ]
+    }
+  },
+  "Q043": {
+    "task": "settings panel mở ra là fps rớt mà nút đóng cũng ko focus được bằng bàn phím",
+    "paths": [],
+    "selected": [
+      "eh-vn-ui",
+      "eh-a11y-i18n",
+      "eh-performance"
+    ],
+    "scores": {
+      "eh-vn-ui": 6,
+      "eh-a11y-i18n": 3,
+      "eh-performance": 3
+    },
+    "evidence": {
+      "eh-vn-ui": [
+        "+2 cue \"nút\"",
+        "+2 cue \"settings panel\"",
+        "+1 cue \"panel\"",
+        "+1 cue \"settings\""
+      ],
+      "eh-a11y-i18n": [
+        "+2 cue \"focus\"",
+        "+1 cue \"bàn phím\""
+      ],
+      "eh-performance": [
+        "+3 cue \"fps\""
+      ]
+    }
+  },
+  "Q044": {
+    "task": "make a regression matrix for the quicksave flow: two tabs, quota full, restore twice, and record evidence for each",
+    "paths": [],
+    "selected": [
+      "eh-persistence",
+      "eh-verification"
+    ],
+    "scores": {
+      "eh-persistence": 11,
+      "eh-verification": 6
+    },
+    "evidence": {
+      "eh-persistence": [
+        "+3 cue \"quota\"",
+        "+3 cue \"two tabs\"",
+        "+3 cue \"restore twice\"",
+        "+2 cue \"restore\""
+      ],
+      "eh-verification": [
+        "+3 cue \"regression\"",
+        "+3 cue \"evidence\""
+      ]
+    }
+  },
+  "Q045": {
+    "task": "nut Tiep tuc hien ca khi chua co save nao, bam vao thi treo; man hinh doc chu tren dien thoai thi chu bi cat mat dau",
+    "paths": [],
+    "selected": [
+      "eh-vn-ui"
+    ],
+    "scores": {
+      "eh-vn-ui": 5,
+      "eh-theology": 2,
+      "eh-story": 1,
+      "eh-a11y-i18n": 1,
+      "eh-persistence": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 cue \"thoại\""
+      ],
+      "eh-theology": [
+        "+2 cue \"chúa\""
+      ],
+      "eh-vn-ui": [
+        "+3 cue \"bị cắt\"",
+        "+2 cue \"nút\""
+      ],
+      "eh-a11y-i18n": [
+        "+1 cue \"dấu\""
+      ],
+      "eh-persistence": [
+        "+1 cue \"save\""
+      ]
+    }
+  },
+  "Q046": {
+    "task": "the stained-glass window shader in the chapel flickers on intel gpus",
+    "paths": [],
+    "selected": [
+      "eh-performance",
+      "eh-theology",
+      "eh-vn-ui"
+    ],
+    "scores": {
+      "eh-performance": 5,
+      "eh-theology": 3,
+      "eh-vn-ui": 1
+    },
+    "evidence": {
+      "eh-theology": [
+        "+1 cue \"stained glass\"",
+        "+1 cue \"stained-glass\"",
+        "+1 cue \"chapel\""
+      ],
+      "eh-vn-ui": [
+        "+1 cue \"glass\"",
+        "co-selected with eh-performance: a visible surface must keep its approved look"
+      ],
+      "eh-performance": [
+        "+3 cue \"gpus\"",
+        "+2 cue \"shader\""
+      ]
+    }
+  },
+  "Q047": {
+    "task": "cái 'key' trong localStorage để nhớ âm lượng bị trùng tên với cái khác, đổi tên giùm",
+    "paths": [],
+    "selected": [],
+    "scores": {
+      "eh-psyche": 1
+    },
+    "evidence": {
+      "eh-psyche": [
+        "+1 cue \"key\""
+      ]
+    }
+  },
+  "Q048": {
+    "task": "Chữ 'Đức tin' trên thanh trạng thái bị lệch dòng với số bên cạnh",
+    "paths": [],
+    "selected": [],
+    "scores": {
+      "eh-story": 1,
+      "eh-psyche": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 cue \"cảnh\""
+      ],
+      "eh-psyche": [
+        "+1 cue \"đức tin\""
+      ]
+    }
+  },
+  "Q049": {
+    "task": "memory leak: the cathedral geometry isn't disposed when going back to title, heap keeps growing",
+    "paths": [],
+    "selected": [
+      "eh-performance"
+    ],
+    "scores": {
+      "eh-performance": 7
+    },
+    "evidence": {
+      "eh-performance": [
+        "+3 cue \"memory leak\"",
+        "+3 cue \"dispose\"",
+        "+1 cue \"memory\""
+      ]
+    }
+  },
+  "Q050": {
+    "task": "branch feat này lỡ lệch với main, rebase sao cho sạch",
+    "paths": [],
+    "selected": [],
+    "scores": {},
+    "evidence": {}
+  },
+  "Q051": {
+    "task": "cache the faith icon svg so it's not refetched on every panel open",
+    "paths": [],
+    "selected": [
+      "eh-vn-ui"
+    ],
+    "scores": {
+      "eh-vn-ui": 3,
+      "eh-cache": 2,
+      "eh-psyche": 1
+    },
+    "evidence": {
+      "eh-psyche": [
+        "+1 cue \"faith\""
+      ],
+      "eh-vn-ui": [
+        "+2 cue \"icon\"",
+        "+1 cue \"panel\""
+      ],
+      "eh-cache": [
+        "+2 cue \"cache\""
+      ]
+    }
+  },
+  "Q052": {
+    "task": "the 'Resurrection' achievement toast animation stutters when it slides in",
+    "paths": [],
+    "selected": [
+      "eh-performance"
+    ],
+    "scores": {
+      "eh-performance": 6,
+      "eh-vn-ui": 2
+    },
+    "evidence": {
+      "eh-vn-ui": [
+        "+2 cue \"toast\""
+      ],
+      "eh-performance": [
+        "+3 cue \"stutter\"",
+        "+3 cue \"stutters\""
+      ]
+    }
+  },
+  "Q053": {
+    "task": "tro choi nay co nen dung chien luoc gi de len Kickstarter ko, tam bao nhieu tien",
+    "paths": [],
+    "selected": [],
+    "scores": {
+      "eh-game-theory": 2
+    },
+    "evidence": {
+      "eh-game-theory": [
+        "+2 cue \"chiến lược\""
+      ]
+    }
+  },
+  "Q054": {
+    "task": "What's a good stretching routine for lower back pain after sitting all day?",
+    "paths": [],
+    "selected": [],
+    "scores": {},
+    "evidence": {}
+  },
+  "Q055": {
+    "task": "dịch giúp đoạn email xin nghỉ phép này sang tiếng Anh cho lịch sự",
+    "paths": [],
+    "selected": [],
+    "scores": {},
+    "evidence": {}
+  },
+  "Q056": {
+    "task": "how do i undo the last commit but keep the changes, git noob here",
+    "paths": [],
+    "selected": [],
+    "scores": {},
+    "evidence": {}
+  },
+  "Q057": {
+    "task": "thoi tiet Da Lat thang 1 co lanh lam ko, can mang ao gi",
+    "paths": [],
+    "selected": [],
+    "scores": {},
+    "evidence": {}
+  },
+  "Q058": {
+    "task": "write a python one-liner that sums the second column of a tsv",
+    "paths": [],
+    "selected": [],
+    "scores": {
+      "eh-story": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 cue \"write\""
+      ]
+    }
+  },
+  "Q059": {
+    "task": "gợi ý quà sinh nhật cho bố tầm 1 triệu",
+    "paths": [],
+    "selected": [],
+    "scores": {},
+    "evidence": {}
+  },
+  "Q060": {
+    "task": "xem lại cái này",
+    "paths": [
+      "src/ui/ReadingHud.tsx",
+      "src/app/readingController.ts"
+    ],
+    "selected": [
+      "eh-runtime",
+      "eh-vn-ui"
+    ],
+    "scores": {
+      "eh-vn-ui": 3,
+      "eh-runtime": 3
+    },
+    "evidence": {
+      "eh-vn-ui": [
+        "+3 path src/ui/ReadingHud.tsx ~ src/ui/**"
+      ],
+      "eh-runtime": [
+        "+3 path src/app/readingController.ts ~ src/app/readingController.ts"
+      ]
+    }
+  },
+  "Q061": {
+    "task": "something about the choices feels wrong, not sure if the writing or the logic",
+    "paths": [],
+    "selected": [],
+    "scores": {
+      "eh-story": 1
+    },
+    "evidence": {
+      "eh-story": [
+        "+1 cue \"write\""
+      ]
+    }
+  },
+  "Q062": {
+    "task": "ở nhánh cứu đứa bé, đoạn cuối người gác cổng cảm ơn Eliora vì đã bỏ đi",
+    "paths": [],
+    "selected": [
+      "eh-continuity"
+    ],
+    "scores": {
+      "eh-continuity": 3
+    },
+    "evidence": {
+      "eh-continuity": [
+        "+2 cue \"ở nhánh\"",
+        "+1 cue \"nhánh\""
+      ]
+    }
+  },
+  "Q063": {
+    "task": "save xong thoát ra vào lại thì mất 2 lựa chọn cuối trong lịch sử, slot vẫn còn",
+    "paths": [],
+    "selected": [
+      "eh-persistence"
+    ],
+    "scores": {
+      "eh-persistence": 3
+    },
+    "evidence": {
+      "eh-persistence": [
+        "+2 cue \"slot\"",
+        "+1 cue \"save\""
+      ]
+    }
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "model": "brass-key q0-q1",
+  "label": "PROTOTYPE",
+  "note": "Outcomes observed by running derivePsyche (src/app/psyche.ts) on src/content/psyche.ts for all four plans; reproducible with node .claude/skills/eh-psyche/scripts/audit-psyche.mjs (same 4 combos). statSum is a replay-optimizer heuristic, not a claim that stats share a unit. keyLeftOnAltar and keyHeld are item-state attributes. No base profile treats Fides or Voluntas as a payoff (R03 review F2/F3); those are variants.",
+  "attributes": [
+    "fides",
+    "voluntas",
+    "memoria",
+    "statSum",
+    "keyHeld",
+    "keyLeftOnAltar",
+    "chapel"
+  ],
+  "plans": [
+    {
+      "id": "aa",
+      "path": [
+        [
+          "q0",
+          "a"
+        ],
+        [
+          "q1",
+          "a"
+        ]
+      ],
+      "outcome": {
+        "fides": 5,
+        "voluntas": 5,
+        "memoria": 5,
+        "statSum": 15,
+        "keyHeld": 0,
+        "keyLeftOnAltar": 0,
+        "chapel": 1
+      }
+    },
+    {
+      "id": "ab",
+      "path": [
+        [
+          "q0",
+          "a"
+        ],
+        [
+          "q1",
+          "b"
+        ]
+      ],
+      "outcome": {
+        "fides": 6,
+        "voluntas": 5,
+        "memoria": 3,
+        "statSum": 14,
+        "keyHeld": 1,
+        "keyLeftOnAltar": 0,
+        "chapel": 0
+      }
+    },
+    {
+      "id": "ba",
+      "path": [
+        [
+          "q0",
+          "b"
+        ],
+        [
+          "q1",
+          "a"
+        ]
+      ],
+      "outcome": {
+        "fides": 6,
+        "voluntas": 5,
+        "memoria": 3,
+        "statSum": 14,
+        "keyHeld": 0,
+        "keyLeftOnAltar": 1,
+        "chapel": 0
+      }
+    },
+    {
+      "id": "bb",
+      "path": [
+        [
+          "q0",
+          "b"
+        ],
+        [
+          "q1",
+          "b"
+        ]
+      ],
+      "outcome": {
+        "fides": 7,
+        "voluntas": 4,
+        "memoria": 3,
+        "statSum": 14,
+        "keyHeld": 0,
+        "keyLeftOnAltar": 1,
+        "chapel": 0
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "id": "loyal",
+      "lex": [
+        {
+          "attr": "keyLeftOnAltar",
+          "dir": "max"
+        }
+      ]
+    },
+    {
+      "id": "truth-seeker",
+      "lex": [
+        {
+          "attr": "chapel",
+          "dir": "max"
+        },
+        {
+          "attr": "memoria",
+          "dir": "max"
+        }
+      ]
+    },
+    {
+      "id": "replay-optimizer",
+      "lex": [
+        {
+          "attr": "statSum",
+          "dir": "max"
+        },
+        {
+          "attr": "keyHeld",
+          "dir": "max"
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "id": "loyal-reads-fides-as-reward",
+      "profiles": [
+        {
+          "id": "loyal",
+          "lex": [
+            {
+              "attr": "keyLeftOnAltar",
+              "dir": "max"
+            },
+            {
+              "attr": "fides",
+              "dir": "max"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "add-self-reliant-player",
+      "profiles": [
+        {
+          "id": "self-reliant",
+          "lex": [
+            {
+              "attr": "voluntas",
+              "dir": "max"
+            },
+            {
+              "attr": "keyHeld",
+              "dir": "max"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "both-stat-readers",
+      "profiles": [
+        {
+          "id": "loyal",
+          "lex": [
+            {
+              "attr": "keyLeftOnAltar",
+              "dir": "max"
+            },
+            {
+              "attr": "fides",
+              "dir": "max"
+            }
+          ]
+        },
+        {
+          "id": "self-reliant",
+          "lex": [
+            {
+              "attr": "voluntas",
+              "dir": "max"
+            },
+            {
+              "attr": "keyHeld",
+              "dir": "max"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "optimizer-is-completionist",
+      "profiles": [
+        {
+          "id": "replay-optimizer",
+          "lex": [
+            {
+              "attr": "chapel",
+              "dir": "max"
+            },
+            {
+              "attr": "statSum",
+              "dir": "max"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+requestId,requester,cueId,assetId,channel,runId,epoch,seq,nodeId,startedMs,settledMs,cancelledMs,appliedMs,outcome,bytes
+e1,epoch,,,,<runId>,1,0,<line node id>,0,,,,epoch,0
+r1,enter,background,,stage,<runId>,1,0,<line node id>,0,0,,,null,0

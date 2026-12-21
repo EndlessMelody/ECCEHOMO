@@ -1,0 +1,286 @@
+[
+  {
+    "id": "R14-S01",
+    "title": "Scaling performance",
+    "author": "pmndrs",
+    "work": "React Three Fiber docs",
+    "edition": "unversioned web page (repo uses 9.8.2)",
+    "url": "https://r3f.docs.pmnd.rs/advanced/scaling-performance",
+    "locator": "On-demand rendering; Triggering manual frames; Instancing; Performance monitoring; Movement regression",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "frameloop demand renders only on change",
+      "invalidate requests a frame",
+      "each mesh is a draw call; instancing batches repeats",
+      "PerformanceMonitor bounds, flipflops, onFallback",
+      "regress() needs the app to read performance.current"
+    ],
+    "limitations": "Not pinned to 9.8.2; invalidate(frames) argument undocumented",
+    "reviewTrigger": "r3f upgrade",
+    "skills": [
+      "eh-performance"
+    ]
+  },
+  {
+    "id": "R14-S02",
+    "title": "WebGLRenderer",
+    "author": "three.js authors",
+    "work": "three.js docs",
+    "edition": "unversioned page; cross-checked with node_modules three 0.187.0 WebGLInfo.js",
+    "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+    "locator": "info; dispose(); forceContextLoss(); compile(); compileAsync()",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "info.render.calls/triangles/frame, info.memory.geometries/textures, info.programs",
+      "info.autoReset resets per render call",
+      "compileAsync uses KHR_parallel_shader_compile",
+      "forceContextLoss requires WEBGL_lose_context"
+    ],
+    "limitations": "Page shows no release number",
+    "reviewTrigger": "three upgrade",
+    "skills": [
+      "eh-performance"
+    ]
+  },
+  {
+    "id": "R14-S03",
+    "title": "How to dispose of Objects",
+    "author": "three.js authors",
+    "work": "three.js manual",
+    "edition": "current web page",
+    "url": "https://threejs.org/manual/pages/how-to-dispose-of-objects.html",
+    "locator": "Geometries; Materials; Textures; Render Targets; FAQ",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "removing from scene frees nothing",
+      "dispose geometry, material, texture, render target explicitly",
+      "info.memory may stay non-zero after cleanup without a leak"
+    ],
+    "limitations": "Not a leak detector; URLs /manual/en/how-to-dispose-of-objects(.html) and #en/ hash returned 404 or empty",
+    "reviewTrigger": "three upgrade",
+    "skills": [
+      "eh-performance"
+    ]
+  },
+  {
+    "id": "R14-S04",
+    "title": "Interaction to Next Paint (INP)",
+    "author": "Jeremy Wagner; Barry Pollard",
+    "work": "web.dev",
+    "edition": "updated 2025-09-02",
+    "url": "https://web.dev/articles/inp",
+    "locator": "definition; thresholds; what is in an interaction",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "INP = input delay + processing + presentation delay",
+      "good <= 200 ms at p75",
+      "hover and scroll not counted",
+      "not a frame-rate metric"
+    ],
+    "limitations": "Field metric; no WebGL guidance",
+    "reviewTrigger": "web.dev revision",
+    "skills": [
+      "eh-performance"
+    ]
+  },
+  {
+    "id": "R14-S05",
+    "title": "Web Vitals",
+    "author": "Philip Walton",
+    "work": "web.dev",
+    "edition": "updated 2024-10-31",
+    "url": "https://web.dev/articles/vitals",
+    "locator": "Core Web Vitals; lab vs field",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "LCP/INP/CLS at p75",
+      "INP cannot be measured in the lab; TBT is a lab proxy"
+    ],
+    "limitations": "Says nothing about canvas cost",
+    "reviewTrigger": "metric set change",
+    "skills": [
+      "eh-performance"
+    ]
+  },
+  {
+    "id": "R14-S06",
+    "title": "Performance features reference",
+    "author": "Chrome for Developers",
+    "work": "Chrome DevTools docs",
+    "edition": "current web page, no date shown",
+    "url": "https://developer.chrome.com/docs/devtools/performance/reference",
+    "locator": "Frames; GPU; Main; long tasks; CPU throttling; Interactions; Screenshots; Memory",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "frame states idle/on time/partially presented/dropped",
+      "GPU track",
+      "long tasks over 50 ms flagged",
+      "CPU throttling is not true device simulation",
+      "Interactions track shows input delay, processing, presentation"
+    ],
+    "limitations": "Chrome only; UI changes across versions",
+    "reviewTrigger": "Chrome major",
+    "skills": [
+      "eh-performance"
+    ]
+  },
+  {
+    "id": "R14-S07",
+    "title": "backdrop-filter",
+    "author": "MDN contributors",
+    "work": "MDN Web Docs",
+    "edition": "modified 2026-11-10",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter",
+    "locator": "Description; backdrop root; Baseline",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "filters everything behind the element up to the backdrop root",
+      "Baseline 2024"
+    ],
+    "limitations": "No performance section: blur cost must be measured",
+    "reviewTrigger": "MDN revision",
+    "skills": [
+      "eh-performance"
+    ]
+  },
+  {
+    "id": "R14-S08",
+    "title": "Trace viewer",
+    "author": "Microsoft",
+    "work": "Playwright docs",
+    "edition": "current (repo uses 1.66.0)",
+    "url": "https://playwright.dev/docs/trace-viewer",
+    "locator": "Actions; Screenshots; Snapshots; Network; Console; Metadata",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "trace records actions, DOM snapshots, filmstrip, network, console, metadata"
+    ],
+    "limitations": "No GPU, frame timing or CPU profile data",
+    "reviewTrigger": "Playwright upgrade",
+    "skills": [
+      "eh-performance"
+    ]
+  },
+  {
+    "id": "R14-S09",
+    "title": "WEBGL_lose_context",
+    "author": "Khronos WebGL WG",
+    "work": "WebGL extension registry",
+    "edition": "current",
+    "url": "https://registry.khronos.org/webgl/extensions/WEBGL_lose_context/",
+    "locator": "loseContext()",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "loseContext runs the context-lost steps of the WebGL spec"
+    ],
+    "limitations": "Event timing defined in core spec",
+    "reviewTrigger": "spec revision",
+    "skills": [
+      "eh-performance"
+    ]
+  },
+  {
+    "id": "R14-S10",
+    "title": "WebGL 1.0 Specification",
+    "author": "Khronos WebGL WG",
+    "work": "WebGL specification",
+    "edition": "latest editor version",
+    "url": "https://registry.khronos.org/webgl/specs/latest/1.0/",
+    "locator": "The Context Lost Event",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "webglcontextlost is fired from a queued task (asynchronous)",
+      "without preventDefault no restore follows"
+    ],
+    "limitations": "Read through a summarising fetch in two parts; section number unconfirmed",
+    "reviewTrigger": "spec revision",
+    "skills": [
+      "eh-performance"
+    ]
+  },
+  {
+    "id": "R14-S11",
+    "title": "WEBGL_lose_context.loseContext()",
+    "author": "MDN contributors",
+    "work": "MDN Web Docs",
+    "edition": "current",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/WEBGL_lose_context/loseContext",
+    "locator": "Example",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "a canvas listener receives webglcontextlost after loseContext()"
+    ],
+    "limitations": "Timing not stated",
+    "reviewTrigger": "MDN revision",
+    "skills": [
+      "eh-performance"
+    ]
+  },
+  {
+    "id": "R14-S12",
+    "title": "Chrome DevTools Protocol types bundled with Playwright",
+    "author": "Microsoft / Chromium",
+    "work": "playwright-core types/protocol.d.ts",
+    "edition": "playwright-core 1.66.0 (local node_modules)",
+    "url": "node_modules/playwright-core/types/protocol.d.ts",
+    "locator": "DOMDebugger.getEventListeners (~l.6105); Performance.getMetricsReturnValue (~l.16878)",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "DOMDebugger.getEventListeners by objectId exists",
+      "Performance.getMetrics returns name/value metrics"
+    ],
+    "limitations": "Metric names not enumerated; local artefact",
+    "reviewTrigger": "Playwright upgrade",
+    "skills": [
+      "eh-performance"
+    ]
+  },
+  {
+    "id": "R14-S13",
+    "title": "Performance domain",
+    "author": "Chromium",
+    "work": "Chrome DevTools Protocol viewer",
+    "edition": "tip-of-tree",
+    "url": "https://chromedevtools.github.io/devtools-protocol/tot/Performance/",
+    "locator": "-",
+    "accessed": "2026-12-18",
+    "status": "failed",
+    "claims": [],
+    "limitations": "SPA redirect returned no content; replaced by R14-S12",
+    "reviewTrigger": "retry later",
+    "skills": [
+      "eh-performance"
+    ]
+  },
+  {
+    "id": "R14-S14",
+    "title": "@react-three/fiber dist build: disposeRenderer, unmountComponentAtNode",
+    "author": "pmndrs",
+    "work": "@react-three/fiber package source",
+    "edition": "9.8.2 (local node_modules)",
+    "url": "node_modules/@react-three/fiber/dist/events-0dab3c53.cjs.dev.js",
+    "locator": "~l.1125-1160; ~l.17455-17500",
+    "accessed": "2026-12-18",
+    "status": "checked",
+    "claims": [
+      "on unmount r3f disposes the scene, calls gl.dispose() then gl.forceContextLoss()"
+    ],
+    "limitations": "Build artefact; line numbers change per release",
+    "reviewTrigger": "r3f upgrade",
+    "skills": [
+      "eh-performance"
+    ]
+  }
+]

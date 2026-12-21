@@ -1,0 +1,150 @@
+{
+  "T01": [
+    "eh-story"
+  ],
+  "T02": [
+    "eh-a11y-i18n"
+  ],
+  "T03": [
+    "eh-continuity"
+  ],
+  "T04": [
+    "eh-persistence"
+  ],
+  "T05": [
+    "eh-psyche"
+  ],
+  "T06": [
+    "eh-theology"
+  ],
+  "T07": [
+    "eh-game-theory"
+  ],
+  "T08": [
+    "eh-vn-ui"
+  ],
+  "T09": [
+    "eh-theology"
+  ],
+  "T10": [],
+  "T11": [
+    "eh-existential"
+  ],
+  "T12": [],
+  "T13": [
+    "eh-vn-ui"
+  ],
+  "T14": [
+    "eh-persistence"
+  ],
+  "T15": [
+    "eh-a11y-i18n"
+  ],
+  "T16": [
+    "eh-story"
+  ],
+  "T17": [
+    "eh-runtime"
+  ],
+  "T18": [
+    "eh-story"
+  ],
+  "T19": [
+    "eh-media",
+    "eh-runtime"
+  ],
+  "T20": [
+    "eh-persistence"
+  ],
+  "T21": [
+    "eh-backend",
+    "eh-persistence"
+  ],
+  "T22": [
+    "eh-vn-ui"
+  ],
+  "T23": [
+    "eh-persistence"
+  ],
+  "T24": [
+    "eh-cache"
+  ],
+  "T25": [
+    "eh-cache"
+  ],
+  "T26": [
+    "eh-persistence"
+  ],
+  "T27": [
+    "eh-vn-ui",
+    "eh-performance"
+  ],
+  "T28": [
+    "eh-theology"
+  ],
+  "T29": [
+    "eh-verification",
+    "eh-persistence"
+  ],
+  "T30": [],
+  "T31": [
+    "eh-vn-ui"
+  ],
+  "T32": [
+    "eh-story",
+    "eh-theology",
+    "eh-continuity",
+    "eh-existential"
+  ],
+  "T33": [
+    "eh-performance",
+    "eh-vn-ui"
+  ],
+  "T34": [
+    "eh-cache",
+    "eh-persistence"
+  ],
+  "T35": [
+    "eh-psyche",
+    "eh-game-theory"
+  ],
+  "T36": [
+    "eh-a11y-i18n",
+    "eh-vn-ui"
+  ],
+  "T37": [
+    "eh-media",
+    "eh-persistence",
+    "eh-psyche",
+    "eh-runtime"
+  ],
+  "T38": [
+    "eh-backend",
+    "eh-persistence"
+  ],
+  "T39": [
+    "eh-theology",
+    "eh-existential"
+  ],
+  "T40": [],
+  "T41": [
+    "eh-a11y-i18n",
+    "eh-vn-ui",
+    "eh-performance"
+  ],
+  "T42": [
+    "eh-runtime"
+  ],
+  "T43": [
+    "eh-verification",
+    "eh-a11y-i18n"
+  ],
+  "T44": [
+    "eh-continuity",
+    "eh-story"
+  ],
+  "T45": [
+    "eh-existential",
+    "eh-story"
+  ]
+}

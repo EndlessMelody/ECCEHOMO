@@ -1,0 +1,177 @@
+{
+  "Q001": [
+    "eh-story"
+  ],
+  "Q002": [],
+  "Q003": [
+    "eh-continuity"
+  ],
+  "Q004": [],
+  "Q005": [
+    "eh-psyche",
+    "eh-persistence",
+    "eh-runtime"
+  ],
+  "Q006": [
+    "eh-psyche",
+    "eh-continuity",
+    "eh-runtime"
+  ],
+  "Q007": [],
+  "Q008": [
+    "eh-game-theory"
+  ],
+  "Q009": [
+    "eh-theology"
+  ],
+  "Q010": [
+    "eh-theology"
+  ],
+  "Q011": [
+    "eh-existential"
+  ],
+  "Q012": [
+    "eh-existential"
+  ],
+  "Q013": [
+    "eh-vn-ui"
+  ],
+  "Q014": [
+    "eh-vn-ui"
+  ],
+  "Q015": [
+    "eh-a11y-i18n"
+  ],
+  "Q016": [
+    "eh-a11y-i18n"
+  ],
+  "Q017": [
+    "eh-runtime"
+  ],
+  "Q018": [],
+  "Q019": [
+    "eh-media",
+    "eh-runtime",
+    "eh-persistence"
+  ],
+  "Q020": [
+    "eh-media"
+  ],
+  "Q021": [],
+  "Q022": [
+    "eh-backend",
+    "eh-persistence"
+  ],
+  "Q023": [
+    "eh-persistence"
+  ],
+  "Q024": [],
+  "Q025": [
+    "eh-cache"
+  ],
+  "Q026": [],
+  "Q027": [
+    "eh-performance"
+  ],
+  "Q028": [
+    "eh-performance",
+    "eh-vn-ui"
+  ],
+  "Q029": [
+    "eh-verification",
+    "eh-persistence",
+    "eh-story"
+  ],
+  "Q030": [
+    "eh-verification"
+  ],
+  "Q031": [
+    "eh-runtime"
+  ],
+  "Q032": [
+    "eh-media"
+  ],
+  "Q033": [
+    "eh-persistence"
+  ],
+  "Q034": [
+    "eh-performance"
+  ],
+  "Q035": [
+    "eh-vn-ui"
+  ],
+  "Q036": [
+    "eh-verification"
+  ],
+  "Q037": [
+    "eh-psyche"
+  ],
+  "Q038": [
+    "eh-psyche",
+    "eh-story"
+  ],
+  "Q039": [
+    "eh-game-theory"
+  ],
+  "Q040": [
+    "eh-existential",
+    "eh-story"
+  ],
+  "Q041": [
+    "eh-media",
+    "eh-story",
+    "eh-runtime",
+    "eh-persistence"
+  ],
+  "Q042": [
+    "eh-persistence",
+    "eh-cache"
+  ],
+  "Q043": [
+    "eh-vn-ui",
+    "eh-a11y-i18n",
+    "eh-performance"
+  ],
+  "Q044": [
+    "eh-persistence",
+    "eh-verification"
+  ],
+  "Q045": [
+    "eh-vn-ui"
+  ],
+  "Q046": [
+    "eh-performance",
+    "eh-theology",
+    "eh-vn-ui"
+  ],
+  "Q047": [],
+  "Q048": [],
+  "Q049": [
+    "eh-performance"
+  ],
+  "Q050": [],
+  "Q051": [
+    "eh-vn-ui"
+  ],
+  "Q052": [
+    "eh-performance"
+  ],
+  "Q053": [],
+  "Q054": [],
+  "Q055": [],
+  "Q056": [],
+  "Q057": [],
+  "Q058": [],
+  "Q059": [],
+  "Q060": [
+    "eh-runtime",
+    "eh-vn-ui"
+  ],
+  "Q061": [],
+  "Q062": [
+    "eh-continuity"
+  ],
+  "Q063": [
+    "eh-persistence"
+  ]
+}

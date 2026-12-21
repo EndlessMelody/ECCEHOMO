@@ -1,0 +1,1264 @@
+{
+  "$comment": "Canonical static routing rules for eh-* skills. Read by tools/skills/route.mjs. This is NOT a Claude Code hook and does not make native activation happen; it is an auditable fallback (see docs/skills/decisions.md D-S05). Cues are matched on NFC text with Vietnamese diacritics removed, outside code identifiers. A cue counts once. A skill is selected when its score reaches the threshold. Weak cues are false friends and cannot select a skill alone. Paths are relative to the repository root.",
+  "version": 1,
+  "threshold": 3,
+  "weights": {
+    "strong": 3,
+    "medium": 2,
+    "weak": 1
+  },
+  "pathWeights": {
+    "primary": 3,
+    "support": 1
+  },
+  "skills": [
+    {
+      "id": "eh-story",
+      "family": "narrative",
+      "artifact": "story bible, scene brief, beat sheet, voice samples",
+      "cues": {
+        "strong": [
+          "viết cảnh",
+          "write a scene",
+          "write the scene",
+          "beat sheet",
+          "subtext",
+          "ẩn ý",
+          "dialogue voice",
+          "character voice",
+          "giọng nhân vật",
+          "next chapter",
+          "chương tiếp",
+          "viết lời",
+          "viết thoại",
+          "viết lại thoại",
+          "monologue",
+          "độc thoại",
+          "scene brief",
+          "story bible",
+          "scene variants",
+          "biến thể cảnh",
+          "over-explained",
+          "giải thích quá nhiều",
+          "reads flat",
+          "đọc như bản tóm tắt",
+          "khoảng lặng",
+          "something he hides",
+          "something she hides",
+          "điều không nói ra"
+        ],
+        "medium": [
+          "lời thoại",
+          "new scene",
+          "choice scene",
+          "lời thú nhận",
+          "nhịp truyện",
+          "voice samples",
+          "kịch bản",
+          "beats",
+          "beat",
+          "biến thể",
+          "variants",
+          "nhịp",
+          "wants and",
+          "farewell scene"
+        ],
+        "weak": [
+          "draft",
+          "write",
+          "rewrite",
+          "viết",
+          "viết lại",
+          "scene",
+          "cảnh",
+          "confession",
+          "thú nhận",
+          "che giấu",
+          "chapter",
+          "chương",
+          "dialogue",
+          "flat",
+          "thoại"
+        ]
+      },
+      "paths": {
+        "primary": [],
+        "support": [
+          "src/content/psyche.ts"
+        ]
+      }
+    },
+    {
+      "id": "eh-continuity",
+      "family": "narrative",
+      "artifact": "continuity ledger, knowledge matrix, branch counterexample",
+      "cues": {
+        "strong": [
+          "mâu thuẫn",
+          "contradiction",
+          "contradict",
+          "nhánh nhập lại",
+          "canon",
+          "plot hole",
+          "lỗ hổng cốt truyện",
+          "ai biết gì",
+          "shared line",
+          "join point",
+          "continuity",
+          "nhất quán cốt truyện",
+          "knowledge matrix",
+          "continuity ledger",
+          "điểm hội tụ",
+          "convergence point",
+          "on the route where",
+          "route where she",
+          "route where he",
+          "nhánh kia"
+        ],
+        "medium": [
+          "hai nhánh",
+          "two routes",
+          "both routes",
+          "tri thức",
+          "knowledge",
+          "ledger",
+          "merges two",
+          "hợp nhánh",
+          "later line",
+          "câu thoại sau",
+          "còn khớp",
+          "never received",
+          "chưa hề nhận",
+          "ở nhánh"
+        ],
+        "weak": [
+          "merge",
+          "route",
+          "routes",
+          "nhánh",
+          "nhập lại",
+          "still carries",
+          "vẫn giữ"
+        ]
+      },
+      "paths": {
+        "primary": [],
+        "support": [
+          "src/engine/**",
+          "src/content/psyche.ts",
+          "src/app/psyche.ts",
+          "src/contracts/graph.ts",
+          "scripts/mock.mjs"
+        ]
+      }
+    },
+    {
+      "id": "eh-psyche",
+      "family": "systems",
+      "artifact": "stat glossary, transition table, item ledger",
+      "cues": {
+        "strong": [
+          "inventory",
+          "túi đồ",
+          "vật phẩm",
+          "memoria",
+          "fides",
+          "voluntas",
+          "psyche",
+          "item quantities",
+          "item quantity",
+          "số lượng vật phẩm",
+          "mở ký ức",
+          "stat glossary",
+          "item ledger",
+          "chìa khóa đồng",
+          "brass key",
+          "consumed key"
+        ],
+        "medium": [
+          "chỉ số",
+          "stats",
+          "ý chí",
+          "rewards",
+          "reward",
+          "phần thưởng",
+          "rebalance",
+          "item state",
+          "trạng thái vật phẩm",
+          "duplicate key",
+          "nhân đôi",
+          "stat value",
+          "stat change"
+        ],
+        "weak": [
+          "chìa khóa",
+          "key",
+          "item",
+          "đức tin",
+          "faith",
+          "ký ức",
+          "spent",
+          "held"
+        ]
+      },
+      "paths": {
+        "primary": [
+          "src/content/psyche.ts",
+          "src/app/psyche.ts",
+          "src/app/psyche.test.ts"
+        ],
+        "support": [
+          "src/ui/PsychePanel.tsx",
+          "src/ui/CharacterRail.tsx"
+        ]
+      }
+    },
+    {
+      "id": "eh-game-theory",
+      "family": "systems",
+      "artifact": "decision model, information sets, dominance audit",
+      "cues": {
+        "strong": [
+          "dominant",
+          "dominates",
+          "dominance",
+          "thống trị",
+          "incentive",
+          "payoff",
+          "information set",
+          "equilibrium",
+          "cân bằng nash",
+          "replay optimizer",
+          "decision model",
+          "game theory",
+          "lý thuyết trò chơi",
+          "dominated",
+          "phương án trội",
+          "incomplete information",
+          "incomplete-information",
+          "thông tin không đầy đủ",
+          "stable outcome",
+          "phân tích động cơ",
+          "player motive",
+          "không bao giờ thiệt",
+          "never loses"
+        ],
+        "medium": [
+          "chiến thuật",
+          "chiến lược",
+          "strategy",
+          "exploit",
+          "best response",
+          "ưu thế",
+          "trội",
+          "thiếu thông tin",
+          "bargaining",
+          "mặc cả",
+          "preference",
+          "motive",
+          "động cơ gì",
+          "động cơ",
+          "đánh đổi",
+          "trade-off",
+          "tradeoff",
+          "luôn chọn",
+          "always pick",
+          "prisoners",
+          "prisoner"
+        ],
+        "weak": [
+          "khai thác",
+          "tối ưu",
+          "phản bội",
+          "betrayal",
+          "lợi ích",
+          "an toàn",
+          "trust each other"
+        ]
+      },
+      "paths": {
+        "primary": [],
+        "support": []
+      }
+    },
+    {
+      "id": "eh-theology",
+      "family": "meaning",
+      "artifact": "theology/philosophy dossier, tradition matrix, motif register",
+      "cues": {
+        "strong": [
+          "kinh thánh",
+          "scripture",
+          "john 19",
+          "gioan",
+          "doctrine",
+          "giáo lý",
+          "theology",
+          "thần học",
+          "liturgy",
+          "phụng vụ",
+          "sacrament",
+          "bí tích",
+          "mặc cảm tội lỗi",
+          "christian",
+          "kitô",
+          "công giáo",
+          "catholic",
+          "augustine",
+          "augustinô",
+          "nostra aetate",
+          "symbolism",
+          "biblical",
+          "religious",
+          "tuần thánh",
+          "holy week",
+          "pilate",
+          "philatô",
+          "jesus",
+          "giêsu",
+          "ân sủng",
+          "divine"
+        ],
+        "medium": [
+          "xưng tội",
+          "lời thú nhận",
+          "tội lỗi",
+          "guilt",
+          "ecce homo",
+          "motif",
+          "biểu tượng",
+          "cầu nguyện",
+          "prayer",
+          "giáo hội",
+          "tôn giáo",
+          "sin ",
+          "tội",
+          "nghi thức",
+          "nghi lễ",
+          "rửa chân",
+          "chúa",
+          "grace",
+          "holy"
+        ],
+        "weak": [
+          "confession",
+          "thú nhận",
+          "interpret",
+          "diễn giải",
+          "stained glass",
+          "stained-glass",
+          "kính màu",
+          "bàn thờ",
+          "altar",
+          "chapel",
+          "nhà nguyện",
+          "church",
+          "trách nhiệm",
+          "ép buộc",
+          "coerced",
+          "truyền thống",
+          "tradition"
+        ]
+      },
+      "paths": {
+        "primary": [],
+        "support": []
+      }
+    },
+    {
+      "id": "eh-existential",
+      "family": "meaning",
+      "artifact": "argument map, counterreading, scene variants",
+      "cues": {
+        "strong": [
+          "bad faith",
+          "ngụy tín",
+          "absurd",
+          "camus",
+          "sartre",
+          "kierkegaard",
+          "beauvoir",
+          "existential",
+          "hiện sinh",
+          "argument map",
+          "self-made meaning",
+          "ý nghĩa tự tạo",
+          "meaning of life",
+          "ý nghĩa cuộc đời"
+        ],
+        "medium": [
+          "tự do",
+          "freedom",
+          "vâng phục",
+          "obedience",
+          "trách nhiệm",
+          "responsibility",
+          "authenticity",
+          "chân thực",
+          "dấn thân",
+          "phi lý"
+        ],
+        "weak": [
+          "free",
+          "commitment",
+          "ép buộc",
+          "coerced",
+          "lựa chọn tự do"
+        ]
+      },
+      "paths": {
+        "primary": [],
+        "support": []
+      }
+    },
+    {
+      "id": "eh-vn-ui",
+      "family": "interface",
+      "artifact": "UI state matrix, visual hierarchy sheet, matched captures",
+      "cues": {
+        "strong": [
+          "lobby",
+          "title screen",
+          "màn hình chính",
+          "màn hình tiêu đề",
+          "hud",
+          "nameplate",
+          "giao diện",
+          "glass ui",
+          "quick menu",
+          "dialogue box",
+          "khung thoại",
+          "choice button",
+          "visual hierarchy",
+          "clipping",
+          "clipped",
+          "overflow",
+          "tràn chữ",
+          "bị cắt",
+          "tràn khung",
+          "360x800",
+          "không biết bấm đâu",
+          "look the same",
+          "trông giống hệt nhau",
+          "looks exactly like",
+          "stand apart",
+          "thanh điều khiển",
+          "control bar",
+          "discoverability"
+        ],
+        "medium": [
+          "sảnh",
+          "icon",
+          "button",
+          "nút",
+          "phân cấp",
+          "hierarchy",
+          "layout",
+          "bố cục",
+          "style",
+          "css",
+          "recolor",
+          "đổi màu",
+          "hover",
+          "pressed",
+          "settings panel",
+          "ui",
+          "tooltip",
+          "toast",
+          "nổi bật",
+          "giống hệt"
+        ],
+        "weak": [
+          "màu",
+          "color",
+          "tint",
+          "panel",
+          "dialog",
+          "menu",
+          "polish",
+          "rail",
+          "glass",
+          "kính",
+          "settings",
+          "prompt"
+        ]
+      },
+      "paths": {
+        "primary": [
+          "src/ui/**"
+        ],
+        "support": [
+          "src/stage/cathedral/**",
+          "src/ui/PsychePanel.tsx"
+        ]
+      }
+    },
+    {
+      "id": "eh-a11y-i18n",
+      "family": "interface",
+      "artifact": "grapheme samples, focus order table, accessibility evidence",
+      "cues": {
+        "strong": [
+          "dấu tiếng việt",
+          "diacritic",
+          "diacritics",
+          "vỡ dấu",
+          "grapheme",
+          "chạy chữ",
+          "keyboard focus",
+          "zoom",
+          "screen reader",
+          "trình đọc màn hình",
+          "accessibility",
+          "a11y",
+          "trợ năng",
+          "khả năng tiếp cận",
+          "reduced motion",
+          "giảm chuyển động",
+          "line break",
+          "xuống dòng",
+          "aria",
+          "localization",
+          "bản địa hóa",
+          "i18n",
+          "nfc",
+          "nfd",
+          "glyph",
+          "phóng to",
+          "200%",
+          "tabbing",
+          "tab order",
+          "drops focus",
+          "colorblind",
+          "color blind",
+          "mù màu",
+          "ô vuông",
+          "tofu",
+          "font fallback",
+          "gear button"
+        ],
+        "medium": [
+          "focus",
+          "tiêu điểm",
+          "contrast",
+          "tương phản",
+          "typewriter",
+          "reflow",
+          "wcag",
+          "nvda",
+          "voiceover",
+          "chữ tiếng việt"
+        ],
+        "weak": [
+          "dấu",
+          "vietnamese",
+          "tiếng việt",
+          "wrap",
+          "keyboard",
+          "bàn phím"
+        ]
+      },
+      "paths": {
+        "primary": [],
+        "support": [
+          "src/ui/ReadingLine.tsx",
+          "src/ui/speakerName.ts",
+          "src/ui/theme/**",
+          "src/app/readingTiming.ts"
+        ]
+      }
+    },
+    {
+      "id": "eh-runtime",
+      "family": "engine",
+      "artifact": "transition matrix, command trace, fake-clock tests",
+      "cues": {
+        "strong": [
+          "stamp",
+          "epoch",
+          "reducer",
+          "stale input",
+          "race",
+          "nhảy choice",
+          "keyboard shortcut",
+          "phím tắt",
+          "rapid input",
+          "statechart",
+          "xstate",
+          "fake clock",
+          "transition matrix",
+          "command trace",
+          "dừng ở lựa chọn",
+          "dừng lại ở lựa chọn",
+          "stop at the choice",
+          "stop at choice",
+          "stops at choice",
+          "tiến hai nhịp",
+          "advances twice",
+          "chọn hai lần",
+          "chosen twice",
+          "selected twice",
+          "by itself",
+          "tự chạy",
+          "tự tiến",
+          "back to the tab",
+          "quay lại tab"
+        ],
+        "medium": [
+          "auto",
+          "skip",
+          "advance",
+          "pause",
+          "tạm dừng",
+          "tự động",
+          "tab restore",
+          "timer",
+          "shortcut",
+          "double click",
+          "reveal",
+          "skip read",
+          "space",
+          "nhấn space",
+          "bấm liên tục",
+          "click repeatedly",
+          "double"
+        ],
+        "weak": [
+          "command",
+          "replay",
+          "resume",
+          "tab",
+          "nhảy",
+          "bỏ qua",
+          "tiếp tục chạy",
+          "load",
+          "vẫn chạy",
+          "keeps running"
+        ]
+      },
+      "paths": {
+        "primary": [
+          "src/engine/**",
+          "src/contracts/runtime.ts",
+          "src/app/readingController.ts",
+          "src/app/readingController.test.ts",
+          "src/app/readingTiming.ts",
+          "src/app/createSession.ts",
+          "src/app/session.test.ts",
+          "src/ui/readingInput.ts",
+          "src/ui/input/**",
+          "src/app/testing/**"
+        ],
+        "support": [
+          "src/contracts/graph.ts",
+          "src/adapters/browserClock.ts"
+        ]
+      }
+    },
+    {
+      "id": "eh-media",
+      "family": "engine",
+      "artifact": "cue sheet, lifetime diagram, media request ledger",
+      "cues": {
+        "strong": [
+          "voice cue",
+          "giọng đọc",
+          "bgm",
+          "nhạc nền",
+          "video",
+          "sfx",
+          "caption",
+          "captions",
+          "phụ đề",
+          "crossfade",
+          "null asset",
+          "autoplay",
+          "cue sheet"
+        ],
+        "medium": [
+          "voice",
+          "audio",
+          "âm thanh",
+          "cue",
+          "media",
+          "stage cue"
+        ],
+        "weak": [
+          "stage",
+          "phát lại",
+          "sound"
+        ]
+      },
+      "paths": {
+        "primary": [
+          "src/app/mediaEffects.ts",
+          "src/app/mediaEffects.test.ts",
+          "src/app/mediaSession.test.ts",
+          "src/adapters/nullMedia.ts",
+          "src/ports/media.ts",
+          "src/content/media.json",
+          "src/stage/nullStage.ts"
+        ],
+        "support": []
+      }
+    },
+    {
+      "id": "eh-backend",
+      "family": "data",
+      "artifact": "API contract, error catalogue, request lifecycle tests",
+      "cues": {
+        "strong": [
+          "endpoint",
+          "api",
+          "fastify",
+          "route handler",
+          "rate limit",
+          "server header",
+          "server headers",
+          "/api",
+          "http status",
+          "api contract",
+          "apis",
+          "payload",
+          "phía máy chủ",
+          "server side",
+          "server-side"
+        ],
+        "medium": [
+          "server",
+          "máy chủ",
+          "idempotency",
+          "idempotent",
+          "đồng bộ",
+          "sync",
+          "telemetry",
+          "completions",
+          "409",
+          "headers"
+        ],
+        "weak": [
+          "backend",
+          "request",
+          "retry"
+        ]
+      },
+      "paths": {
+        "primary": [
+          "server/**",
+          "tsconfig.server.json"
+        ],
+        "support": [
+          "vite.config.ts",
+          ".env.example"
+        ]
+      }
+    },
+    {
+      "id": "eh-persistence",
+      "family": "data",
+      "artifact": "API and persistence contract, schema map, failure and recovery matrix",
+      "cues": {
+        "strong": [
+          "indexeddb",
+          "sqlite",
+          "migrate",
+          "migration",
+          "di chuyển dữ liệu",
+          "save cũ",
+          "old save",
+          "old saves",
+          "save schema",
+          "transaction",
+          "transactions",
+          "foreign key",
+          "khóa ngoại",
+          "quota",
+          "two tabs",
+          "hai tab",
+          "ghi đồng thời",
+          "concurrent write",
+          "concurrent writes",
+          "load twice",
+          "restore twice",
+          "save slot",
+          "durability",
+          "saveV1",
+          "save file",
+          "tệp save",
+          "exported save"
+        ],
+        "medium": [
+          "idb",
+          "schema",
+          "giao dịch",
+          "backup",
+          "restore",
+          "khôi phục",
+          "slot",
+          "revision",
+          "saves",
+          "lưu game",
+          "load game",
+          "persist",
+          "save recovery",
+          "load lại",
+          "reload",
+          "restoring a save",
+          "duplicated after load",
+          "export",
+          "exports",
+          "import",
+          "xuất save",
+          "nhập save"
+        ],
+        "weak": [
+          "save",
+          "lưu",
+          "load",
+          "tải lại",
+          "duplicate",
+          "duplicates",
+          "nhân đôi"
+        ]
+      },
+      "paths": {
+        "primary": [
+          "src/storage/**",
+          "src/contracts/save.ts",
+          "src/contracts/save.test.ts",
+          "src/app/persistence.ts",
+          "src/app/persistence.test.ts",
+          "src/app/restore.test.ts",
+          "src/app/locks.ts",
+          "src/ports/save.ts"
+        ],
+        "support": [
+          "src/ui/SaveLoadDialog.tsx",
+          "src/ui/saveDownload.ts"
+        ]
+      }
+    },
+    {
+      "id": "eh-cache",
+      "family": "delivery",
+      "artifact": "caching matrix, invalidation plan, cold and warm traces",
+      "cues": {
+        "strong": [
+          "bộ nhớ đệm",
+          "stale graph",
+          "graph cũ",
+          "old graph",
+          "cache-control",
+          "etag",
+          "cdn",
+          "service worker",
+          "hashed chunk",
+          "invalidate",
+          "invalidation",
+          "version skew",
+          "cache miss",
+          "cache misses",
+          "caching matrix",
+          "immutable",
+          "revalidate",
+          "hashed filename",
+          "hashed filenames",
+          "no-store",
+          "mixes versions",
+          "trộn phiên bản",
+          "ctrl+f5",
+          "hard refresh",
+          "xóa dữ liệu trang",
+          "clear site data",
+          "giữ quá lâu",
+          "held too long",
+          "older story file",
+          "newer js bundle"
+        ],
+        "medium": [
+          "cache",
+          "deploy",
+          "bản deploy",
+          "content version",
+          "offline",
+          "pwa",
+          "rollback",
+          "bundle",
+          "bản cập nhật",
+          "after an update",
+          "sau bản cập nhật"
+        ],
+        "weak": [
+          "stale",
+          "cũ",
+          "proxy",
+          "trình duyệt",
+          "browser"
+        ]
+      },
+      "paths": {
+        "primary": [
+          "index.html"
+        ],
+        "support": [
+          "vite.config.ts"
+        ]
+      }
+    },
+    {
+      "id": "eh-performance",
+      "family": "delivery",
+      "artifact": "performance report, profile protocol, cleanup evidence",
+      "cues": {
+        "strong": [
+          "draw call",
+          "draw calls",
+          "fps",
+          "frame time",
+          "jank",
+          "gpu",
+          "backdrop-filter",
+          "memory leak",
+          "rò rỉ",
+          "profiling",
+          "performance",
+          "hiệu năng",
+          "dispose",
+          "frame rate",
+          "bộ nhớ tăng",
+          "memory grows",
+          "backdrop blur",
+          "gpus",
+          "memory growth",
+          "khựng",
+          "giật giật",
+          "fans spin",
+          "nóng máy",
+          "gets hot",
+          "rớt khung hình",
+          "drops frames",
+          "dropped frames",
+          "stutter",
+          "stutters"
+        ],
+        "medium": [
+          "khung hình",
+          "giật",
+          "lag",
+          "webgl",
+          "shader",
+          "blur",
+          "blurred",
+          "optimize",
+          "tối ưu",
+          "slow",
+          "chậm",
+          "listener",
+          "listeners",
+          "three.js",
+          "r3f",
+          "low-tier",
+          "kính mờ",
+          "frosted glass",
+          "cheap"
+        ],
+        "weak": [
+          "profile",
+          "render",
+          "covered",
+          "canvas",
+          "memory",
+          "bộ nhớ",
+          "laptop cũ",
+          "máy chậm",
+          "old laptop"
+        ]
+      },
+      "paths": {
+        "primary": [
+          "src/stage/cathedral/**"
+        ],
+        "support": [
+          "src/ui/kit/glass.module.css",
+          "playwright.visual.config.ts"
+        ]
+      }
+    },
+    {
+      "id": "eh-verification",
+      "family": "quality",
+      "artifact": "scenario matrix, reproduction script, evidence manifest, narrative event trace",
+      "cues": {
+        "strong": [
+          "regression",
+          "hồi quy",
+          "e2e",
+          "playwright",
+          "evidence",
+          "bằng chứng",
+          "fixture",
+          "vitest",
+          "unit test",
+          "evidence manifest",
+          "test plan",
+          "flaky",
+          "flakiness",
+          "test run"
+        ],
+        "medium": [
+          "reproduce",
+          "tái hiện",
+          "screenshot",
+          "screenshots",
+          "chụp màn hình",
+          "traces",
+          "kiểm thử",
+          "test case",
+          "qa",
+          "tests"
+        ],
+        "weak": [
+          "verify",
+          "test",
+          "chụp",
+          "kiểm tra",
+          "confirm by"
+        ]
+      },
+      "paths": {
+        "primary": [
+          "tests/**",
+          "playwright.config.ts",
+          "playwright.visual.config.ts",
+          "vitest.config.ts"
+        ],
+        "support": [
+          "src/**/*.test.ts",
+          "scripts/mock.mjs"
+        ]
+      }
+    }
+  ],
+  "suppressors": [
+    {
+      "name": "mechanical text edit",
+      "penalty": 3,
+      "cues": [
+        "line break",
+        "xuống dòng",
+        "typo",
+        "lỗi chính tả",
+        "chính tả",
+        "punctuation",
+        "dấu câu"
+      ],
+      "skills": [
+        "eh-story",
+        "eh-theology",
+        "eh-existential",
+        "eh-continuity"
+      ]
+    },
+    {
+      "name": "style only",
+      "penalty": 3,
+      "cues": [
+        "chỉ đổi css",
+        "css only",
+        "only css",
+        "only the css",
+        "chỉ css",
+        "chỉ đổi màu",
+        "only the color",
+        "visual only",
+        "chỉ giao diện"
+      ],
+      "skills": [
+        "eh-theology",
+        "eh-existential",
+        "eh-game-theory",
+        "eh-psyche",
+        "eh-story",
+        "eh-continuity"
+      ]
+    },
+    {
+      "name": "refactor without behavior change",
+      "penalty": 3,
+      "cues": [
+        "không đổi hành vi",
+        "no behavior change",
+        "without changing behavior",
+        "đổi tên biến",
+        "rename variable",
+        "rename the variable",
+        "refactor"
+      ],
+      "skills": [
+        "eh-theology",
+        "eh-existential",
+        "eh-game-theory",
+        "eh-psyche",
+        "eh-story",
+        "eh-continuity"
+      ]
+    },
+    {
+      "name": "off-project general knowledge",
+      "penalty": 3,
+      "cues": [
+        "homework",
+        "bài tập về nhà",
+        "economics class",
+        "for my class",
+        "for school",
+        "cho môn học"
+      ],
+      "skills": [
+        "eh-game-theory",
+        "eh-theology",
+        "eh-existential",
+        "eh-story",
+        "eh-psyche"
+      ]
+    }
+  ],
+  "coSelect": [
+    {
+      "if": "eh-story",
+      "add": "eh-continuity",
+      "whenCues": [
+        "merge",
+        "nhập lại",
+        "hai nhánh",
+        "two routes",
+        "both routes",
+        "sau merge",
+        "merges"
+      ],
+      "reason": "new text at a join must be true on every incoming route"
+    },
+    {
+      "if": "eh-psyche",
+      "add": "eh-continuity",
+      "whenCues": [
+        "choice",
+        "lựa chọn",
+        "shared line",
+        "later line"
+      ],
+      "reason": "item or stat changes from a choice alter what later lines may assert"
+    },
+    {
+      "if": "eh-psyche",
+      "add": "eh-runtime",
+      "whenCues": [
+        "choice",
+        "lựa chọn",
+        "effect",
+        "effects",
+        "load"
+      ],
+      "reason": "decisions and effects pass through the reducer and command pipeline"
+    },
+    {
+      "if": "eh-psyche",
+      "add": "eh-persistence",
+      "whenCues": [
+        "restore",
+        "load",
+        "reload",
+        "khôi phục",
+        "tải lại"
+      ],
+      "reason": "restore must not duplicate or lose derived state"
+    },
+    {
+      "if": "eh-media",
+      "add": "eh-runtime",
+      "whenCues": [
+        "load",
+        "restore",
+        "tải",
+        "khôi phục"
+      ],
+      "reason": "a load bumps the epoch that guards media callbacks"
+    },
+    {
+      "if": "eh-media",
+      "add": "eh-persistence",
+      "whenCues": [
+        "load twice",
+        "restore twice",
+        "save"
+      ],
+      "reason": "repeated restore must leave saved state unchanged"
+    },
+    {
+      "if": "eh-cache",
+      "add": "eh-persistence",
+      "whenCues": [
+        "save",
+        "restore",
+        "khôi phục",
+        "recovery",
+        "lưu"
+      ],
+      "reason": "graph version skew can break restore compatibility"
+    },
+    {
+      "if": "eh-cache",
+      "add": "eh-backend",
+      "whenCues": [
+        "header",
+        "headers",
+        "server"
+      ],
+      "reason": "server headers are a backend contract"
+    },
+    {
+      "if": "eh-backend",
+      "add": "eh-persistence",
+      "whenCues": [
+        "save",
+        "revision",
+        "transaction",
+        "conflict",
+        "lưu"
+      ],
+      "reason": "revision conflicts and transactions are storage invariants"
+    },
+    {
+      "if": "eh-performance",
+      "add": "eh-a11y-i18n",
+      "whenCues": [
+        "keyboard",
+        "bàn phím",
+        "focus",
+        "tiêu điểm"
+      ],
+      "reason": "an optimization must keep keyboard interaction and focus intact"
+    },
+    {
+      "if": "eh-performance",
+      "add": "eh-vn-ui",
+      "whenCues": [
+        "lobby",
+        "glass",
+        "kính",
+        "settings"
+      ],
+      "reason": "a visible surface must keep its approved look"
+    },
+    {
+      "if": "eh-psyche",
+      "add": "eh-persistence",
+      "whenCues": [
+        "save",
+        "lưu",
+        "restoring"
+      ],
+      "reason": "derived state must survive save and restore unchanged"
+    }
+  ]
+}

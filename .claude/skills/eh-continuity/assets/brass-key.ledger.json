@@ -1,0 +1,38 @@
+{
+  "schema": "eh-continuity-ledger/1",
+  "label": "PROTOTYPE · mirrors src/content/psyche.ts (uncommitted working script), not canon",
+  "graph": "mock seed 42017 · q0 joins at m1.0, q1 joins at m2.0 (scripts/mock.mjs:26-32)",
+  "initial": {
+    "item:brass-key": "absent",
+    "memory:chapel": false,
+    "knows:Eliora:key-on-altar": false,
+    "knows:Eliora:chapel-door-locked": false,
+    "player:chapel-cloth": false
+  },
+  "transitions": {
+    "item:brass-key": { "absent": ["held", "left"], "held": ["spent"], "left": [], "spent": [] }
+  },
+  "events": [
+    { "id": "E00", "at": "m0.x (before q0)", "note": "Eliora finds the key on the altar (implied by both q0 labels)", "witness": ["Eliora", "player"], "set": { "knows:Eliora:key-on-altar": true } },
+    { "id": "E01", "at": "q0:a", "note": "Cầm lấy chìa khóa đồng (psyche.ts:63)", "witness": ["Eliora", "player"], "requires": { "item:brass-key": "absent" }, "set": { "item:brass-key": "held" } },
+    { "id": "E02", "at": "q0:b", "note": "Để chìa khóa lại trên bàn thờ (psyche.ts:64)", "witness": ["Eliora", "player"], "requires": { "item:brass-key": "absent" }, "set": { "item:brass-key": "left" } },
+    { "id": "E03", "at": "q1:a (key held)", "note": "Mở cửa nhà nguyện bằng chìa khóa (psyche.ts:67-70)", "witness": ["Eliora", "player"], "requires": { "item:brass-key": "held" }, "set": { "item:brass-key": "spent", "memory:chapel": true, "knows:Eliora:chapel-door-locked": true, "player:chapel-cloth": true } },
+    { "id": "E04", "at": "q1:a (fallback, no key)", "note": "Thử cánh cửa nhà nguyện đã khóa (psyche.ts:71)", "witness": ["Eliora", "player"], "requires": { "item:brass-key": ["left", "absent"] }, "set": { "knows:Eliora:chapel-door-locked": true } },
+    { "id": "E05", "at": "q1:b", "note": "Quỳ xuống cầu nguyện (psyche.ts:73)", "witness": ["Eliora", "player"], "set": {} }
+  ],
+  "routes": [
+    { "id": "A", "events": ["E00", "E01"] },
+    { "id": "B", "events": ["E00", "E02"] },
+    { "id": "A1", "events": ["E00", "E01", "E03"] },
+    { "id": "A2", "events": ["E00", "E01", "E05"] },
+    { "id": "B1", "events": ["E00", "E02", "E04"] },
+    { "id": "B2", "events": ["E00", "E02", "E05"] }
+  ],
+  "sharedLines": [
+    { "id": "L-m1-key-guarded", "join": "m1.0", "incoming": ["A", "B"], "text": "Eliora siết chiếc chìa khóa trong tay.", "guard": { "item:brass-key": "held" }, "asserts": { "item:brass-key": "held" } },
+    { "id": "L-m1-key-left", "join": "m1.0", "incoming": ["A", "B"], "text": "Sau lưng Eliora, chiếc chìa khóa vẫn nằm trên bàn thờ.", "guard": { "item:brass-key": "left" }, "asserts": { "item:brass-key": "left" } },
+    { "id": "L-m1-common", "join": "m1.0", "incoming": ["A", "B"], "text": "Eliora vẫn nghĩ về chiếc chìa khóa trên bàn thờ.", "asserts": { "knows:Eliora:key-on-altar": true } },
+    { "id": "L-m2-memory-guarded", "join": "m2.0", "incoming": ["A1", "A2", "B1", "B2"], "text": "Mùi sáp ong vẫn bám trên tay áo Eliora.", "guard": { "memory:chapel": true }, "asserts": { "memory:chapel": true, "item:brass-key": "spent" } },
+    { "id": "L-m2-common", "join": "m2.0", "incoming": ["A1", "A2", "B1", "B2"], "text": "Eliora không kể với ai về bàn thờ.", "asserts": { "knows:Eliora:key-on-altar": true } }
+  ]
+}
