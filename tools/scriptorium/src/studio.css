@@ -329,3 +329,42 @@ dialog::backdrop {background:color-mix(in srgb,var(--abyss) 55%,#0000004d)}
 .ms-choice li.chosen button {font-weight:600;color:var(--rose)}
 .ms-end {margin:18px 0;text-align:center;color:var(--edge-end)}
 .ms-note {color:var(--muted);font-style:italic}
+.studio-node-input {font:13px "Fira Code","Cascadia Mono",monospace;max-width:260px}
+.studio-route {display:grid;gap:4px;padding-left:22px;max-height:360px;overflow:auto}
+.studio-route li {display:flex;gap:8px;align-items:center}
+.studio-route li > button {font:12px "Fira Code","Cascadia Mono",monospace;border:0;background:none;color:var(--rose);cursor:pointer;min-width:110px;text-align:left}
+.studio-route select {flex:1;min-width:0}
+.studio-pace {width:100%;height:auto;background:color-mix(in srgb,var(--panel) 70%,var(--base));border:1px solid var(--border);border-radius:10px}
+.studio-pace .pace-line {cursor:pointer;opacity:.85}
+.studio-pace .pace-line:hover {opacity:1}
+.studio-pace .pace-choice {stroke:var(--edge-choice);stroke-width:2}
+.studio-pace .pace-end {fill:var(--edge-end)}
+.studio-pace .pace-stretch {fill:color-mix(in srgb,var(--error) 22%,transparent);stroke:var(--error);stroke-width:1.5}
+.studio-pace .pace-bg {fill:var(--gold)}
+.studio-pace .pace-bgm {fill:var(--good)}
+.studio-pace .pace-axis {font:10px var(--font,system-ui);fill:var(--muted)}
+.studio-bars {display:grid;gap:3px;max-height:460px;overflow:auto}
+.studio-bar {display:grid;grid-template-columns:minmax(120px,220px) 1fr 80px;gap:10px;align-items:center;border:0;background:none;padding:2px 4px;border-radius:6px;cursor:pointer;color:var(--ink);font:inherit;font-size:12.5px;text-align:left}
+.studio-bar:hover {background:color-mix(in srgb,var(--rose) 7%,transparent)}
+.studio-bar-label {font-family:"Fira Code","Cascadia Mono",monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studio-bar-track {height:10px;border-radius:999px;background:color-mix(in srgb,var(--muted) 15%,transparent);overflow:hidden}
+.studio-bar-fill {display:block;height:100%;background:var(--edge-end);border-radius:999px}
+.studio-bar.unreachable .studio-bar-label {color:var(--error)}
+.studio-bar-value {text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.studio-progress {display:flex;height:12px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--muted) 15%,transparent);margin:8px 0 4px}
+.studio-progress .p-locked {background:var(--good)}
+.studio-progress .p-revised {background:var(--gold)}
+.studio-progress .p-draft {background:color-mix(in srgb,var(--muted) 45%,transparent)}
+.studio-cell-input {font:inherit;font-size:13px;padding:2px 6px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--ink);width:100%}
+.studio-cell-input:hover, .studio-cell-input:focus {border-color:var(--border);background:var(--base)}
+.studio-scene-wrap {overflow:auto;margin-top:10px}
+.studio-scene-map .scene-edge {fill:none;stroke:color-mix(in srgb,var(--muted) 60%,transparent)}
+.studio-scene-map .scene-box {cursor:pointer}
+.studio-scene-map .scene-box rect {fill:var(--panel);stroke:var(--border)}
+.studio-scene-map .scene-box.s-revised rect {stroke:var(--gold);stroke-width:2}
+.studio-scene-map .scene-box.s-locked rect {stroke:var(--good);stroke-width:2}
+.studio-scene-map .scene-box:hover rect, .studio-scene-map .scene-box:focus rect {fill:color-mix(in srgb,var(--rose) 10%,var(--panel))}
+.studio-scene-map .scene-name {font:600 12.5px var(--font,system-ui);fill:var(--ink)}
+.studio-scene-map .scene-meta {font:11px var(--font,system-ui);fill:var(--muted)}
+.studio-inline input[type=number] {flex:0 0 130px}
+.studio-panel {min-width:0;overflow-x:auto}

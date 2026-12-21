@@ -3,6 +3,7 @@ import {autoLayout,has,importProject,links,makeProject,newNode,parseUnique,renam
 import {applyFix} from './code/language.mjs'
 import {mountWritingTools,commentSection,renderManuscript,buildSnippet} from './studio/writing-ui.mjs'
 import {snippets as snippetList} from './studio/writing.mjs'
+import {mountStoryTools} from './studio/story-ui.mjs'
 import {speakerColor} from './graph/canvas.mjs'
 import {validate} from './domain/validate.mjs'
 import {createDraft} from './domain/draft.mjs'
@@ -172,6 +173,7 @@ async function showDeskPage(kind) {
       create:(id,title)=>switchProject(null,fromTemplate(id,title)),importFile:()=>by('file').click(),
       recover:showRecovery,settings:showRecovery,extensions:()=>openDesk('extensions'),docs:()=>openDesk('docs')})
   } else if(kind==='tools') pageCleanup=mountWritingTools(pane,studioCtx)
+  else if(kind==='story') mountStoryTools(pane,studioCtx)
   else if(kind==='settings') mountSettings(pane,{preset:workspaceLayout.configure,reset:()=>desk.reset(),gallery:()=>openDesk('gallery')})
   else if(kind==='gallery') mountGallery(pane,{dialog:showDialog,notify:notice})
   else if(kind==='docs') {
@@ -807,6 +809,10 @@ const studioCtx={
   closeDialog:()=>dialog.close(),
   play:(start,trail)=>play(start,trail),
   playRoute:start=>play(start),
+  playTrail:start=>play(start),
+  openManuscript:(start,picks)=>{manuscriptState.start=start;manuscriptState.picks=new Map(picks);manuscriptState.limit=300;switchMode('manuscript')},
+  selection:()=>new Set(selection),
+  issues:()=>result?.issues??[],
   redraw:()=>draw(),
   insertSnippet:kind=>insertSnippet(kind),
   author:()=>{try{return localStorage.getItem(authorKey)||'Writer'}catch{return 'Writer'}},
